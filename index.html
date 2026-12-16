@@ -81,6 +81,9 @@
       padding: 16px 12px;
       text-align: center;
       cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
       transition: transform 0.15s, border-color 0.15s;
     }
     .card:active { transform: scale(0.96); border-color: #38bdf8; }
@@ -93,11 +96,11 @@
       align-items: center;
       justify-content: center;
       font-size: 2rem;
-      background: linear-gradient(135deg, #312e81, #1e293b);
+      background: linear-gradient(135deg, #312e81, #0f172a);
       overflow: hidden;
     }
     .thumb img { width: 100%; height: 100%; object-fit: cover; }
-    .card h3 { font-size: 0.95rem; color: #f1f5f9; margin-bottom: 4px; }
+    .card h3 { font-size: 0.95rem; color: #f1f5f9; margin-bottom: 6px; }
     .tag {
       display: inline-block;
       font-size: 0.72rem;
@@ -124,6 +127,9 @@
       display: none;
       position: fixed;
       inset: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
       background: #000;
       z-index: 100;
       flex-direction: column;
@@ -132,106 +138,111 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 14px;
+      padding: 8px 12px;
       background: #0f172a;
       border-bottom: 1px solid #334155;
+      flex-shrink: 0;
     }
-    .back-btn {
-      padding: 7px 14px;
+    .bar-btn {
+      padding: 6px 12px;
       border-radius: 8px;
       border: none;
-      background: #ef4444;
       color: #fff;
       font-weight: 700;
+      font-size: 0.82rem;
       cursor: pointer;
     }
-    #playerTitle { font-size: 1rem; font-weight: 700; }
-    #gameFrame { flex: 1; width: 100%; border: none; background: #000; }
-    #demoBox {
+    .back-btn { background: #ef4444; }
+    .reload-btn { background: #334155; }
+    #playerTitle {
+      font-size: 0.95rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 0 8px;
+    }
+    #gameFrame {
       flex: 1;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      background: #0f172a;
-      padding: 20px;
-      text-align: center;
-    }
-    #tapCircle {
-      width: 150px;
-      height: 150px;
-      border-radius: 50%;
+      width: 100%;
+      min-height: 0;
       border: none;
-      background: radial-gradient(circle, #38bdf8, #2563eb);
-      color: #fff;
-      font-size: 1.3rem;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 0 25px rgba(56, 189, 248, 0.4);
+      background: #000;
     }
-    #tapCircle:active { transform: scale(0.92); }
   </style>
 </head>
 <body>
 
   <header>
     <h1>GAME WITH PRINCE</h1>
-    <p>Tap any game and start playing</p>
+    <p>6 Games Ready — Tap &amp; Play</p>
   </header>
 
   <div class="controls">
     <input type="text" id="searchInput" class="search-box" placeholder="Search games..." />
     <div class="categories" id="categoryBar">
       <button class="cat-btn active" data-cat="All">All</button>
-      <button class="cat-btn" data-cat="Arcade">Arcade</button>
-      <button class="cat-btn" data-cat="Action">Action</button>
       <button class="cat-btn" data-cat="Racing">Racing</button>
-      <button class="cat-btn" data-cat="Puzzle">Puzzle</button>
+      <button class="cat-btn" data-cat="Action">Action</button>
+      <button class="cat-btn" data-cat="Arcade">Arcade</button>
+      <button class="cat-btn" data-cat="Simulation">Simulation</button>
     </div>
   </div>
 
   <main class="grid" id="gamesGrid"></main>
 
-  <!-- Game Player Screen -->
+  <!-- Fullscreen Game Player -->
   <div id="playerModal">
     <div class="player-bar">
-      <button class="back-btn" onclick="closeGame()">Back</button>
+      <button class="bar-btn back-btn" onclick="closeGame()">Back</button>
       <span id="playerTitle">Game</span>
-      <span style="width:50px"></span>
+      <button class="bar-btn reload-btn" onclick="reloadGame()">↻</button>
     </div>
     <iframe id="gameFrame" allowfullscreen></iframe>
-    <div id="demoBox">
-      <h2>Speed Tap Demo</h2>
-      <p id="demoScore" style="font-size:1.4rem;color:#38bdf8;">Score: 0</p>
-      <button id="tapCircle" onclick="hitDemo()">TAP!</button>
-      <p style="color:#94a3b8;font-size:0.85rem;">Yeh built-in demo game hai. Apne uploaded games isi player mein khulenge.</p>
-    </div>
   </div>
 
   <script>
-    // =====================================================
-    // NAYE GAMES YAHAN ADD KARNE HAIN
-    // Jab bhi naya game upload karo, bas ek naya block jodo
-    // =====================================================
     const games = [
       {
-        title: "Speed Tap (Demo)",
+        title: "Aqua Fury",
+        category: "Racing",
+        icon: "🚤",
+        path: "Aqua Fury - Sea Boat Racing.html"
+      },
+      {
+        title: "Pahadi Racer X",
+        category: "Racing",
+        icon: "🚙",
+        path: "pahadi_racer_x_balance_fixed.html"
+      },
+      {
+        title: "World & Indian Rail 3D",
+        category: "Simulation",
+        icon: "🚆",
+        path: "World & Indian Rail 3D.html"
+      },
+      {
+        title: "Sky Ace 100",
         category: "Arcade",
-        icon: "⚡",
-        path: "DEMO_GAME"
+        icon: "✈️",
+        path: "SKY ACE 100 (1).html"
+      },
+      {
+        title: "Shadow Blade",
+        category: "Action",
+        icon: "🥷",
+        path: "shadow_blade_advanced.html"
+      },
+      {
+        title: "Night Hunter 4.0",
+        category: "Action",
+        icon: "🕵️",
+        path: "Night_Hunter_Ultimate_4.html"
       }
-      // Example: Jab tum apna game upload karoge, aise add karna hai:
-      // ,{
-      //   title: "Car Racing",
-      //   category: "Racing",
-      //   icon: "🏎️",
-      //   path: "games/car-racing/index.html"
-      // }
     ];
 
     let activeCategory = "All";
-    let demoCount = 0;
+    let currentSrc = "";
 
     function renderGames() {
       const grid = document.getElementById("gamesGrid");
@@ -254,9 +265,11 @@
         card.className = "card";
         card.onclick = () => openGame(game);
         card.innerHTML = `
-          <div class="thumb">${game.image ? `<img src="${game.image}" alt="${game.title}">` : game.icon}</div>
-          <h3>${game.title}</h3>
-          <span class="tag">${game.category}</span>
+          <div>
+            <div class="thumb">${game.image ? `<img src="${game.image}" alt="${game.title}">` : game.icon}</div>
+            <h3>${game.title}</h3>
+            <span class="tag">${game.category}</span>
+          </div>
           <button class="play-btn">PLAY</button>
         `;
         grid.appendChild(card);
@@ -266,30 +279,22 @@
     function openGame(game) {
       const modal = document.getElementById("playerModal");
       const frame = document.getElementById("gameFrame");
-      const demo = document.getElementById("demoBox");
       document.getElementById("playerTitle").textContent = game.title;
+      currentSrc = game.path.split("/").map(encodeURIComponent).join("/");
+      frame.src = currentSrc;
       modal.style.display = "flex";
+    }
 
-      if (game.path === "DEMO_GAME") {
-        frame.style.display = "none";
-        demo.style.display = "flex";
-        demoCount = 0;
-        document.getElementById("demoScore").textContent = "Score: 0";
-      } else {
-        demo.style.display = "none";
-        frame.style.display = "block";
-        frame.src = game.path;
+    function reloadGame() {
+      if (currentSrc) {
+        document.getElementById("gameFrame").src = currentSrc;
       }
     }
 
     function closeGame() {
       document.getElementById("playerModal").style.display = "none";
       document.getElementById("gameFrame").src = "";
-    }
-
-    function hitDemo() {
-      demoCount++;
-      document.getElementById("demoScore").textContent = "Score: " + demoCount;
+      currentSrc = "";
     }
 
     document.getElementById("searchInput").addEventListener("input", renderGames);
@@ -305,5 +310,5 @@
     renderGames();
   </script>
 </body>
-  </html>
+                                                        </html>
   
