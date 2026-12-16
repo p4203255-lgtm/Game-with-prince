@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#08150f"><title>Carrom King 3D | Game with Prince</title>
+<style>
+:root{--bg:#08150f;--panel:#10271c;--line:#2e6045;--mint:#68efb1;--gold:#ffd47a;--muted:#a9c4b5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b4933,#08150f 68%);color:#f3fff7;font-family:system-ui,Arial,sans-serif}button,select{font:inherit}button{border:1px solid #397454;background:#173d2a;color:white;border-radius:11px;padding:10px 13px;font-weight:750;cursor:pointer}button:active{transform:scale(.97)}.primary{background:linear-gradient(135deg,#78f2b8,#21b878);color:#062217;border:0}.top{max-width:1100px;margin:auto;padding:14px 18px;display:flex;justify-content:space-between;align-items:center}.brand{font-weight:1000}.brand span{color:var(--mint)}.tag{font-size:10px;color:var(--gold);border:1px solid #80652e;padding:6px 10px;border-radius:30px}.wrap{max-width:1100px;margin:auto;padding:8px 14px 30px}.hero{text-align:center;padding:12px 0 20px}.eyebrow{font-size:11px;letter-spacing:3px;color:var(--mint);font-weight:900}.hero h1{font-size:clamp(30px,6vw,54px);margin:8px 0;line-height:1}.hero p{color:var(--muted);font-size:13px;margin:0}.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(260px,.75fr);gap:16px;align-items:start}.card{background:linear-gradient(145deg,#173c2b,#0d2117);border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:0 15px 40px #0005}.boardhead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:2px 3px 10px}.turn{font-weight:900;color:var(--gold);font-size:13px}.meta{font-size:11px;color:var(--muted)}.scorebar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 9px}.scorechip{background:#091b12;border:1px solid #356448;border-radius:9px;padding:7px 5px;text-align:center;min-width:0}.scorechip.active{border-color:var(--gold);background:#59431e55}.scorechip b{display:block;font-size:15px;color:var(--gold)}.scorechip span{display:block;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.canvasbox{width:100%;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#5b351e;touch-action:none}canvas{width:100%;height:100%;display:block;touch-action:none}.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 3px 0}.hint{font-size:11px;color:var(--muted)}.power{display:none}.sidegrid{display:grid;gap:12px}.side h3{font-size:14px;margin:0 0 10px}.field{display:grid;gap:5px;margin:8px 0}.field label{font-size:10px;color:var(--muted);font-weight:800}.field select{width:100%;padding:10px;background:#091b12;color:white;border:1px solid #397454;border-radius:9px}.players{display:grid;gap:7px}.player{display:flex;justify-content:space-between;padding:9px;border:1px solid #2c5740;background:#0b2015;border-radius:10px;font-size:12px}.player.active{border-color:var(--gold);background:#59431e55}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}.buttons{display:grid;grid-template-columns:1fr 1fr;gap:7px}.buttons button{font-size:11px;padding:10px 5px}.message{font-size:12px;line-height:1.5;min-height:36px}.small{font-size:10px;color:#8eae9c;line-height:1.5}.modal{position:fixed;inset:0;z-index:5;background:#020a06ed;display:grid;place-items:center;padding:15px}.modalbox{width:min(460px,100%);padding:22px;background:linear-gradient(145deg,#173c2b,#0b1c13);border:1px solid #477b5c;border-radius:20px}.modalbox h2{margin:0 0 7px}.modalbox p{font-size:13px;color:var(--muted);line-height:1.5}.setup{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.setup .field:first-child{grid-column:1/-1}.actions{display:flex;gap:8px}.actions button{flex:1}.hidden{display:none!important}.rules{font-size:12px;line-height:1.7;color:#c9dfd1;padding-left:18px}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#eafff2;color:#082217;padding:9px 16px;border-radius:30px;font-size:12px;font-weight:900;opacity:0;transition:.2s;z-index:8}.toast.show{opacity:1}.footer{text-align:center;color:#789a86;font-size:10px;padding:18px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.sidegrid{grid-template-columns:1fr 1fr}.top{padding:12px}.card{padding:8px}}
+@media(max-width:430px){.sidegrid{grid-template-columns:1fr}.wrap{padding:5px 9px 25px}.tag{font-size:9px}.hero{padding-top:7px}}
+</style></head>
+<body>
+<header class="top"><div class="brand">🎮 GAME <span>WITH PRINCE</span></div><div class="tag">CARROM KING • BETA</div></header>
+<main class="wrap">
+<section class="hero"><div class="eyebrow">AIM • STRIKE • WIN</div><h1>CARROM <span style="color:var(--gold)">KING</span></h1><p>Classic carrom with smart AI, smooth controls and local multiplayer.</p></section>
+<div class="layout">
+<section class="card">
+<div class="boardhead"><div><div class="turn" id="turn">Player 1's turn</div><div class="meta" id="modeText">Classic Carrom • 2 Players</div></div><div class="meta" id="remaining">Coins remaining: 19</div></div>
+<div class="scorebar" id="scorebar"></div><div class="canvasbox"><canvas id="board" width="720" height="720"></canvas></div>
+<div class="foot"><div class="hint" id="hint">Striker ko baseline par left-right set karo, phir peeche kheenchkar chhodo.</div><div class="meta">POWER: Pull farther = faster shot</div></div>
+</section>
+<aside class="sidegrid">
+<section class="card side"><h3>🏆 Players & Score</h3><div class="players" id="players"></div></section>
+<section class="card side"><h3>🎮 Controls</h3><div class="buttons"><button id="new">＋ New Match</button><button id="reset">↶ Reset Striker</button><button id="sound">🔊 Sound On</button><button id="aim">🎯 Aim Guide On</button><button id="pause">Ⅱ Pause</button><button id="rules">ⓘ Rules</button></div></section>
+<section class="card side"><h3>⚙️ Settings</h3>
+<div class="field"><label>GAME MODE</label><select id="mode"><option value="classic">Classic Carrom</option><option value="disc">Disc Pool</option><option value="free">Free Style</option></select></div>
+<div class="field"><label>BOARD THEME</label><select id="theme"><option value="wood">Royal Wood</option><option value="blue">Ocean Blue</option><option value="green">Emerald</option><option value="night">Midnight</option></select></div>
+<div class="field"><label>AI DIFFICULTY</label><select id="level"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></div>
+</section>
+<section class="card side"><h3>💡 Match Updates</h3><div class="message" id="message">Choose your match and start playing!</div><p class="small">1 Player vs AI • 2–4 players pass-and-play • Offline local game. Online matchmaking is not enabled.</p></section>
+</aside></div><div class="footer">© GAME WITH PRINCE • Made for gamers</div></main>
+<div class="modal" id="setup"><div class="modalbox"><div class="eyebrow">WELCOME TO THE BOARD</div><h2>Start a new match</h2><p>Play solo against AI or share the device with family and friends.</p><div class="setup">
+<div class="field"><label>PLAYERS</label><select id="count"><option value="1">1 Player vs AI</option><option value="2" selected>2 Players</option><option value="3">3 Players</option><option value="4">4 Players</option></select></div>
+<div class="field"><label>GAME MODE</label><select id="setupMode"><option value="classic">Classic Carrom</option><option value="disc">Disc Pool</option><option value="free">Free Style</option></select></div>
+<div class="field"><label>AI DIFFICULTY</label><select id="setupLevel"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></div></div><div class="actions"><button class="primary" id="start">▶ START PLAYING</button><button id="practice">Practice</button></div></div></div>
+<div class="modal hidden" id="info"><div class="modalbox"><h2 id="infoTitle">How to play</h2><div id="infoBody"></div><div class="actions" style="margin-top:14px"><button class="primary" id="closeInfo">GOT IT</button></div></div></div><div class="toast" id="toast"></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),cv=$('board'),ctx=cv.getContext('2d'),S=720,C=360;
+const palettes=['#f7e8c9','#282b2b','#d34a43','#6fafff'];let players=[],coins=[],striker=null,turn=0,mode='classic',level='medium',theme='wood',guide=true,sound=true,paused=false,moving=false,drag=false,dragPoint=null,gameOver=false,practice=false,queenPending=false,shotOwn=false,shotFoul=false,shotCoins=0,raf=0,audio=null;
+const themes={wood:['#ad7140','#f1c990','#60391f'],blue:['#276c84','#c2eaf0','#153d58'],green:['#27694d','#bce2c0','#153d2b'],night:['#30324d','#d0d2eb','#15172b']};
+const pockets=[[92,92],[628,92],[92,628],[628,628]],base=[{x:360,y:600},{x:360,y:120},{x:120,y:360},{x:600,y:360}];
+const say=t=>{ $('message').textContent=t },beep=(f=400,d=.06)=>{if(!sound)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.value=.03;o.connect(g);g.connect(audio.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.stop(audio.currentTime+d)}catch(e){}};
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1300)}
+function setupStriker(){let seat=players[turn]?.seat||0,b=base[seat];striker={x:b.x,y:b.y,r:22,vx:0,vy:0,color:palettes[seat%4],striker:true};} 
+function clampStriker(){let seat=players[turn]?.seat||0;if(seat===0||seat===1){striker.x=Math.max(245,Math.min(475,striker.x));striker.y=base[seat].y}else{striker.y=Math.max(245,Math.min(475,striker.y));striker.x=base[seat].x}}
+function placeStrikerAt(p){let seat=players[turn]?.seat||0;if(seat===0||seat===1)striker.x=Math.max(245,Math.min(475,p.x));else striker.y=Math.max(245,Math.min(475,p.y));clampStriker();draw()}
+function resetCoins(){coins=[];let id=0;coins.push({id:id++,x:C,y:C,r:18,color:'queen',vx:0,vy:0});for(let i=0;i<6;i++){let a=i*Math.PI/3;coins.push({id:id++,x:C+Math.cos(a)*38,y:C+Math.sin(a)*38,r:17,color:i%2?'black':'white',vx:0,vy:0})}for(let i=0;i<12;i++){let a=i*Math.PI/6;coins.push({id:id++,x:C+Math.cos(a)*75,y:C+Math.sin(a)*75,r:17,color:i%2?'white':'black',vx:0,vy:0})}players.forEach(p=>{p.score=0;p.pocketed=0});queenPending=false;gameOver=false;setupStriker();update()}
+function start(n,m,l,pr=false){practice=pr;mode=m;level=l;players=Array.from({length:n===1?2:n},(_,i)=>({name:n===1?(i?'AI Opponent':'You'):'Player '+(i+1),ai:n===1&&i===1,seat:i,score:0,pocketed:0}));turn=0;paused=false;moving=false;$('setup').classList.add('hidden');$('mode').value=m;$('level').value=l;resetCoins();say(pr?'Practice board ready. Try your best shot!':'Match started. '+players[0].name+' plays first.');draw();if(players[turn].ai)setTimeout(aiShot,700)}
+function circle(x,y,r,fill,stroke){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
+function board(){let t=themes[theme],g=ctx.createLinearGradient(30,30,690,690);g.addColorStop(0,t[1]);g.addColorStop(.55,t[0]);g.addColorStop(1,t[2]);ctx.fillStyle='#452818';ctx.fillRect(0,0,S,S);ctx.fillStyle=g;ctx.fillRect(35,35,650,650);ctx.strokeStyle='#3e2417';ctx.lineWidth=8;ctx.strokeRect(35,35,650,650);ctx.strokeStyle='#f8d9a8';ctx.lineWidth=3;ctx.strokeRect(66,66,588,588);ctx.strokeStyle='#704426';ctx.lineWidth=2;ctx.strokeRect(92,92,536,536);
+pockets.forEach(([x,y])=>{circle(x,y,30,'#482817');circle(x,y,21,'#080a08')});ctx.strokeStyle='#b97848';ctx.lineWidth=3;ctx.beginPath();ctx.arc(C,C,94,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(C,C,47,0,Math.PI*2);ctx.stroke();circle(C,C,4,'#f9dfb0');
+base.forEach((b,i)=>{ctx.save();ctx.translate(b.x,b.y);if(i===1)ctx.rotate(Math.PI);if(i===2)ctx.rotate(-Math.PI/2);if(i===3)ctx.rotate(Math.PI/2);ctx.strokeStyle='#f9dfb0';ctx.lineWidth=4;ctx.beginPath();ctx.roundRect(-106,-25,212,50,10);ctx.stroke();ctx.strokeStyle='#914c30';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-105,-42);ctx.lineTo(105,-42);ctx.moveTo(-105,42);ctx.lineTo(105,42);ctx.stroke();ctx.restore()});ctx.fillStyle='#f7e1bd';ctx.font='bold 14px system-ui';ctx.textAlign='center';ctx.fillText('CARROM KING',C,29);
+// Clear seat labels make each player's side obvious.
+ctx.font='bold 13px system-ui';ctx.fillStyle='#fff4d9';ctx.fillText(players[0]?.name||'PLAYER 1',360,680);if(players.length>1)ctx.fillText(players[1]?.name||'PLAYER 2',360,52);if(players.length>2){ctx.save();ctx.translate(42,360);ctx.rotate(-Math.PI/2);ctx.fillText(players[2]?.name||'PLAYER 3',0,0);ctx.restore()}if(players.length>3){ctx.save();ctx.translate(678,360);ctx.rotate(Math.PI/2);ctx.fillText(players[3]?.name||'PLAYER 4',0,0);ctx.restore()}}
+function piece(p){ctx.save();ctx.shadowColor='#0008';ctx.shadowBlur=7;ctx.shadowOffsetY=3;let g=ctx.createRadialGradient(p.x-p.r*.35,p.y-p.r*.4,2,p.x,p.y,p.r);if(p.color==='white'){g.addColorStop(0,'#fffef6');g.addColorStop(.75,'#e7d9bd');g.addColorStop(1,'#a48c6c')}else if(p.color==='black'){g.addColorStop(0,'#747a7c');g.addColorStop(.7,'#25292b');g.addColorStop(1,'#080a0b')}else if(p.color==='queen'){g.addColorStop(0,'#ffb8a7');g.addColorStop(.7,'#d63d43');g.addColorStop(1,'#711c2a')}else{g.addColorStop(0,'#fff');g.addColorStop(1,p.color)}circle(p.x,p.y,p.r,g,p.color==='white'?'#a88d68':'#f8dfaa');ctx.shadowBlur=0;ctx.beginPath();ctx.arc(p.x,p.y,p.r*.57,0,Math.PI*2);ctx.strokeStyle=p.color==='black'?'#8b8f91':'#fff9';ctx.lineWidth=1.5;ctx.stroke();ctx.restore()}
+function draw(){ctx.clearRect(0,0,S,S);board();coins.forEach(piece);if(striker)piece(striker);if(guide&&drag&&dragPoint){let dx=striker.x-dragPoint.x,dy=striker.y-dragPoint.y,l=Math.hypot(dx,dy)||1;ctx.save();ctx.setLineDash([8,7]);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(striker.x,striker.y);ctx.lineTo(striker.x+dx/l*190,striker.y+dy/l*190);ctx.stroke();ctx.restore()}if(paused){ctx.fillStyle='#04110ddd';ctx.fillRect(0,0,S,S);ctx.fillStyle='white';ctx.font='bold 38px system-ui';ctx.textAlign='center';ctx.fillText('PAUSED',C,C)}}
+function update(){$('turn').textContent=gameOver?'MATCH FINISHED':players[turn]?.name+"'s turn";$('modeText').textContent=({classic:'Classic Carrom',disc:'Disc Pool',free:'Free Style'}[mode])+' • '+players.length+' players';$('remaining').textContent='Coins remaining: '+coins.length; $('players').innerHTML='';$('scorebar').innerHTML='';players.forEach((p,i)=>{let el=document.createElement('div');el.className='player'+(i===turn?' active':'');el.innerHTML='<span><i class="dot" style="background:'+palettes[i%4]+'"></i>'+p.name+(p.ai?' 🤖':'')+'</span><b>'+p.score+'</b>';$('players').appendChild(el);let chip=document.createElement('div');chip.className='scorechip'+(i===turn?' active':'');chip.innerHTML='<span>'+p.name+(p.ai?' 🤖':'')+'</span><b>'+p.score+'</b>';$('scorebar').appendChild(chip)})}
+function coords(e){let r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*S/r.width,y:(e.clientY-r.top)*S/r.height}}
+function pointerDown(e){if(paused||moving||gameOver||players[turn]?.ai)return;let p=coords(e),seat=players[turn]?.seat||0,b=base[seat];
+ // Tap/click anywhere on the player's baseline to reposition the striker.
+ let onLine=(seat===0||seat===1)?(Math.abs(p.y-b.y)<34&&p.x>220&&p.x<500):(Math.abs(p.x-b.x)<34&&p.y>220&&p.y<500);
+ if(onLine&&Math.hypot(p.x-striker.x,p.y-striker.y)>=58){placeStrikerAt(p);toast('Striker position set');return;}
+ if(Math.hypot(p.x-striker.x,p.y-striker.y)<65){drag=true;dragStart={x:striker.x,y:striker.y,pointer:p};dragPoint=p;dragMode='shot';cv.setPointerCapture(e.pointerId);draw()}}
+function pointerMove(e){if(!drag)return;dragPoint=coords(e);let seat=players[turn]?.seat||0,dx=dragPoint.x-dragStart.pointer.x,dy=dragPoint.y-dragStart.pointer.y;
+ // Mostly sideways movement slides the striker along its baseline. Pulling away aims and charges the shot.
+ if((seat===0||seat===1)&&Math.abs(dx)>Math.abs(dy)*1.25&&Math.abs(dx)>12){dragMode='position';striker.x=Math.max(245,Math.min(475,dragStart.x+dx));striker.y=base[seat].y;}
+ else if((seat===2||seat===3)&&Math.abs(dy)>Math.abs(dx)*1.25&&Math.abs(dy)>12){dragMode='position';striker.y=Math.max(245,Math.min(475,dragStart.y+dy));striker.x=base[seat].x;}
+ else{dragMode='shot';striker.x=dragStart.x;striker.y=dragStart.y;}
+ draw()}
+function pointerUp(e){if(!drag)return;dragPoint=coords(e);drag=false;if(dragMode==='position'){clampStriker();say('Striker position set. Now pull it backwards to shoot.');draw();return;}
+ let dx=striker.x-dragPoint.x,dy=striker.y-dragPoint.y,l=Math.hypot(dx,dy);if(l>7)shoot(dx/l,dy/l,l);draw()}
+cv.addEventListener('pointerdown',pointerDown);cv.addEventListener('pointermove',pointerMove);cv.addEventListener('pointerup',pointerUp);cv.addEventListener('pointercancel',()=>{drag=false;draw()});
+function shoot(dx,dy,pull){if(moving||paused||gameOver)return;
+ // Pull farther for more power; short pull = gentle shot. No separate power slider.
+ let strength=Math.min(42,Math.max(3.5,pull*.22+2.5));striker.vx=dx*strength;striker.vy=dy*strength;moving=true;shotOwn=false;shotFoul=false;shotCoins=0;beep(250,.1);$('hint').textContent='Shot in motion...';tick()}
+function tick(){
+ if(!moving)return;const all=[...coins,striker];let active=false;
+ // Multiple small physics steps keep fast coins stable and responsive.
+ for(let sub=0;sub<4;sub++){
+  for(const p of all){if(p.pocketed)continue;p.x+=p.vx/4;p.y+=p.vy/4;
+   let captured=false;for(const [px,py] of pockets){if(Math.hypot(p.x-px,p.y-py)<43){
+    if(p.striker){shotFoul=true;p.x=base[players[turn].seat].x;p.y=base[players[turn].seat].y;p.vx=0;p.vy=0;}
+    else if(!p.pocketed){p.pocketed=true;shotCoins++;if(p.color==='queen')queenPending=true;else{players[turn].pocketed++;players[turn].score+=mode==='free'?(p.color==='white'?20:10):10;shotOwn=true;}update();beep(620,.08);}captured=true;break;}}
+   if(captured)continue;
+   if(p.x<112){p.x=112;p.vx=Math.abs(p.vx)*.91;}if(p.x>608){p.x=608;p.vx=-Math.abs(p.vx)*.91;}if(p.y<112){p.y=112;p.vy=Math.abs(p.vy)*.91;}if(p.y>608){p.y=608;p.vy=-Math.abs(p.vy)*.91;}
+  }
+  for(let i=0;i<all.length;i++){const a=all[i];if(a.pocketed)continue;for(let j=i+1;j<all.length;j++){const b=all[j];if(b.pocketed)continue;let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),min=a.r+b.r;if(d>0&&d<min){const nx=dx/d,ny=dy/d,overlap=min-d;a.x-=nx*overlap*.51;a.y-=ny*overlap*.51;b.x+=nx*overlap*.51;b.y+=ny*overlap*.51;const rel=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rel<0){const impulse=-(1.94*rel)/2;a.vx-=impulse*nx;a.vy-=impulse*ny;b.vx+=impulse*nx;b.vy+=impulse*ny;}}}}
+ }
+ // Higher friction makes pieces settle in a natural, playable time instead of sliding forever.
+ for(const p of all){if(p.pocketed)continue;p.vx*=.94;p.vy*=.94;if(Math.abs(p.vx)+Math.abs(p.vy)>.32)active=true;else{p.vx=0;p.vy=0;}}
+ coins=coins.filter(p=>!p.pocketed);if(!active){moving=false;finish();return;}draw();raf=requestAnimationFrame(tick);
+}
+function finish(){if(shotFoul){say('Foul! Striker pocketed. Turn passes.');if(queenPending){coins.push({x:C,y:C,r:18,color:'queen',vx:0,vy:0});queenPending=false}}
+else if(queenPending){if(shotOwn){players[turn].score+=50;queenPending=false;say('Queen covered! +50 bonus points.')}else{say('Queen is waiting for cover. Pocket one of your coins next.');}}
+if(coins.filter(p=>p.color!=='queen').length===0||players[turn].pocketed>=9){gameOver=true;say(players[turn].name+' wins the match! 🏆');$('hint').textContent='Match complete. Start a new match to play again.';update();draw();return}
+if(shotFoul||shotCoins===0){turn=(turn+1)%players.length;say(players[turn].name+' to play.')}else say(players[turn].name+' pocketed a coin. Take another shot!');
+setupStriker();update();draw();$('hint').textContent=players[turn].ai?'AI is thinking...':'Baseline par striker set karo, phir peeche kheenchkar chhodo.';if(players[turn].ai)setTimeout(aiShot,650)}
+function aiShot(){if(!players[turn]?.ai||paused||moving||gameOver)return;let target=coins.filter(p=>p.color!=='queen').sort((a,b)=>Math.hypot(a.x-C,a.y-C)-Math.hypot(b.x-C,b.y-C))[0]||coins[0];if(!target)return;let pocket=pockets.slice().sort((a,b)=>Math.hypot(target.x-a[0],target.y-a[1])-Math.hypot(target.x-b[0],target.y-b[1]))[0],vx=target.x-pocket[0],vy=target.y-pocket[1],d=Math.hypot(vx,vy)||1,hit={x:target.x+vx/d*(target.r+23),y:target.y+vy/d*(target.r+23)},s=base[players[turn].seat],dx=hit.x-s.x,dy=hit.y-s.y,l=Math.hypot(dx,dy)||1,j=level==='easy'?.25:level==='medium'?.12:.045;dx+=((Math.random()-.5)*2*j*l);dy+=((Math.random()-.5)*2*j*l);let n=Math.hypot(dx,dy)||1;shoot(dx/n,dy/n,level==='easy'?105:level==='medium'?155:205)}
+$('start').onclick=()=>start(+$('count').value,$('setupMode').value,$('setupLevel').value);
+$('practice').onclick=()=>start(1,'classic','easy',true);
+$('new').onclick=()=>$('setup').classList.remove('hidden');
+$('reset').onclick=()=>{if(moving)return;setupStriker();draw();toast('Striker reset')};
+$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'🔊 Sound On':'🔇 Sound Off';beep()};
+$('aim').onclick=()=>{guide=!guide;$('aim').textContent=guide?'🎯 Aim Guide On':'🎯 Aim Guide Off';draw()};
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶ Resume':'Ⅱ Pause';draw()};
+$('mode').onchange=e=>{mode=e.target.value;update()};
+$('theme').onchange=e=>{theme=e.target.value;draw()};
+$('level').onchange=e=>level=e.target.value;
+$('rules').onclick=()=>{$('infoTitle').textContent='How to play';$('infoBody').innerHTML='<ul class="rules"><li>Apni baseline par tap karke striker ko left-right set karo.</li><li>Striker ko peeche kheenchkar chhodo: jitna lamba pull, utni zyada power.</li><li>Chhota pull = slow shot; lamba pull = powerful shot.</li><li>Classic: pocket coins and cover the red Queen with another coin.</li><li>Disc Pool: clear the board; no Queen bonus.</li><li>Free Style: white = 20 points, black = 10, Queen = 50.</li><li>Pocketing the striker is a foul and ends your turn.</li><li>1 Player vs AI; 2–4 players take turns on the same device.</li></ul><p class="small">This is an original browser game inspired by traditional carrom. Online matchmaking, accounts and cloud leaderboards are not included.</p>';$('info').classList.remove('hidden')};
+$('closeInfo').onclick=()=>$('info').classList.add('hidden');
+$('info').onclick=e=>{if(e.target===$('info'))$('info').classList.add('hidden')};
+$('theme').value=theme;start(2,'classic','medium');$('setup').classList.remove('hidden');
+})();
+</script></body></html>
