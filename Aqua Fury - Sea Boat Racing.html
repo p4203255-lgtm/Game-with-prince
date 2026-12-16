@@ -1,0 +1,2321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AQUA FURY - Pro Sea Boat Racing</title>
+    <!-- Tailwind CSS for crisp, responsive UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for arcade racing typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Russo+One&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #031926;
+            font-family: 'Outfit', sans-serif;
+            color: #ffffff;
+            touch-action: none;
+        }
+        .font-racing {
+            font-family: 'Russo One', sans-serif;
+            letter-spacing: 0.04em;
+        }
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        /* Glassmorphism panels */
+        .glass-panel {
+            background: rgba(6, 28, 46, 0.82);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+        }
+        .btn-arcade {
+            transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+        }
+        .btn-arcade:active {
+            transform: scale(0.94);
+        }
+        /* Touch Controls */
+        .touch-btn {
+            background: rgba(15, 23, 42, 0.58);
+            backdrop-filter: blur(6px);
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+            transition: transform 0.08s ease, background 0.08s ease, border-color 0.08s ease;
+        }
+        .touch-btn.active, .touch-btn:active {
+            transform: scale(0.92);
+            background: rgba(56, 189, 248, 0.45);
+            border-color: #38bdf8;
+        }
+        .nitro-btn {
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.85), rgba(234, 88, 12, 0.9));
+            border: 2px solid rgba(254, 215, 170, 0.7);
+            box-shadow: 0 0 22px rgba(249, 115, 22, 0.55);
+        }
+        .nitro-btn.active, .nitro-btn:active {
+            transform: scale(0.92);
+            box-shadow: 0 0 32px rgba(56, 189, 248, 0.9);
+            background: linear-gradient(135deg, #06b6d4, #2563eb);
+        }
+        .accel-btn {
+            background: linear-gradient(180deg, rgba(34, 197, 94, 0.82), rgba(21, 128, 61, 0.92));
+            border: 2px solid rgba(187, 247, 208, 0.6);
+        }
+        .brake-btn {
+            background: linear-gradient(180deg, rgba(239, 68, 68, 0.82), rgba(185, 28, 28, 0.92));
+            border: 2px solid rgba(254, 202, 202, 0.6);
+        }
+        /* Countdown animation */
+        @keyframes popScale {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popScale 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        /* Custom scrollbar for modals */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(56, 189, 248, 0.5);
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Fullscreen Game Canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Toast / Notification Banner (No alert() used) -->
+    <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2"></div>
+
+    <!-- ==================== MAIN MENU OVERLAY ==================== -->
+    <div id="mainMenu" class="fixed inset-0 z-30 flex flex-col items-center justify-between p-4 sm:p-6 overflow-y-auto custom-scroll bg-gradient-to-b from-slate-950/75 via-sky-950/55 to-slate-950/85">
+        <!-- Top Bar: Currency & Sound -->
+        <div class="w-full max-w-5xl flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="glass-panel px-3 py-1.5 sm:px-4 sm:py-2 rounded-full flex items-center gap-2">
+                    <span class="text-lg sm:text-xl">🪙</span>
+                    <span id="menuCoins" class="font-bold text-amber-300 text-sm sm:text-base">0</span>
+                </div>
+                <div class="glass-panel px-3 py-1.5 sm:px-4 sm:py-2 rounded-full flex items-center gap-2">
+                    <span class="text-lg sm:text-xl">💎</span>
+                    <span id="menuDiamonds" class="font-bold text-cyan-300 text-sm sm:text-base">0</span>
+                </div>
+            </div>
+            <button id="menuSoundBtn" class="glass-panel btn-arcade px-3 py-2 rounded-full text-sm font-semibold flex items-center gap-1.5 hover:border-cyan-400">
+                <span id="menuSoundIcon">🔊</span>
+                <span class="hidden sm:inline">Sound</span>
+            </button>
+        </div>
+
+        <!-- Center Title & Track Selection -->
+        <div class="w-full max-w-4xl flex flex-col items-center my-auto py-4">
+            <div class="text-center mb-5 sm:mb-7">
+                <div class="inline-block px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs font-bold tracking-widest uppercase mb-2">
+                    Pro Ocean Championship
+                </div>
+                <h1 class="font-racing text-4xl sm:text-6xl md:text-7xl text-transparent bg-clip-text bg-gradient-to-b from-white via-cyan-200 to-sky-500 drop-shadow-[0_6px_24px_rgba(6,182,212,0.55)]">
+                    AQUA FURY
+                </h1>
+                <p class="text-sky-200/80 text-xs sm:text-sm mt-1">Dodge Islands, Rocks & Sharks • Collect Coins & Diamonds • Win the Cup!</p>
+            </div>
+
+            <!-- Selected Boat Quick Banner -->
+            <div class="glass-panel rounded-2xl p-3 sm:p-4 w-full max-w-xl mb-5 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <canvas id="menuBoatPreview" width="84" height="56" class="rounded-xl bg-sky-950/80 border border-sky-400/30"></canvas>
+                    <div>
+                        <div class="text-[11px] uppercase tracking-wider text-sky-400 font-bold">Active Boat</div>
+                        <div id="menuActiveBoatName" class="font-racing text-lg sm:text-xl text-white">Wave Runner</div>
+                        <div id="menuActiveBoatStats" class="text-xs text-sky-200/80">SPD 100 • PWR 100 • NITRO 100</div>
+                    </div>
+                </div>
+                <button id="openGarageBtn" class="btn-arcade bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-lg shadow-orange-500/30 whitespace-nowrap">
+                    🚤 Garage & Shop
+                </button>
+            </div>
+
+            <!-- Track Selector -->
+            <div class="w-full max-w-3xl mb-6">
+                <div class="text-xs uppercase tracking-widest text-sky-300 font-bold mb-2.5 text-center">Select Ocean Circuit</div>
+                <div id="trackCardsContainer" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <!-- Populated dynamically by JS -->
+                </div>
+            </div>
+
+            <!-- Start Race CTA -->
+            <button id="startRaceBtn" class="btn-arcade w-full max-w-sm py-4 rounded-2xl bg-gradient-to-r from-cyan-400 via-sky-500 to-blue-600 hover:from-cyan-300 hover:to-blue-500 text-white font-racing text-xl sm:text-2xl tracking-wider shadow-[0_0_35px_rgba(14,165,233,0.6)] border border-cyan-200/40">
+                🏁 START RACE
+            </button>
+        </div>
+
+        <!-- Controls Hint Footer -->
+        <div class="text-center text-[11px] sm:text-xs text-sky-200/70 pb-1">
+            <span class="hidden sm:inline">Keyboard: <b>W/↑</b> Accel • <b>S/↓</b> Brake • <b>A/D or ←/→</b> Steer • <b>SPACE</b> Nitro • <b>P</b> Pause</span>
+            <span class="sm:hidden">Use on-screen pedals, steering & nitro buttons to race!</span>
+        </div>
+    </div>
+
+    <!-- ==================== GARAGE & UPGRADE SHOP MODAL ==================== -->
+    <div id="garageModal" class="fixed inset-0 z-40 hidden flex items-center justify-center p-3 sm:p-5 bg-slate-950/85 backdrop-blur-md">
+        <div class="glass-panel rounded-3xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
+            <!-- Header -->
+            <div class="p-4 sm:p-5 border-b border-sky-400/20 flex flex-wrap items-center justify-between gap-3 bg-slate-900/60">
+                <div>
+                    <h2 class="font-racing text-2xl sm:text-3xl text-cyan-300">🚤 BOAT GARAGE & SHOP</h2>
+                    <p class="text-xs text-sky-200/70">Unlock faster boats and upgrade your engine power!</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="bg-slate-950/70 px-3 py-1.5 rounded-full border border-amber-400/30 flex items-center gap-1.5 text-sm font-bold text-amber-300">
+                        🪙 <span id="garageCoins">0</span>
+                    </div>
+                    <div class="bg-slate-950/70 px-3 py-1.5 rounded-full border border-cyan-400/30 flex items-center gap-1.5 text-sm font-bold text-cyan-300">
+                        💎 <span id="garageDiamonds">0</span>
+                    </div>
+                    <button id="closeGarageBtn" class="btn-arcade bg-slate-800 hover:bg-slate-700 text-white px-3.5 py-1.5 rounded-xl font-bold text-sm border border-white/15">
+                        ✕ Close
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex border-b border-sky-400/20 bg-slate-900/40 px-4 pt-2 gap-2">
+                <button id="tabBoats" class="px-5 py-2.5 rounded-t-xl font-bold text-sm bg-sky-500/25 text-cyan-300 border-t border-x border-cyan-400/40">
+                    🚤 Boats (6)
+                </button>
+                <button id="tabUpgrades" class="px-5 py-2.5 rounded-t-xl font-bold text-sm text-sky-200/70 hover:text-white">
+                    ⚡ Power & Speed Upgrades
+                </button>
+            </div>
+
+            <!-- Body -->
+            <div class="p-4 sm:p-5 overflow-y-auto custom-scroll flex-1">
+                <!-- Boats Grid -->
+                <div id="boatsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                <!-- Upgrades Grid -->
+                <div id="upgradesGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== IN-GAME HUD ==================== -->
+    <div id="gameHud" class="fixed inset-0 z-20 hidden pointer-events-none flex flex-col justify-between p-2.5 sm:p-4">
+        <!-- Top HUD Row -->
+        <div class="w-full flex items-start justify-between gap-2">
+            <!-- Position & Speed -->
+            <div class="glass-panel rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 flex items-center gap-3 sm:gap-4">
+                <div class="text-center">
+                    <div class="text-[10px] uppercase tracking-wider text-sky-300 font-bold">Rank</div>
+                    <div class="font-racing text-2xl sm:text-3xl leading-none">
+                        <span id="hudRank" class="text-amber-400">1st</span>
+                        <span id="hudTotalRacers" class="text-xs sm:text-sm text-sky-300/80">/6</span>
+                    </div>
+                </div>
+                <div class="h-8 w-px bg-sky-400/25"></div>
+                <div class="text-center min-w-[64px]">
+                    <div class="text-[10px] uppercase tracking-wider text-sky-300 font-bold">Speed</div>
+                    <div class="font-racing text-xl sm:text-2xl leading-none text-white">
+                        <span id="hudSpeed">0</span> <span class="text-[10px] font-sans text-cyan-300">km/h</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Center Track Progress Bar & Active Powerups -->
+            <div class="hidden sm:flex flex-col items-center flex-1 max-w-md mx-2">
+                <div class="glass-panel rounded-full w-full px-3 py-2 flex flex-col gap-1">
+                    <div class="flex justify-between text-[10px] font-bold text-sky-200/80 px-1">
+                        <span id="hudTrackName">Tropical Bay</span>
+                        <span id="hudProgressPct">0%</span>
+                    </div>
+                    <div class="relative w-full h-2.5 bg-slate-900/90 rounded-full overflow-visible border border-sky-400/30">
+                        <div id="hudProgressFill" class="h-full bg-gradient-to-r from-cyan-400 to-blue-500 rounded-full" style="width: 0%"></div>
+                        <!-- Mini racer dots container -->
+                        <div id="hudRadarDots" class="absolute inset-0"></div>
+                    </div>
+                </div>
+                <div id="hudPowerups" class="flex items-center gap-2 mt-1.5"></div>
+            </div>
+
+            <!-- Right: Loot & Controls -->
+            <div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
+                <div class="glass-panel rounded-xl px-2.5 py-1.5 flex items-center gap-2 text-xs sm:text-sm font-bold">
+                    <span class="text-amber-300">🪙 <span id="hudCoins">0</span></span>
+                    <span class="text-cyan-300">💎 <span id="hudDiamonds">0</span></span>
+                </div>
+                <button id="hudSoundBtn" class="glass-panel btn-arcade w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-base">
+                    🔊
+                </button>
+                <button id="hudPauseBtn" class="glass-panel btn-arcade w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-base font-bold">
+                    ⏸
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Progress Bar (visible on small screens) -->
+        <div class="sm:hidden w-full mt-1.5 flex flex-col items-center">
+            <div class="glass-panel rounded-full w-full max-w-xs px-2.5 py-1.5">
+                <div class="relative w-full h-2 bg-slate-900/90 rounded-full border border-sky-400/30">
+                    <div id="hudProgressFillMobile" class="h-full bg-gradient-to-r from-cyan-400 to-blue-500 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+            <div id="hudPowerupsMobile" class="flex items-center gap-1.5 mt-1"></div>
+        </div>
+
+        <!-- Center Countdown Display -->
+        <div id="countdownOverlay" class="fixed inset-0 flex items-center justify-center pointer-events-none z-30 hidden">
+            <div id="countdownText" class="font-racing text-7xl sm:text-9xl text-amber-300 drop-shadow-[0_0_35px_rgba(251,191,36,0.9)]">
+                3
+            </div>
+        </div>
+
+        <!-- Bottom HUD: Nitro Gauge + On-Screen Controls -->
+        <div class="w-full flex items-end justify-between gap-2 pb-1 sm:pb-2">
+            <!-- Left Steering Controls -->
+            <div class="flex items-center gap-2.5 sm:gap-3 pointer-events-auto">
+                <button id="btnLeft" class="touch-btn w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl font-bold text-white" aria-label="Steer Left">
+                    ◀
+                </button>
+                <button id="btnRight" class="touch-btn w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl font-bold text-white" aria-label="Steer Right">
+                    ▶
+                </button>
+            </div>
+
+            <!-- Center Nitro Bar -->
+            <div class="glass-panel rounded-2xl px-3 py-2 flex flex-col items-center min-w-[110px] sm:min-w-[180px]">
+                <div class="flex justify-between w-full text-[10px] font-bold uppercase tracking-wider mb-1">
+                    <span class="text-orange-300">🔥 Nitro</span>
+                    <span id="hudNitroPct" class="text-cyan-300">100%</span>
+                </div>
+                <div class="w-full h-2.5 sm:h-3 bg-slate-900 rounded-full overflow-hidden border border-orange-400/30">
+                    <div id="hudNitroFill" class="h-full bg-gradient-to-r from-orange-500 via-amber-400 to-cyan-300 transition-all duration-75" style="width: 100%"></div>
+                </div>
+            </div>
+
+            <!-- Right Pedals: Nitro, Brake, Accelerator -->
+            <div class="flex items-end gap-2 sm:gap-3 pointer-events-auto">
+                <div class="flex flex-col gap-2">
+                    <button id="btnNitro" class="nitro-btn w-14 h-14 sm:w-16 sm:h-16 rounded-full flex flex-col items-center justify-center text-white font-racing text-xs leading-tight" aria-label="Nitro Boost">
+                        <span class="text-lg">🔥</span>
+                        <span>NITRO</span>
+                    </button>
+                    <button id="btnBrake" class="touch-btn brake-btn w-14 h-12 sm:w-16 sm:h-14 rounded-2xl flex flex-col items-center justify-center text-white font-bold text-[11px]" aria-label="Brake">
+                        <span>🛑</span>
+                        <span>BRAKE</span>
+                    </button>
+                </div>
+                <button id="btnAccel" class="touch-btn accel-btn w-16 h-28 sm:w-20 sm:h-32 rounded-2xl flex flex-col items-center justify-center text-white font-racing text-xs sm:text-sm gap-1" aria-label="Accelerator">
+                    <span class="text-2xl">⚡</span>
+                    <span>GAS</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== PAUSE OVERLAY ==================== -->
+    <div id="pauseModal" class="fixed inset-0 z-40 hidden flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md">
+        <div class="glass-panel rounded-3xl p-6 sm:p-8 w-full max-w-sm text-center">
+            <h2 class="font-racing text-3xl text-cyan-300 mb-2">PAUSED</h2>
+            <p class="text-xs text-sky-200/70 mb-6">Take a breather, Captain!</p>
+            <div class="flex flex-col gap-3">
+                <button id="resumeBtn" class="btn-arcade w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 font-racing text-lg">
+                    ▶ RESUME RACE
+                </button>
+                <button id="restartBtn" class="btn-arcade w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold border border-white/15">
+                    🔄 Restart Track
+                </button>
+                <button id="pauseMenuBtn" class="btn-arcade w-full py-3 rounded-xl bg-red-900/60 hover:bg-red-800/70 font-bold border border-red-400/30">
+                    🏠 Main Menu
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== RACE RESULTS / LEADERBOARD MODAL ==================== -->
+    <div id="resultsModal" class="fixed inset-0 z-40 hidden flex items-center justify-center p-3 sm:p-5 bg-slate-950/85 backdrop-blur-md">
+        <div class="glass-panel rounded-3xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
+            <!-- Header Banner -->
+            <div class="p-5 sm:p-6 text-center bg-gradient-to-r from-sky-900/70 via-cyan-900/60 to-blue-900/70 border-b border-cyan-400/30">
+                <div id="resultBadge" class="text-4xl sm:text-5xl mb-1">🏆</div>
+                <h2 id="resultTitle" class="font-racing text-3xl sm:text-4xl text-amber-300">1ST PLACE!</h2>
+                <p id="resultSubtitle" class="text-xs sm:text-sm text-sky-200/85 mt-1">Champion of Tropical Bay</p>
+
+                <!-- Rewards Summary -->
+                <div class="mt-4 flex flex-wrap items-center justify-center gap-3">
+                    <div class="bg-slate-950/70 px-4 py-2 rounded-2xl border border-amber-400/40 flex items-center gap-2">
+                        <span class="text-xl">🪙</span>
+                        <div class="text-left">
+                            <div class="text-[10px] text-amber-200/70 uppercase font-bold">Total Coins</div>
+                            <div id="rewardCoins" class="font-racing text-lg text-amber-300">+250</div>
+                        </div>
+                    </div>
+                    <div class="bg-slate-950/70 px-4 py-2 rounded-2xl border border-cyan-400/40 flex items-center gap-2">
+                        <span class="text-xl">💎</span>
+                        <div class="text-left">
+                            <div class="text-[10px] text-cyan-200/70 uppercase font-bold">Total Diamonds</div>
+                            <div id="rewardDiamonds" class="font-racing text-lg text-cyan-300">+5</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Full Leaderboard Table -->
+            <div class="p-4 sm:p-5 overflow-y-auto custom-scroll flex-1">
+                <div class="text-xs uppercase tracking-widest text-sky-300 font-bold mb-2.5">Official Race Standings</div>
+                <div id="leaderboardList" class="flex flex-col gap-2">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="p-4 border-t border-sky-400/20 bg-slate-900/60 flex flex-wrap gap-3 justify-center">
+                <button id="resultsRaceAgainBtn" class="btn-arcade flex-1 min-w-[140px] py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 font-racing text-base sm:text-lg">
+                    🏁 RACE AGAIN
+                </button>
+                <button id="resultsGarageBtn" class="btn-arcade flex-1 min-w-[140px] py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-extrabold text-sm sm:text-base">
+                    🚤 GARAGE & SHOP
+                </button>
+                <button id="resultsMenuBtn" class="btn-arcade px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm border border-white/15">
+                    🏠 Menu
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    /**
+     * ============================================================================
+     * AQUA FURY - PRO SEA BOAT RACING
+     * Complete single-file HTML5 Canvas game with Web Audio API, AI opponents,
+     * dynamic sea hazards, collectibles, boat dealership, and upgrades.
+     * ============================================================================
+     */
+
+    // ==================== 1. GAME DATA & CONFIG ====================
+    const STORAGE_KEY = 'aqua_fury_save_v1';
+
+    const BOATS = [
+        {
+            id: 'wave_runner',
+            name: 'Wave Runner',
+            desc: 'Agile starter speedboat with balanced handling.',
+            priceCoins: 0,
+            priceDiamonds: 0,
+            baseSpeed: 540,
+            baseAccel: 420,
+            baseHandling: 340,
+            baseNitro: 100,
+            color: '#ef4444',
+            accent: '#ffffff',
+            style: 'classic'
+        },
+        {
+            id: 'turbo_skiff',
+            name: 'Turbo Skiff',
+            desc: 'Lightweight racing hull built for quick acceleration.',
+            priceCoins: 300,
+            priceDiamonds: 0,
+            baseSpeed: 590,
+            baseAccel: 470,
+            baseHandling: 370,
+            baseNitro: 110,
+            color: '#f59e0b',
+            accent: '#1e293b',
+            style: 'skiff'
+        },
+        {
+            id: 'barracuda_gt',
+            name: 'Barracuda GT',
+            desc: 'Aggressive V-hull racer with twin racing stripes.',
+            priceCoins: 750,
+            priceDiamonds: 0,
+            baseSpeed: 640,
+            baseAccel: 520,
+            baseHandling: 400,
+            baseNitro: 120,
+            color: '#10b981',
+            accent: '#ecfdf5',
+            style: 'gt'
+        },
+        {
+            id: 'hydro_viper',
+            name: 'Hydro Viper',
+            desc: 'Twin-engine predator that slices through rough waves.',
+            priceCoins: 1400,
+            priceDiamonds: 10,
+            baseSpeed: 695,
+            baseAccel: 575,
+            baseHandling: 435,
+            baseNitro: 135,
+            color: '#8b5cf6',
+            accent: '#38bdf8',
+            style: 'viper'
+        },
+        {
+            id: 'titan_cat',
+            name: 'Titan Catamaran',
+            desc: 'Wide twin-hull beast with ultra-stable cornering.',
+            priceCoins: 2500,
+            priceDiamonds: 25,
+            baseSpeed: 745,
+            baseAccel: 625,
+            baseHandling: 475,
+            baseNitro: 150,
+            color: '#ec4899',
+            accent: '#fde047',
+            style: 'catamaran'
+        },
+        {
+            id: 'poseidon_jet',
+            name: 'Poseidon Hyperjet',
+            desc: 'Experimental hydrofoil superboat. Unmatched speed.',
+            priceCoins: 4500,
+            priceDiamonds: 50,
+            baseSpeed: 810,
+            baseAccel: 690,
+            baseHandling: 510,
+            baseNitro: 175,
+            color: '#06b6d4',
+            accent: '#f8fafc',
+            style: 'hyperjet'
+        }
+    ];
+
+    const UPGRADE_CONFIG = [
+        { key: 'speed', name: 'Top Speed', icon: '🚀', desc: 'Increases maximum cruising & nitro speed.', baseCoins: 150, baseDiamonds: 0 },
+        { key: 'accel', name: 'Engine Power', icon: '⚡', desc: 'Faster launch and recovery after collisions.', baseCoins: 150, baseDiamonds: 0 },
+        { key: 'handling', name: 'Rudder Handling', icon: '🧭', desc: 'Sharper steering to dodge islands & sharks.', baseCoins: 120, baseDiamonds: 0 },
+        { key: 'nitro', name: 'Nitro Tank', icon: '🔥', desc: 'Larger nitro capacity & stronger jet thrust.', baseCoins: 180, baseDiamonds: 2 }
+    ];
+
+    const TRACKS = [
+        {
+            id: 'tropical_bay',
+            name: 'Tropical Bay',
+            difficulty: 'Easy',
+            badgeColor: 'text-emerald-300 bg-emerald-500/20 border-emerald-400/40',
+            length: 13000,
+            racers: 6,
+            waterTop: '#0284c7',
+            waterBottom: '#0369a1',
+            waveColor: 'rgba(186, 230, 253, 0.18)',
+            rewardMult: 1.0,
+            hazardDensity: 0.85,
+            desc: 'Sunny turquoise waters, palm islands & playful fish.'
+        },
+        {
+            id: 'rocky_canyon',
+            name: 'Rocky Canyon',
+            difficulty: 'Medium',
+            badgeColor: 'text-amber-300 bg-amber-500/20 border-amber-400/40',
+            length: 16000,
+            racers: 7,
+            waterTop: '#0369a1',
+            waterBottom: '#1e3a8a',
+            waveColor: 'rgba(125, 211, 252, 0.16)',
+            rewardMult: 1.4,
+            hazardDensity: 1.15,
+            desc: 'Jagged sea mountains, patrolling sharks & whirlpools.'
+        },
+        {
+            id: 'stormy_lagoon',
+            name: 'Stormy Lagoon',
+            difficulty: 'Pro',
+            badgeColor: 'text-rose-300 bg-rose-500/20 border-rose-400/40',
+            length: 19500,
+            racers: 8,
+            waterTop: '#0f172a',
+            waterBottom: '#134e4a',
+            waveColor: 'rgba(94, 234, 212, 0.14)',
+            rewardMult: 2.0,
+            hazardDensity: 1.45,
+            desc: 'Dark raging sea, fast currents & elite rivals.'
+        }
+    ];
+
+    const AI_PROFILES = [
+        { name: 'Raja Storm', color: '#f97316', accent: '#fff7ed', style: 'gt' },
+        { name: 'Captain Zara', color: '#a855f7', accent: '#f3e8ff', style: 'viper' },
+        { name: 'Karan Jet', color: '#eab308', accent: '#1e293b', style: 'skiff' },
+        { name: 'Neha Wave', color: '#ec4899', accent: '#fdf2f8', style: 'catamaran' },
+        { name: 'Vikram Drift', color: '#22c55e', accent: '#052e16', style: 'classic' },
+        { name: 'Luna Tide', color: '#38bdf8', accent: '#0c4a6e', style: 'hyperjet' },
+        { name: 'Sharky Sam', color: '#64748b', accent: '#f8fafc', style: 'gt' }
+    ];
+
+    // ==================== 2. PERSISTENT SAVE STATE ====================
+    let saveData = {
+        coins: 100,
+        diamonds: 3,
+        unlockedBoats: ['wave_runner'],
+        selectedBoatId: 'wave_runner',
+        selectedTrackId: 'tropical_bay',
+        upgrades: { speed: 1, accel: 1, handling: 1, nitro: 1 },
+        muted: false
+    };
+
+    function loadSave() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                saveData = {
+                    ...saveData,
+                    ...parsed,
+                    upgrades: { ...saveData.upgrades, ...(parsed.upgrades || {}) }
+                };
+            }
+        } catch (e) {
+            console.warn('Could not load save:', e);
+        }
+    }
+
+    function writeSave() {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
+        } catch (e) {
+            console.warn('Could not save progress:', e);
+        }
+    }
+
+    // ==================== 3. WEB AUDIO API SOUND ENGINE ====================
+    class SoundEngine {
+        constructor() {
+            this.ctx = null;
+            this.engineOsc = null;
+            this.engineGain = null;
+            this.initialized = false;
+        }
+
+        init() {
+            if (this.initialized) {
+                if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+                return;
+            }
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                this.ctx = new AudioCtx();
+                // Continuous subtle engine hum
+                this.engineOsc = this.ctx.createOscillator();
+                this.engineGain = this.ctx.createGain();
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.value = 260;
+
+                this.engineOsc.type = 'sawtooth';
+                this.engineOsc.frequency.value = 55;
+                this.engineGain.gain.value = 0;
+
+                this.engineOsc.connect(filter);
+                filter.connect(this.engineGain);
+                this.engineGain.connect(this.ctx.destination);
+                this.engineOsc.start();
+                this.initialized = true;
+            } catch (e) {
+                console.warn('Web Audio not available:', e);
+            }
+        }
+
+        updateEngine(speedRatio, isNitro, active) {
+            if (!this.initialized || !this.engineGain) return;
+            const now = this.ctx.currentTime;
+            if (saveData.muted || !active) {
+                this.engineGain.gain.setTargetAtTime(0, now, 0.08);
+                return;
+            }
+            const targetFreq = 48 + speedRatio * 95 + (isNitro ? 50 : 0);
+            const targetGain = 0.025 + speedRatio * 0.045 + (isNitro ? 0.025 : 0);
+            this.engineOsc.frequency.setTargetAtTime(targetFreq, now, 0.05);
+            this.engineGain.gain.setTargetAtTime(targetGain, now, 0.06);
+        }
+
+        playTone(freq, type, duration, vol = 0.12, slideTo = null) {
+            if (saveData.muted) return;
+            this.init();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+            gain.gain.setValueAtTime(vol, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + duration);
+        }
+
+        coin() {
+            this.playTone(880, 'sine', 0.12, 0.12, 1320);
+        }
+        diamond() {
+            this.playTone(1046, 'triangle', 0.14, 0.14, 1568);
+            setTimeout(() => this.playTone(1568, 'sine', 0.18, 0.12, 2093), 70);
+        }
+        powerup() {
+            this.playTone(440, 'sine', 0.25, 0.14, 880);
+        }
+        boost() {
+            this.playTone(240, 'sawtooth', 0.28, 0.1, 620);
+        }
+        hit() {
+            this.playTone(150, 'sawtooth', 0.22, 0.18, 45);
+        }
+        beep(high = false) {
+            this.playTone(high ? 880 : 440, 'square', high ? 0.35 : 0.16, 0.1);
+        }
+        victory() {
+            const notes = [523, 659, 784, 1046];
+            notes.forEach((n, i) => setTimeout(() => this.playTone(n, 'triangle', 0.25, 0.14), i * 110));
+        }
+    }
+
+    const sfx = new SoundEngine();
+
+    // ==================== 4. UI & TOAST HELPERS ====================
+    function showToast(msg, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        const colors = {
+            info: 'bg-sky-900/90 border-cyan-400 text-cyan-100',
+            success: 'bg-emerald-900/90 border-emerald-400 text-emerald-100',
+            error: 'bg-rose-900/90 border-rose-400 text-rose-100'
+        };
+        el.className = `px-4 py-2 rounded-full border text-xs sm:text-sm font-bold shadow-xl backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(-10px)';
+            setTimeout(() => el.remove(), 300);
+        }, 2200);
+    }
+
+    function ordinal(n) {
+        const s = ['th', 'st', 'nd', 'rd'];
+        const v = n % 100;
+        return n + (s[(v - 20) % 10] || s[v] || s[0]);
+    }
+
+    function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        const ms = Math.floor((sec % 1) * 100);
+        return `${m}:${String(s).padStart(2, '0')}.${String(ms).padStart(2, '0')}`;
+    }
+
+    function getPlayerStats(boatId = saveData.selectedBoatId) {
+        const boat = BOATS.find(b => b.id === boatId) || BOATS[0];
+        const u = saveData.upgrades;
+        return {
+            boat,
+            maxSpeed: boat.baseSpeed + (u.speed - 1) * 38,
+            accel: boat.baseAccel + (u.accel - 1) * 45,
+            handling: boat.baseHandling + (u.handling - 1) * 32,
+            maxNitro: boat.baseNitro + (u.nitro - 1) * 22,
+            nitroBoostMult: 1.38 + (u.nitro - 1) * 0.04
+        };
+    }
+
+    // ==================== 5. BOAT RENDERER (REUSED IN GAME & GARAGE) ====================
+    function drawBoatGraphic(ctx, style, color, accent, time = 0, isNitro = false, hasShield = false, blink = false) {
+        ctx.save();
+        if (blink && Math.floor(time * 18) % 2 === 0) {
+            ctx.globalAlpha = 0.45;
+        }
+
+        // Drop shadow on water
+        ctx.fillStyle = 'rgba(0, 15, 30, 0.42)';
+        ctx.beginPath();
+        ctx.ellipse(4, 6, 17, 32, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Nitro Jet Flames
+        if (isNitro) {
+            const flicker = 14 + Math.sin(time * 55) * 6;
+            const grad = ctx.createLinearGradient(0, 26, 0, 26 + flicker + 18);
+            grad.addColorStop(0, '#ffffff');
+            grad.addColorStop(0.35, '#38bdf8');
+            grad.addColorStop(0.75, '#f97316');
+            grad.addColorStop(1, 'rgba(249,115,22,0)');
+            ctx.fillStyle = grad;
+            if (style === 'catamaran' || style === 'viper' || style === 'hyperjet') {
+                // Twin jets
+                [-8, 8].forEach(ox => {
+                    ctx.beginPath();
+                    ctx.moveTo(ox - 4, 26);
+                    ctx.lineTo(ox + 4, 26);
+                    ctx.lineTo(ox, 26 + flicker + 18);
+                    ctx.closePath();
+                    ctx.fill();
+                });
+            } else {
+                ctx.beginPath();
+                ctx.moveTo(-6, 26);
+                ctx.lineTo(6, 26);
+                ctx.lineTo(0, 26 + flicker + 20);
+                ctx.closePath();
+                ctx.fill();
+            }
+        }
+
+        // Hull Shape by Boat Style
+        ctx.fillStyle = color;
+        ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+        ctx.lineWidth = 1.5;
+
+        if (style === 'catamaran') {
+            // Twin hull catamaran
+            ctx.beginPath();
+            ctx.moveTo(-16, -24);
+            ctx.lineTo(-10, -34);
+            ctx.lineTo(-4, -22);
+            ctx.lineTo(4, -22);
+            ctx.lineTo(10, -34);
+            ctx.lineTo(16, -24);
+            ctx.lineTo(18, 26);
+            ctx.lineTo(7, 28);
+            ctx.lineTo(5, 18);
+            ctx.lineTo(-5, 18);
+            ctx.lineTo(-7, 28);
+            ctx.lineTo(-18, 26);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+        } else if (style === 'hyperjet') {
+            // Futuristic hydrofoil wings
+            ctx.fillStyle = accent;
+            ctx.beginPath();
+            ctx.moveTo(-22, 6);
+            ctx.lineTo(0, -10);
+            ctx.lineTo(22, 6);
+            ctx.lineTo(18, 16);
+            ctx.lineTo(-18, 16);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(0, -37);
+            ctx.quadraticCurveTo(15, -14, 13, 27);
+            ctx.lineTo(-13, 27);
+            ctx.quadraticCurveTo(-15, -14, 0, -37);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+        } else {
+            // Classic / Skiff / GT / Viper V-hull
+            const w = style === 'viper' ? 16 : 14;
+            ctx.beginPath();
+            ctx.moveTo(0, -34);
+            ctx.quadraticCurveTo(w + 2, -10, w, 25);
+            ctx.lineTo(w - 4, 28);
+            ctx.lineTo(-(w - 4), 28);
+            ctx.lineTo(-w, 25);
+            ctx.quadraticCurveTo(-(w + 2), -10, 0, -34);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+        }
+
+        // Racing Stripes
+        ctx.fillStyle = accent;
+        if (style === 'gt' || style === 'viper') {
+            ctx.fillRect(-4.5, -22, 3, 44);
+            ctx.fillRect(1.5, -22, 3, 44);
+        } else {
+            ctx.beginPath();
+            ctx.moveTo(0, -28);
+            ctx.lineTo(4, 22);
+            ctx.lineTo(-4, 22);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        // Cockpit / Windshield
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 7.5, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(0, -2, 6, Math.PI, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        // Rear Spoiler for GT / Viper / Hyperjet
+        if (style === 'gt' || style === 'viper' || style === 'hyperjet') {
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(-14, 20, 28, 4.5);
+        }
+
+        // Shield Bubble
+        if (hasShield) {
+            ctx.strokeStyle = '#38bdf8';
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(0, 0, 38 + Math.sin(time * 8) * 2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+        }
+
+        ctx.restore();
+    }
+
+    // ==================== 6. ENGINE & WORLD STATE ====================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const TRACK_WIDTH = 1150;
+    const TRACK_LEFT = -TRACK_WIDTH / 2;
+    const TRACK_RIGHT = TRACK_WIDTH / 2;
+
+    let gameState = 'menu'; // menu, countdown, racing, paused, finished
+    let currentTrack = TRACKS[0];
+    let raceTime = 0;
+    let countdownTimer = 3.5;
+    let lastCountdownInt = 4;
+    let cameraX = 0;
+    let cameraY = 0;
+    let shakeTime = 0;
+    let shakeIntensity = 0;
+    let animTime = 0;
+
+    let boats = [];
+    let playerBoat = null;
+    let obstacles = [];
+    let collectibles = [];
+    let particles = [];
+    let floatingTexts = [];
+    let raceResults = [];
+    let raceCoinsCollected = 0;
+    let raceDiamondsCollected = 0;
+
+    // Input State
+    const input = {
+        left: false,
+        right: false,
+        accel: false,
+        brake: false,
+        nitro: false
+    };
+
+    // ==================== 7. TRACK GENERATION ====================
+    function generateTrack(track) {
+        obstacles = [];
+        collectibles = [];
+        particles = [];
+        floatingTexts = [];
+
+        const len = track.length;
+        const density = track.hazardDensity;
+
+        // Place obstacles from y = -700 down to -(len - 600)
+        // Note: Boats race UPWARD (negative Y direction)
+        for (let y = -800; y > -(len - 650); y -= Math.floor(250 / density)) {
+            const roll = Math.random();
+            const margin = 110;
+            const x = TRACK_LEFT + margin + Math.random() * (TRACK_WIDTH - margin * 2);
+
+            if (roll < 0.26) {
+                // Island (Tapu)
+                const radius = 58 + Math.random() * 44;
+                const palms = [];
+                const palmCount = 2 + Math.floor(Math.random() * 3);
+                for (let p = 0; p < palmCount; p++) {
+                    palms.push({
+                        ox: (Math.random() - 0.5) * radius * 0.7,
+                        oy: (Math.random() - 0.5) * radius * 0.7,
+                        rot: Math.random() * Math.PI * 2,
+                        scale: 0.75 + Math.random() * 0.45
+                    });
+                }
+                obstacles.push({ type: 'island', x, y, radius, palms });
+
+                // Risk-reward diamond near island
+                if (Math.random() < 0.45) {
+                    const side = x > 0 ? -1 : 1;
+                    collectibles.push({
+                        type: 'diamond',
+                        x: x + side * (radius + 48),
+                        y: y,
+                        collected: false
+                    });
+                }
+            } else if (roll < 0.52) {
+                // Rocky Sea Mountain (Pahad)
+                const radius = 40 + Math.random() * 34;
+                const points = [];
+                const verts = 7 + Math.floor(Math.random() * 4);
+                for (let v = 0; v < verts; v++) {
+                    const ang = (v / verts) * Math.PI * 2;
+                    const r = radius * (0.78 + Math.random() * 0.32);
+                    points.push({ x: Math.cos(ang) * r, y: Math.sin(ang) * r });
+                }
+                obstacles.push({ type: 'rock', x, y, radius, points });
+            } else if (roll < 0.74) {
+                // Swimming Fish / Shark (Machli)
+                const isShark = Math.random() < (track.id === 'tropical_bay' ? 0.35 : 0.65);
+                const dir = Math.random() < 0.5 ? 1 : -1;
+                obstacles.push({
+                    type: isShark ? 'shark' : 'fish',
+                    x,
+                    y,
+                    radius: isShark ? 30 : 24,
+                    vx: dir * (isShark ? 135 + Math.random() * 70 : 90 + Math.random() * 50),
+                    phase: Math.random() * Math.PI * 2
+                });
+            } else if (roll < 0.86) {
+                // Whirlpool
+                obstacles.push({
+                    type: 'whirlpool',
+                    x,
+                    y,
+                    radius: 68,
+                    angle: 0
+                });
+            } else {
+                // Boost Pad / Water Current
+                obstacles.push({
+                    type: 'boost',
+                    x,
+                    y,
+                    width: 64,
+                    height: 110,
+                    radius: 45
+                });
+            }
+        }
+
+        // Place Coin Arcs & Power-Ups
+        for (let y = -550; y > -(len - 400); y -= 420) {
+            const laneX = TRACK_LEFT + 140 + Math.random() * (TRACK_WIDTH - 280);
+            // Arc of 5 coins
+            for (let i = 0; i < 5; i++) {
+                const cx = Math.max(TRACK_LEFT + 70, Math.min(TRACK_RIGHT - 70, laneX + Math.sin(i * 0.7) * 55));
+                const cy = y - i * 48;
+                if (!isInsideSolidObstacle(cx, cy, 24)) {
+                    collectibles.push({ type: 'coin', x: cx, y: cy, collected: false });
+                }
+            }
+
+            // Occasional Power-up
+            if (Math.random() < 0.34) {
+                const pTypes = ['magnet', 'shield', 'nitro'];
+                const pType = pTypes[Math.floor(Math.random() * pTypes.length)];
+                const px = TRACK_LEFT + 140 + Math.random() * (TRACK_WIDTH - 280);
+                const py = y - 160;
+                if (!isInsideSolidObstacle(px, py, 32)) {
+                    collectibles.push({ type: pType, x: px, y: py, collected: false });
+                }
+            }
+        }
+    }
+
+    function isInsideSolidObstacle(x, y, pad = 20) {
+        for (const o of obstacles) {
+            if (o.type === 'island' || o.type === 'rock') {
+                const dx = x - o.x;
+                const dy = y - o.y;
+                if (dx * dx + dy * dy < (o.radius + pad) * (o.radius + pad)) return true;
+            }
+        }
+        return false;
+    }
+
+    // ==================== 8. SPAWN BOATS (PLAYER + AI) ====================
+    function spawnRacers(track) {
+        boats = [];
+        raceResults = [];
+        const total = track.racers;
+        const pStats = getPlayerStats();
+
+        // Starting grid positions (2 rows)
+        const spacing = 115;
+        const startXOffset = -((total - 1) * spacing) / 2;
+        const playerSlot = Math.floor(total / 2);
+
+        let aiIdx = 0;
+        for (let i = 0; i < total; i++) {
+            const x = startXOffset + i * spacing;
+            const y = (i % 2 === 0) ? 0 : 75;
+
+            if (i === playerSlot) {
+                playerBoat = {
+                    isPlayer: true,
+                    name: 'YOU',
+                    boatName: pStats.boat.name,
+                    color: pStats.boat.color,
+                    accent: pStats.boat.accent,
+                    style: pStats.boat.style,
+                    x, y,
+                    vx: 0, vy: 0,
+                    speed: 0,
+                    angle: 0,
+                    maxSpeed: pStats.maxSpeed,
+                    accel: pStats.accel,
+                    handling: pStats.handling,
+                    nitro: pStats.maxNitro,
+                    maxNitro: pStats.maxNitro,
+                    nitroBoostMult: pStats.nitroBoostMult,
+                    isNitro: false,
+                    shieldTimer: 0,
+                    magnetTimer: 0,
+                    invulnTimer: 0,
+                    finished: false,
+                    finishTime: 0,
+                    rank: i + 1
+                };
+                boats.push(playerBoat);
+            } else {
+                const prof = AI_PROFILES[aiIdx % AI_PROFILES.length];
+                aiIdx++;
+                // Scale AI speed nicely to track & player so races are exciting
+                const skillFactor = 0.86 + (aiIdx / total) * 0.22 + (track.rewardMult - 1) * 0.08;
+                boats.push({
+                    isPlayer: false,
+                    name: prof.name,
+                    boatName: BOATS[aiIdx % BOATS.length].name,
+                    color: prof.color,
+                    accent: prof.accent,
+                    style: prof.style,
+                    x, y,
+                    vx: 0, vy: 0,
+                    speed: 0,
+                    angle: 0,
+                    maxSpeed: pStats.maxSpeed * skillFactor,
+                    accel: pStats.accel * (0.9 + Math.random() * 0.18),
+                    handling: 360 + Math.random() * 90,
+                    nitro: 100,
+                    maxNitro: 100,
+                    nitroBoostMult: 1.32,
+                    isNitro: false,
+                    aiNitroTimer: 0,
+                    shieldTimer: 0,
+                    magnetTimer: 0,
+                    invulnTimer: 0,
+                    finished: false,
+                    finishTime: 0,
+                    rank: i + 1,
+                    preferredLane: x
+                });
+            }
+        }
+    }
+
+    // ==================== 9. START / RESET RACE ====================
+    function startRace() {
+        sfx.init();
+        currentTrack = TRACKS.find(t => t.id === saveData.selectedTrackId) || TRACKS[0];
+        generateTrack(currentTrack);
+        spawnRacers(currentTrack);
+
+        raceTime = 0;
+        countdownTimer = 3.2;
+        lastCountdownInt = 4;
+        raceCoinsCollected = 0;
+        raceDiamondsCollected = 0;
+        cameraX = playerBoat.x;
+        cameraY = playerBoat.y - 160;
+
+        document.getElementById('mainMenu').classList.add('hidden');
+        document.getElementById('garageModal').classList.add('hidden');
+        document.getElementById('pauseModal').classList.add('hidden');
+        document.getElementById('resultsModal').classList.add('hidden');
+        document.getElementById('gameHud').classList.remove('hidden');
+        document.getElementById('hudTrackName').textContent = currentTrack.name;
+        document.getElementById('hudTotalRacers').textContent = `/${currentTrack.racers}`;
+
+        gameState = 'countdown';
+    }
+
+    // ==================== 10. PARTICLES & POPUPS ====================
+    function spawnSplash(x, y, count = 12, color = 'rgba(224, 242, 254, 0.85)') {
+        for (let i = 0; i < count; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = 45 + Math.random() * 140;
+            particles.push({
+                x, y,
+                vx: Math.cos(ang) * spd,
+                vy: Math.sin(ang) * spd,
+                radius: 2.5 + Math.random() * 4.5,
+                life: 0.4 + Math.random() * 0.35,
+                maxLife: 0.75,
+                color
+            });
+        }
+    }
+
+    function spawnWake(boat) {
+        if (boat.speed < 70) return;
+        const rearX = boat.x - Math.sin(boat.angle) * 28;
+        const rearY = boat.y + Math.cos(boat.angle) * 28;
+        particles.push({
+            x: rearX + (Math.random() - 0.5) * 14,
+            y: rearY,
+            vx: (Math.random() - 0.5) * 28,
+            vy: 30 + Math.random() * 25,
+            radius: boat.isNitro ? 5.5 : 3.8,
+            life: 0.45,
+            maxLife: 0.45,
+            color: boat.isNitro ? 'rgba(56, 189, 248, 0.65)' : 'rgba(255, 255, 255, 0.5)'
+        });
+    }
+
+    function addFloatingText(x, y, text, color = '#fde047') {
+        floatingTexts.push({ x, y, text, color, life: 0.95, maxLife: 0.95 });
+    }
+
+    // ==================== 11. PHYSICS & AI UPDATE ====================
+    function updateGame(dt) {
+        animTime += dt;
+
+        if (gameState === 'menu') {
+            // Gentle animated ocean in menu background
+            cameraY -= 90 * dt;
+            sfx.updateEngine(0, false, false);
+            return;
+        }
+
+        if (gameState === 'paused' || gameState === 'finished') {
+            sfx.updateEngine(0, false, false);
+            return;
+        }
+
+        // Countdown phase
+        if (gameState === 'countdown') {
+            countdownTimer -= dt;
+            const cdEl = document.getElementById('countdownOverlay');
+            const cdTxt = document.getElementById('countdownText');
+            cdEl.classList.remove('hidden');
+
+            const currentInt = Math.ceil(countdownTimer);
+            if (currentInt !== lastCountdownInt) {
+                lastCountdownInt = currentInt;
+                cdTxt.classList.remove('animate-pop');
+                void cdTxt.offsetWidth;
+                cdTxt.classList.add('animate-pop');
+                if (currentInt > 0) {
+                    cdTxt.textContent = currentInt;
+                    cdTxt.style.color = '#fbbf24';
+                    sfx.beep(false);
+                } else {
+                    cdTxt.textContent = 'GO!';
+                    cdTxt.style.color = '#34d399';
+                    sfx.beep(true);
+                }
+            }
+
+            if (countdownTimer <= 0) {
+                gameState = 'racing';
+                setTimeout(() => cdEl.classList.add('hidden'), 450);
+            }
+            return;
+        }
+
+        // Racing Phase
+        raceTime += dt;
+
+        // Update moving obstacles (fish, sharks, whirlpools)
+        for (const o of obstacles) {
+            if (o.type === 'shark' || o.type === 'fish') {
+                o.x += o.vx * dt;
+                o.phase += dt * 7;
+                if (o.x < TRACK_LEFT + 70 || o.x > TRACK_RIGHT - 70) {
+                    o.vx *= -1;
+                }
+            } else if (o.type === 'whirlpool') {
+                o.angle += dt * 3.8;
+            }
+        }
+
+        // Update all boats
+        for (const b of boats) {
+            if (b.invulnTimer > 0) b.invulnTimer -= dt;
+            if (b.shieldTimer > 0) b.shieldTimer -= dt;
+            if (b.magnetTimer > 0) b.magnetTimer -= dt;
+
+            if (b.finished) {
+                // Slow down gracefully past finish line
+                b.speed = Math.max(120, b.speed - 220 * dt);
+                b.y -= b.speed * dt;
+                if (Math.random() < 0.3) spawnWake(b);
+                continue;
+            }
+
+            let steer = 0;
+            let throttle = 0;
+            let brake = false;
+            let wantNitro = false;
+
+            if (b.isPlayer) {
+                if (input.left) steer -= 1;
+                if (input.right) steer += 1;
+                if (input.accel) throttle = 1;
+                if (input.brake) brake = true;
+                wantNitro = input.nitro && b.nitro > 4;
+            } else {
+                // Smart AI Driving
+                throttle = 1;
+                // Rubber-banding relative to player
+                const distDiff = b.y - playerBoat.y; // positive = AI is behind player
+                let rubberMult = 1.0;
+                if (distDiff > 450) rubberMult = 1.12;
+                else if (distDiff < -550) rubberMult = 0.9;
+
+                // Obstacle avoidance lookahead
+                let avoidForce = 0;
+                for (const o of obstacles) {
+                    if (o.type === 'boost') {
+                        // Slightly steer toward boost pads
+                        const dy = b.y - o.y;
+                        const dx = o.x - b.x;
+                        if (dy > 0 && dy < 320 && Math.abs(dx) < 130) {
+                            avoidForce += Math.sign(dx) * 0.45;
+                        }
+                        continue;
+                    }
+                    const dy = b.y - o.y; // positive if obstacle is ahead
+                    if (dy > -30 && dy < 340) {
+                        const dx = b.x - o.x;
+                        const safeDist = o.radius + 58;
+                        if (Math.abs(dx) < safeDist) {
+                            avoidForce += (dx >= 0 ? 1 : -1) * (1.8 - dy / 340);
+                        }
+                    }
+                }
+
+                // Stay inside track boundaries
+                if (b.x < TRACK_LEFT + 110) avoidForce += 1.5;
+                if (b.x > TRACK_RIGHT - 110) avoidForce -= 1.5;
+
+                steer = Math.max(-1, Math.min(1, avoidForce));
+
+                // Occasional AI nitro burst
+                if (b.nitro > 60 && Math.random() < 0.008) b.aiNitroTimer = 1.2;
+                if (b.aiNitroTimer > 0) {
+                    b.aiNitroTimer -= dt;
+                    wantNitro = true;
+                }
+
+                b._effectiveMaxSpeed = b.maxSpeed * rubberMult;
+            }
+
+            // Nitro logic
+            b.isNitro = wantNitro && b.nitro > 0 && !brake;
+            if (b.isNitro) {
+                b.nitro = Math.max(0, b.nitro - 28 * dt);
+            } else {
+                b.nitro = Math.min(b.maxNitro, b.nitro + 6.5 * dt);
+            }
+
+            // Speed physics
+            const topSpd = (b.isPlayer ? b.maxSpeed : (b._effectiveMaxSpeed || b.maxSpeed)) * (b.isNitro ? b.nitroBoostMult : 1);
+            if (throttle > 0 || b.isNitro) {
+                b.speed += b.accel * (b.isNitro ? 1.75 : 1) * dt;
+            } else if (brake) {
+                b.speed -= b.accel * 1.65 * dt;
+            } else {
+                // Water drag
+                b.speed -= 160 * dt;
+            }
+            b.speed = Math.max(-80, Math.min(topSpd, b.speed));
+
+            // Steering & lateral movement
+            const turnResponsiveness = b.handling * (0.45 + Math.min(1, Math.abs(b.speed) / 350) * 0.55);
+            b.vx = steer * turnResponsiveness;
+            b.angle = steer * 0.24;
+
+            b.x += b.vx * dt;
+            b.y -= b.speed * dt;
+
+            // Clamp within track buoys
+            if (b.x < TRACK_LEFT + 28) {
+                b.x = TRACK_LEFT + 28;
+                b.speed *= 0.96;
+            } else if (b.x > TRACK_RIGHT - 28) {
+                b.x = TRACK_RIGHT - 28;
+                b.speed *= 0.96;
+            }
+
+            // Wake trail
+            if (Math.random() < (b.isNitro ? 0.85 : 0.45)) spawnWake(b);
+
+            // Check Obstacles
+            for (const o of obstacles) {
+                const dx = b.x - o.x;
+                const dy = b.y - o.y;
+                const distSq = dx * dx + dy * dy;
+
+                if (o.type === 'boost') {
+                    if (Math.abs(dx) < o.width * 0.65 && Math.abs(dy) < o.height * 0.55) {
+                        b.speed = Math.min(topSpd * 1.35, b.speed + 260 * dt * 10);
+                        if (b.isPlayer && Math.random() < 0.18) {
+                            sfx.boost();
+                            addFloatingText(b.x, b.y - 40, 'BOOST! ⚡', '#38bdf8');
+                        }
+                    }
+                } else if (o.type === 'whirlpool') {
+                    if (distSq < (o.radius + 20) * (o.radius + 20)) {
+                        // Pull toward center and slow down
+                        b.x -= dx * 1.4 * dt;
+                        b.speed *= (1 - 1.5 * dt);
+                    }
+                } else {
+                    // Solid / Hazard collision (Island, Rock, Shark, Fish)
+                    const hitDist = o.radius + 20;
+                    if (distSq < hitDist * hitDist) {
+                        const dist = Math.sqrt(distSq) || 1;
+                        const nx = dx / dist;
+                        const ny = dy / dist;
+                        // Push boat out
+                        b.x = o.x + nx * (hitDist + 4);
+                        b.y = o.y + ny * (hitDist + 4);
+
+                        if (b.invulnTimer <= 0) {
+                            if (b.shieldTimer > 0) {
+                                b.shieldTimer = 0;
+                                b.invulnTimer = 0.8;
+                                spawnSplash(b.x, b.y, 14, '#38bdf8');
+                                if (b.isPlayer) {
+                                    sfx.powerup();
+                                    addFloatingText(b.x, b.y - 35, 'SHIELD BLOCKED!', '#38bdf8');
+                                }
+                            } else {
+                                b.speed = Math.max(70, b.speed * 0.42);
+                                b.invulnTimer = 1.0;
+                                spawnSplash(b.x, b.y, 18);
+                                if (b.isPlayer) {
+                                    sfx.hit();
+                                    shakeTime = 0.25;
+                                    shakeIntensity = 9;
+                                    addFloatingText(b.x, b.y - 35, 'CRASH!', '#fb7185');
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Collectibles (Player only for loot, Magnet pulls them in)
+            if (b.isPlayer) {
+                for (const c of collectibles) {
+                    if (c.collected) continue;
+                    const dx = b.x - c.x;
+                    const dy = b.y - c.y;
+                    const distSq = dx * dx + dy * dy;
+
+                    // Magnet pull
+                    if (b.magnetTimer > 0 && (c.type === 'coin' || c.type === 'diamond') && distSq < 260 * 260) {
+                        c.x += dx * 6.5 * dt;
+                        c.y += dy * 6.5 * dt;
+                    }
+
+                    if (distSq < 38 * 38) {
+                        c.collected = true;
+                        if (c.type === 'coin') {
+                            raceCoinsCollected += 10;
+                            sfx.coin();
+                            addFloatingText(c.x, c.y, '+10 🪙', '#fde047');
+                        } else if (c.type === 'diamond') {
+                            raceDiamondsCollected += 1;
+                            sfx.diamond();
+                            addFloatingText(c.x, c.y, '+1 💎', '#38bdf8');
+                        } else if (c.type === 'shield') {
+                            b.shieldTimer = 8.0;
+                            sfx.powerup();
+                            addFloatingText(c.x, c.y, 'SHIELD! 🛡️', '#38bdf8');
+                        } else if (c.type === 'magnet') {
+                            b.magnetTimer = 9.0;
+                            sfx.powerup();
+                            addFloatingText(c.x, c.y, 'MAGNET! 🧲', '#c084fc');
+                        } else if (c.type === 'nitro') {
+                            b.nitro = b.maxNitro;
+                            sfx.boost();
+                            addFloatingText(c.x, c.y, 'NITRO FULL! 🔥', '#fb923c');
+                        }
+                    }
+                }
+            }
+
+            // Boat-to-Boat soft bumping
+            for (const other of boats) {
+                if (other === b) continue;
+                const dx = b.x - other.x;
+                const dy = b.y - other.y;
+                const distSq = dx * dx + dy * dy;
+                if (distSq < 38 * 38 && distSq > 0.1) {
+                    const dist = Math.sqrt(distSq);
+                    const push = (38 - dist) * 0.5;
+                    b.x += (dx / dist) * push;
+                    other.x -= (dx / dist) * push;
+                }
+            }
+
+            // Finish Line Check
+            if (b.y <= -currentTrack.length && !b.finished) {
+                b.finished = true;
+                b.finishTime = raceTime;
+                raceResults.push(b);
+
+                if (b.isPlayer) {
+                    finishRace();
+                }
+            }
+        }
+
+        // Update Rankings (sorted by finished first, then lowest Y = furthest ahead)
+        const sorted = [...boats].sort((a, b) => {
+            if (a.finished && b.finished) return a.finishTime - b.finishTime;
+            if (a.finished) return -1;
+            if (b.finished) return 1;
+            return a.y - b.y;
+        });
+        sorted.forEach((b, idx) => { b.rank = idx + 1; });
+
+        // Update Camera
+        const targetCamY = playerBoat.y - canvas.height / (window.devicePixelRatio || 1) * 0.22;
+        const targetCamX = playerBoat.x * 0.65;
+        cameraX += (targetCamX - cameraX) * Math.min(1, dt * 6);
+        cameraY += (targetCamY - cameraY) * Math.min(1, dt * 8);
+
+        if (shakeTime > 0) shakeTime -= dt;
+
+        // Update Particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.life -= dt;
+            if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        // Update Floating Texts
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+            const ft = floatingTexts[i];
+            ft.y -= 48 * dt;
+            ft.life -= dt;
+            if (ft.life <= 0) floatingTexts.splice(i, 1);
+        }
+
+        // Engine Sound
+        sfx.updateEngine(Math.max(0, playerBoat.speed / playerBoat.maxSpeed), playerBoat.isNitro, true);
+
+        // Update HUD
+        updateHUD();
+    }
+
+    // ==================== 12. FINISH RACE & LEADERBOARD ====================
+    function finishRace() {
+        gameState = 'finished';
+        sfx.updateEngine(0, false, false);
+        sfx.victory();
+
+        // Estimate finish times for AI boats that haven't crossed yet
+        const remaining = boats
+            .filter(b => !b.finished)
+            .sort((a, b) => a.y - b.y);
+
+        for (const b of remaining) {
+            const distLeft = Math.max(50, b.y - (-currentTrack.length));
+            const estSec = distLeft / Math.max(250, b.maxSpeed * 0.85);
+            b.finishTime = raceTime + estSec;
+            b.finished = true;
+            raceResults.push(b);
+        }
+
+        raceResults.sort((a, b) => a.finishTime - b.finishTime);
+
+        const playerRank = raceResults.findIndex(b => b.isPlayer) + 1;
+        const mult = currentTrack.rewardMult;
+
+        // Position Prize Table
+        const coinPrizes = [260, 180, 120, 80, 50, 35, 25, 20];
+        const diamondPrizes = [4, 2, 1, 0, 0, 0, 0, 0];
+        const posCoins = Math.round((coinPrizes[playerRank - 1] || 20) * mult);
+        const posDiamonds = Math.round((diamondPrizes[playerRank - 1] || 0) * mult);
+
+        const totalCoins = posCoins + raceCoinsCollected;
+        const totalDiamonds = posDiamonds + raceDiamondsCollected;
+
+        saveData.coins += totalCoins;
+        saveData.diamonds += totalDiamonds;
+        writeSave();
+
+        // Populate Results Modal
+        document.getElementById('resultBadge').textContent = playerRank === 1 ? '🏆' : (playerRank <= 3 ? '🥈' : '⚓');
+        document.getElementById('resultTitle').textContent = `${ordinal(playerRank).toUpperCase()} PLACE!`;
+        document.getElementById('resultSubtitle').textContent = `${currentTrack.name} • Position Prize + Track Loot`;
+        document.getElementById('rewardCoins').textContent = `+${totalCoins}`;
+        document.getElementById('rewardDiamonds').textContent = `+${totalDiamonds}`;
+
+        const listEl = document.getElementById('leaderboardList');
+        listEl.innerHTML = '';
+        raceResults.forEach((r, idx) => {
+            const rank = idx + 1;
+            const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+            const row = document.createElement('div');
+            row.className = `flex items-center justify-between px-3.5 py-2.5 rounded-xl border ${
+                r.isPlayer
+                    ? 'bg-cyan-500/25 border-cyan-400 shadow-[0_0_15px_rgba(56,189,248,0.3)]'
+                    : 'bg-slate-900/65 border-white/10'
+            }`;
+            row.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <div class="font-racing text-base sm:text-lg w-8 text-center ${rank === 1 ? 'text-amber-300' : 'text-sky-200'}">${medal}</div>
+                    <div class="w-3 h-3 rounded-full" style="background:${r.color}"></div>
+                    <div>
+                        <div class="font-bold text-sm sm:text-base ${r.isPlayer ? 'text-cyan-200' : 'text-white'}">${r.name} ${r.isPlayer ? '(You)' : ''}</div>
+                        <div class="text-[11px] text-sky-300/70">${r.boatName}</div>
+                    </div>
+                </div>
+                <div class="font-mono text-xs sm:text-sm font-bold text-sky-100">${formatTime(r.finishTime)}</div>
+            `;
+            listEl.appendChild(row);
+        });
+
+        document.getElementById('gameHud').classList.add('hidden');
+        document.getElementById('resultsModal').classList.remove('hidden');
+    }
+
+    // ==================== 13. HUD UPDATE ====================
+    function updateHUD() {
+        document.getElementById('hudRank').textContent = ordinal(playerBoat.rank);
+        const kmh = Math.max(0, Math.round(playerBoat.speed * 0.26));
+        document.getElementById('hudSpeed').textContent = kmh;
+        document.getElementById('hudCoins').textContent = raceCoinsCollected;
+        document.getElementById('hudDiamonds').textContent = raceDiamondsCollected;
+
+        const pct = Math.max(0, Math.min(100, (-playerBoat.y / currentTrack.length) * 100));
+        document.getElementById('hudProgressPct').textContent = `${Math.floor(pct)}%`;
+        document.getElementById('hudProgressFill').style.width = `${pct}%`;
+        document.getElementById('hudProgressFillMobile').style.width = `${pct}%`;
+
+        // Mini radar dots
+        const dotsContainer = document.getElementById('hudRadarDots');
+        dotsContainer.innerHTML = '';
+        for (const b of boats) {
+            const bPct = Math.max(0, Math.min(100, (-b.y / currentTrack.length) * 100));
+            const dot = document.createElement('div');
+            dot.style.left = `${bPct}%`;
+            dot.className = b.isPlayer
+                ? 'absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-amber-300 border-2 border-white shadow'
+                : 'absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-rose-400/90';
+            dotsContainer.appendChild(dot);
+        }
+
+        // Nitro Bar
+        const nitroPct = Math.round((playerBoat.nitro / playerBoat.maxNitro) * 100);
+        document.getElementById('hudNitroPct').textContent = `${nitroPct}%`;
+        document.getElementById('hudNitroFill').style.width = `${nitroPct}%`;
+
+        // Active Power-ups
+        let pHtml = '';
+        if (playerBoat.shieldTimer > 0) {
+            pHtml += `<span class="px-2.5 py-0.5 rounded-full bg-sky-500/30 border border-sky-400 text-[11px] font-bold text-cyan-200">🛡️ ${playerBoat.shieldTimer.toFixed(1)}s</span>`;
+        }
+        if (playerBoat.magnetTimer > 0) {
+            pHtml += `<span class="px-2.5 py-0.5 rounded-full bg-purple-500/30 border border-purple-400 text-[11px] font-bold text-purple-200">🧲 ${playerBoat.magnetTimer.toFixed(1)}s</span>`;
+        }
+        document.getElementById('hudPowerups').innerHTML = pHtml;
+        document.getElementById('hudPowerupsMobile').innerHTML = pHtml;
+    }
+
+    // ==================== 14. RENDERING ENGINE ====================
+    function render() {
+        const dpr = window.devicePixelRatio || 1;
+        const w = canvas.width / dpr;
+        const h = canvas.height / dpr;
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        // Ocean Gradient Background
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+        bgGrad.addColorStop(0, currentTrack.waterTop);
+        bgGrad.addColorStop(1, currentTrack.waterBottom);
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Camera Transform
+        let shakeX = 0, shakeY = 0;
+        if (shakeTime > 0) {
+            shakeX = (Math.random() - 0.5) * shakeIntensity * 2;
+            shakeY = (Math.random() - 0.5) * shakeIntensity * 2;
+        }
+
+        ctx.save();
+        ctx.translate(w / 2 - cameraX + shakeX, h / 2 - cameraY + shakeY);
+
+        const viewTop = cameraY - h / 2 - 160;
+        const viewBottom = cameraY + h / 2 + 160;
+
+        // Animated Ocean Waves / Glints
+        ctx.strokeStyle = currentTrack.waveColor;
+        ctx.lineWidth = 2;
+        const waveStepY = 90;
+        const startWaveY = Math.floor(viewTop / waveStepY) * waveStepY;
+        for (let wy = startWaveY; wy < viewBottom; wy += waveStepY) {
+            for (let wx = TRACK_LEFT - 300; wx <= TRACK_RIGHT + 300; wx += 180) {
+                const shift = Math.sin(animTime * 2 + wy * 0.01 + wx * 0.01) * 14;
+                ctx.beginPath();
+                ctx.moveTo(wx + shift, wy);
+                ctx.quadraticCurveTo(wx + 35 + shift, wy - 8, wx + 70 + shift, wy);
+                ctx.stroke();
+            }
+        }
+
+        if (gameState !== 'menu') {
+            // Track Boundary Lines & Floating Buoys
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+            ctx.setLineDash([18, 18]);
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(TRACK_LEFT, viewTop);
+            ctx.lineTo(TRACK_LEFT, viewBottom);
+            ctx.moveTo(TRACK_RIGHT, viewTop);
+            ctx.lineTo(TRACK_RIGHT, viewBottom);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            const buoyStep = 220;
+            const startBuoyY = Math.floor(viewTop / buoyStep) * buoyStep;
+            for (let by = startBuoyY; by < viewBottom; by += buoyStep) {
+                [TRACK_LEFT, TRACK_RIGHT].forEach(bx => {
+                    ctx.fillStyle = '#f97316';
+                    ctx.beginPath();
+                    ctx.arc(bx, by, 9, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(bx, by, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+
+            // Start Line & Finish Line
+            drawCheckeredLine(0, 'START');
+            drawCheckeredLine(-currentTrack.length, 'FINISH');
+
+            // Draw Obstacles (visible only)
+            for (const o of obstacles) {
+                if (o.y < viewTop - 120 || o.y > viewBottom + 120) continue;
+                drawObstacle(o);
+            }
+
+            // Draw Collectibles
+            for (const c of collectibles) {
+                if (c.collected || c.y < viewTop - 60 || c.y > viewBottom + 60) continue;
+                drawCollectible(c);
+            }
+
+            // Draw Particles (Wake & Splashes)
+            for (const p of particles) {
+                ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+
+            // Draw All Boats
+            for (const b of boats) {
+                ctx.save();
+                ctx.translate(b.x, b.y);
+                ctx.rotate(b.angle);
+                drawBoatGraphic(ctx, b.style, b.color, b.accent, animTime, b.isNitro, b.shieldTimer > 0, b.invulnTimer > 0);
+                ctx.restore();
+
+                // Name tag above AI boats
+                if (!b.isPlayer) {
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+                    ctx.font = 'bold 11px Outfit, sans-serif';
+                    const tw = ctx.measureText(b.name).width;
+                    ctx.fillRect(b.x - tw / 2 - 5, b.y - 52, tw + 10, 16);
+                    ctx.fillStyle = '#e0f2fe';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(b.name, b.x, b.y - 40);
+                }
+            }
+
+            // Draw Floating Texts
+            for (const ft of floatingTexts) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+                ctx.font = '800 16px Outfit, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#0f172a';
+                ctx.fillText(ft.text, ft.x + 1.5, ft.y + 1.5);
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.restore();
+            }
+        }
+
+        ctx.restore();
+        ctx.restore();
+    }
+
+    function drawCheckeredLine(y, label) {
+        const sq = 22;
+        const cols = Math.ceil(TRACK_WIDTH / sq);
+        for (let r = 0; r < 2; r++) {
+            for (let c = 0; c < cols; c++) {
+                ctx.fillStyle = (r + c) % 2 === 0 ? '#ffffff' : '#0f172a';
+                ctx.fillRect(TRACK_LEFT + c * sq, y - sq + r * sq, sq, sq);
+            }
+        }
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.font = '800 18px "Russo One", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, 0, y - 30);
+    }
+
+    function drawObstacle(o) {
+        ctx.save();
+        ctx.translate(o.x, o.y);
+
+        if (o.type === 'island') {
+            // Shallow turquoise ring
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+            ctx.beginPath();
+            ctx.arc(0, 0, o.radius + 16 + Math.sin(animTime * 3) * 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Sand beach
+            ctx.fillStyle = '#fde68a';
+            ctx.beginPath();
+            ctx.arc(0, 0, o.radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Lush grass
+            ctx.fillStyle = '#22c55e';
+            ctx.beginPath();
+            ctx.arc(0, 0, o.radius * 0.72, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Palm trees
+            for (const p of o.palms) {
+                ctx.save();
+                ctx.translate(p.ox, p.oy);
+                ctx.rotate(p.rot + Math.sin(animTime * 2 + p.ox) * 0.08);
+                ctx.scale(p.scale, p.scale);
+                ctx.fillStyle = '#15803d';
+                for (let f = 0; f < 5; f++) {
+                    ctx.rotate((Math.PI * 2) / 5);
+                    ctx.beginPath();
+                    ctx.ellipse(11, 0, 12, 4.5, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.fillStyle = '#78350f';
+                ctx.beginPath();
+                ctx.arc(0, 0, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        } else if (o.type === 'rock') {
+            // Crashing white foam ring
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(0, 0, o.radius + 6 + Math.sin(animTime * 5 + o.x) * 2.5, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Jagged dark mountain rock
+            ctx.fillStyle = '#475569';
+            ctx.beginPath();
+            o.points.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+            ctx.closePath();
+            ctx.fill();
+
+            // Inner highlight peak
+            ctx.fillStyle = '#94a3b8';
+            ctx.beginPath();
+            o.points.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x * 0.55, pt.y * 0.55 - 4) : ctx.lineTo(pt.x * 0.55, pt.y * 0.55 - 4));
+            ctx.closePath();
+            ctx.fill();
+        } else if (o.type === 'shark') {
+            const dir = o.vx >= 0 ? 1 : -1;
+            ctx.scale(dir, 1);
+            const wag = Math.sin(o.phase) * 5;
+            // Body
+            ctx.fillStyle = '#64748b';
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 26, 11, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // Tail
+            ctx.beginPath();
+            ctx.moveTo(-22, 0);
+            ctx.lineTo(-36, -10 + wag);
+            ctx.lineTo(-34, 10 + wag);
+            ctx.closePath();
+            ctx.fill();
+            // Dorsal fin
+            ctx.fillStyle = '#334155';
+            ctx.beginPath();
+            ctx.moveTo(-4, -8);
+            ctx.lineTo(6, -22);
+            ctx.lineTo(10, -6);
+            ctx.closePath();
+            ctx.fill();
+        } else if (o.type === 'fish') {
+            const dir = o.vx >= 0 ? 1 : -1;
+            ctx.scale(dir, 1);
+            // School of 3 bright tropical fish
+            const offsets = [[0, 0], [-14, -10], [-12, 11]];
+            offsets.forEach(([fx, fy], i) => {
+                const w = Math.sin(o.phase + i) * 3;
+                ctx.fillStyle = i === 0 ? '#fb923c' : '#facc15';
+                ctx.beginPath();
+                ctx.ellipse(fx, fy + w, 10, 5.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(fx - 8, fy + w);
+                ctx.lineTo(fx - 15, fy - 5 + w);
+                ctx.lineTo(fx - 15, fy + 5 + w);
+                ctx.closePath();
+                ctx.fill();
+            });
+        } else if (o.type === 'whirlpool') {
+            ctx.rotate(o.angle);
+            for (let r = 0; r < 3; r++) {
+                ctx.strokeStyle = `rgba(186, 230, 253, ${0.25 + r * 0.2})`;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(0, 0, o.radius - r * 18, 0, Math.PI * 1.45);
+                ctx.stroke();
+            }
+        } else if (o.type === 'boost') {
+            ctx.fillStyle = 'rgba(6, 182, 212, 0.25)';
+            ctx.fillRect(-o.width / 2, -o.height / 2, o.width, o.height);
+            ctx.strokeStyle = '#22d3ee';
+            ctx.lineWidth = 4;
+            const shift = (animTime * 90) % 30;
+            for (let cy = 35; cy >= -35; cy -= 30) {
+                const py = cy - shift + 15;
+                ctx.beginPath();
+                ctx.moveTo(-18, py + 10);
+                ctx.lineTo(0, py - 8);
+                ctx.lineTo(18, py + 10);
+                ctx.stroke();
+            }
+        }
+
+        ctx.restore();
+    }
+
+    function drawCollectible(c) {
+        ctx.save();
+        ctx.translate(c.x, c.y + Math.sin(animTime * 5 + c.x) * 4);
+
+        if (c.type === 'coin') {
+            const scaleX = 0.65 + Math.abs(Math.sin(animTime * 5 + c.y)) * 0.35;
+            ctx.scale(scaleX, 1);
+            ctx.fillStyle = '#fbbf24';
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(0, 0, 14, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#b45309';
+            ctx.font = 'bold 13px Outfit, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('$', 0, 4.5);
+        } else if (c.type === 'diamond') {
+            ctx.fillStyle = '#38bdf8';
+            ctx.strokeStyle = '#e0f2fe';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, -16);
+            ctx.lineTo(14, 0);
+            ctx.lineTo(0, 16);
+            ctx.lineTo(-14, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+        } else {
+            // Power-ups: shield, magnet, nitro
+            const bg = c.type === 'shield' ? '#0284c7' : c.type === 'magnet' ? '#9333ea' : '#ea580c';
+            const icon = c.type === 'shield' ? '🛡️' : c.type === 'magnet' ? '🧲' : '🔥';
+            ctx.fillStyle = bg;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(0, 0, 18, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.font = '16px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(icon, 0, 6);
+        }
+
+        ctx.restore();
+    }
+
+    // ==================== 15. MENU & GARAGE UI LOGIC ====================
+    function renderMainMenu() {
+        document.getElementById('menuCoins').textContent = saveData.coins;
+        document.getElementById('menuDiamonds').textContent = saveData.diamonds;
+        updateSoundButtons();
+
+        // Active boat preview
+        const stats = getPlayerStats();
+        document.getElementById('menuActiveBoatName').textContent = stats.boat.name;
+        document.getElementById('menuActiveBoatStats').textContent =
+            `SPD ${Math.round(stats.maxSpeed * 0.26)} km/h • PWR ${stats.accel} • NITRO ${stats.maxNitro}`;
+
+        const pCanvas = document.getElementById('menuBoatPreview');
+        const pCtx = pCanvas.getContext('2d');
+        pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+        pCtx.save();
+        pCtx.translate(pCanvas.width / 2, pCanvas.height / 2);
+        pCtx.rotate(Math.PI / 2);
+        pCtx.scale(0.85, 0.85);
+        drawBoatGraphic(pCtx, stats.boat.style, stats.boat.color, stats.boat.accent, 0, true, false, false);
+        pCtx.restore();
+
+        // Track Cards
+        const container = document.getElementById('trackCardsContainer');
+        container.innerHTML = '';
+        TRACKS.forEach(t => {
+            const selected = t.id === saveData.selectedTrackId;
+            const card = document.createElement('button');
+            card.className = `btn-arcade text-left p-3.5 rounded-2xl border transition-all ${
+                selected
+                    ? 'bg-sky-500/25 border-cyan-400 shadow-[0_0_20px_rgba(56,189,248,0.35)]'
+                    : 'glass-panel border-white/10 hover:border-sky-400/50'
+            }`;
+            card.innerHTML = `
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="font-racing text-base text-white">${t.name}</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${t.badgeColor}">${t.difficulty}</span>
+                </div>
+                <p class="text-[11px] text-sky-200/75 leading-snug mb-2">${t.desc}</p>
+                <div class="flex items-center justify-between text-[11px] font-bold text-cyan-300">
+                    <span>🚤 ${t.racers} Racers</span>
+                    <span>🪙 ${t.rewardMult}x Prize</span>
+                </div>
+            `;
+            card.onclick = () => {
+                saveData.selectedTrackId = t.id;
+                currentTrack = t;
+                writeSave();
+                renderMainMenu();
+            };
+            container.appendChild(card);
+        });
+    }
+
+    function renderGarage() {
+        document.getElementById('garageCoins').textContent = saveData.coins;
+        document.getElementById('garageDiamonds').textContent = saveData.diamonds;
+
+        // Render Boats Grid
+        const bGrid = document.getElementById('boatsGrid');
+        bGrid.innerHTML = '';
+        BOATS.forEach(b => {
+            const unlocked = saveData.unlockedBoats.includes(b.id);
+            const selected = saveData.selectedBoatId === b.id;
+
+            const card = document.createElement('div');
+            card.className = `rounded-2xl p-4 border flex flex-col justify-between gap-3 ${
+                selected ? 'bg-sky-500/20 border-cyan-400' : 'bg-slate-900/70 border-white/10'
+            }`;
+
+            const canvasId = `preview_${b.id}`;
+            card.innerHTML = `
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-racing text-lg text-white">${b.name}</h3>
+                        ${selected ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-400/25 text-cyan-300 border border-cyan-400/40">EQUIPPED</span>' : ''}
+                    </div>
+                    <div class="w-full h-24 rounded-xl bg-sky-950/90 border border-sky-400/20 flex items-center justify-center mb-2.5">
+                        <canvas id="${canvasId}" width="140" height="84"></canvas>
+                    </div>
+                    <p class="text-xs text-sky-200/75 mb-3">${b.desc}</p>
+                    <div class="space-y-1 text-[11px]">
+                        <div class="flex justify-between"><span>Speed</span><span class="text-cyan-300 font-bold">${Math.round(b.baseSpeed * 0.26)} km/h</span></div>
+                        <div class="flex justify-between"><span>Power</span><span class="text-amber-300 font-bold">${b.baseAccel}</span></div>
+                        <div class="flex justify-between"><span>Handling</span><span class="text-emerald-300 font-bold">${b.baseHandling}</span></div>
+                    </div>
+                </div>
+                <button class="boat-action-btn btn-arcade w-full py-2.5 rounded-xl font-bold text-xs sm:text-sm ${
+                    selected
+                        ? 'bg-slate-800 text-sky-300 cursor-default'
+                        : unlocked
+                            ? 'bg-cyan-500 hover:bg-cyan-400 text-slate-950'
+                            : 'bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950'
+                }">
+                    ${selected ? '✓ Equipped' : unlocked ? 'Select Boat' : `Buy: 🪙 ${b.priceCoins}${b.priceDiamonds > 0 ? ` + 💎 ${b.priceDiamonds}` : ''}`}
+                </button>
+            `;
+
+            bGrid.appendChild(card);
+
+            // Draw boat onto its preview canvas
+            const c = document.getElementById(canvasId);
+            const cCtx = c.getContext('2d');
+            cCtx.save();
+            cCtx.translate(c.width / 2, c.height / 2);
+            cCtx.rotate(Math.PI / 2);
+            drawBoatGraphic(cCtx, b.style, b.color, b.accent, 0, true, false, false);
+            cCtx.restore();
+
+            card.querySelector('.boat-action-btn').onclick = () => {
+                if (selected) return;
+                if (unlocked) {
+                    saveData.selectedBoatId = b.id;
+                    writeSave();
+                    sfx.coin();
+                    renderGarage();
+                    renderMainMenu();
+                } else {
+                    if (saveData.coins >= b.priceCoins && saveData.diamonds >= b.priceDiamonds) {
+                        saveData.coins -= b.priceCoins;
+                        saveData.diamonds -= b.priceDiamonds;
+                        saveData.unlockedBoats.push(b.id);
+                        saveData.selectedBoatId = b.id;
+                        writeSave();
+                        sfx.victory();
+                        showToast(`Unlocked ${b.name}! 🚤`, 'success');
+                        renderGarage();
+                        renderMainMenu();
+                    } else {
+                        sfx.hit();
+                        showToast('Not enough Coins or Diamonds!', 'error');
+                    }
+                }
+            };
+        });
+
+        // Render Upgrades Grid
+        const uGrid = document.getElementById('upgradesGrid');
+        uGrid.innerHTML = '';
+        UPGRADE_CONFIG.forEach(u => {
+            const lvl = saveData.upgrades[u.key] || 1;
+            const isMax = lvl >= 5;
+            const costCoins = u.baseCoins * lvl;
+            const costDiamonds = u.baseDiamonds > 0 ? u.baseDiamonds * lvl : (lvl >= 4 ? lvl - 2 : 0);
+
+            const card = document.createElement('div');
+            card.className = 'rounded-2xl p-4 bg-slate-900/70 border border-white/10 flex flex-col justify-between gap-3';
+            card.innerHTML = `
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <h3 class="font-racing text-lg text-white">${u.icon} ${u.name}</h3>
+                        <span class="text-xs font-bold text-cyan-300">Lv. ${lvl} / 5</span>
+                    </div>
+                    <p class="text-xs text-sky-200/75 mb-3">${u.desc}</p>
+                    <div class="flex gap-1.5 mb-2">
+                        ${[1,2,3,4,5].map(i => `<div class="h-2.5 flex-1 rounded-full ${i <= lvl ? 'bg-gradient-to-r from-cyan-400 to-blue-500' : 'bg-slate-800'}"></div>`).join('')}
+                    </div>
+                </div>
+                <button class="upg-btn btn-arcade w-full py-2.5 rounded-xl font-bold text-xs sm:text-sm ${
+                    isMax ? 'bg-emerald-900/50 text-emerald-300 border border-emerald-400/30 cursor-default' : 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white'
+                }">
+                    ${isMax ? '✓ MAX LEVEL' : `Upgrade: 🪙 ${costCoins}${costDiamonds > 0 ? ` + 💎 ${costDiamonds}` : ''}`}
+                </button>
+            `;
+            uGrid.appendChild(card);
+
+            card.querySelector('.upg-btn').onclick = () => {
+                if (isMax) return;
+                if (saveData.coins >= costCoins && saveData.diamonds >= costDiamonds) {
+                    saveData.coins -= costCoins;
+                    saveData.diamonds -= costDiamonds;
+                    saveData.upgrades[u.key] = lvl + 1;
+                    writeSave();
+                    sfx.powerup();
+                    showToast(`${u.name} upgraded to Lv.${lvl + 1}!`, 'success');
+                    renderGarage();
+                    renderMainMenu();
+                } else {
+                    sfx.hit();
+                    showToast('Not enough Coins or Diamonds!', 'error');
+                }
+            };
+        });
+    }
+
+    function updateSoundButtons() {
+        const icon = saveData.muted ? '🔇' : '🔊';
+        document.getElementById('menuSoundIcon').textContent = icon;
+        document.getElementById('hudSoundBtn').textContent = icon;
+    }
+
+    // ==================== 16. EVENT LISTENERS ====================
+    function setupEvents() {
+        // Resize Canvas
+        function resize() {
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = window.innerWidth * dpr;
+            canvas.height = window.innerHeight * dpr;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // Keyboard Controls
+        window.addEventListener('keydown', e => {
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = true;
+            if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = true;
+            if (e.code === 'ArrowUp' || e.code === 'KeyW') input.accel = true;
+            if (e.code === 'ArrowDown' || e.code === 'KeyS') input.brake = true;
+            if (e.code === 'Space' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') input.nitro = true;
+            if ((e.code === 'KeyP' || e.code === 'Escape') && (gameState === 'racing' || gameState === 'paused')) {
+                togglePause();
+            }
+        });
+
+        window.addEventListener('keyup', e => {
+            if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = false;
+            if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = false;
+            if (e.code === 'ArrowUp' || e.code === 'KeyW') input.accel = false;
+            if (e.code === 'ArrowDown' || e.code === 'KeyS') input.brake = false;
+            if (e.code === 'Space' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') input.nitro = false;
+        });
+
+        // Touch & Mouse On-Screen Controls
+        function bindHold(id, key) {
+            const el = document.getElementById(id);
+            const start = e => { e.preventDefault(); input[key] = true; el.classList.add('active'); };
+            const end = e => { e.preventDefault(); input[key] = false; el.classList.remove('active'); };
+            el.addEventListener('touchstart', start, { passive: false });
+            el.addEventListener('touchend', end, { passive: false });
+            el.addEventListener('touchcancel', end, { passive: false });
+            el.addEventListener('mousedown', start);
+            el.addEventListener('mouseup', end);
+            el.addEventListener('mouseleave', end);
+        }
+        bindHold('btnLeft', 'left');
+        bindHold('btnRight', 'right');
+        bindHold('btnAccel', 'accel');
+        bindHold('btnBrake', 'brake');
+        bindHold('btnNitro', 'nitro');
+
+        // Menu & Modal Buttons
+        document.getElementById('startRaceBtn').onclick = startRace;
+        document.getElementById('openGarageBtn').onclick = () => {
+            renderGarage();
+            document.getElementById('garageModal').classList.remove('hidden');
+        };
+        document.getElementById('closeGarageBtn').onclick = () => {
+            document.getElementById('garageModal').classList.add('hidden');
+        };
+
+        // Garage Tabs
+        document.getElementById('tabBoats').onclick = () => {
+            document.getElementById('boatsGrid').classList.remove('hidden');
+            document.getElementById('upgradesGrid').classList.add('hidden');
+            document.getElementById('tabBoats').className = 'px-5 py-2.5 rounded-t-xl font-bold text-sm bg-sky-500/25 text-cyan-300 border-t border-x border-cyan-400/40';
+            document.getElementById('tabUpgrades').className = 'px-5 py-2.5 rounded-t-xl font-bold text-sm text-sky-200/70 hover:text-white';
+        };
+        document.getElementById('tabUpgrades').onclick = () => {
+            document.getElementById('boatsGrid').classList.add('hidden');
+            document.getElementById('upgradesGrid').classList.remove('hidden');
+            document.getElementById('tabUpgrades').className = 'px-5 py-2.5 rounded-t-xl font-bold text-sm bg-sky-500/25 text-cyan-300 border-t border-x border-cyan-400/40';
+            document.getElementById('tabBoats').className = 'px-5 py-2.5 rounded-t-xl font-bold text-sm text-sky-200/70 hover:text-white';
+        };
+
+        // Sound Toggles
+        const toggleMute = () => {
+            saveData.muted = !saveData.muted;
+            writeSave();
+            updateSoundButtons();
+        };
+        document.getElementById('menuSoundBtn').onclick = toggleMute;
+        document.getElementById('hudSoundBtn').onclick = toggleMute;
+
+        // Pause
+        function togglePause() {
+            if (gameState === 'racing') {
+                gameState = 'paused';
+                document.getElementById('pauseModal').classList.remove('hidden');
+            } else if (gameState === 'paused') {
+                gameState = 'racing';
+                document.getElementById('pauseModal').classList.add('hidden');
+            }
+        }
+        document.getElementById('hudPauseBtn').onclick = togglePause;
+        document.getElementById('resumeBtn').onclick = togglePause;
+        document.getElementById('restartBtn').onclick = startRace;
+        document.getElementById('pauseMenuBtn').onclick = () => {
+            gameState = 'menu';
+            document.getElementById('pauseModal').classList.add('hidden');
+            document.getElementById('gameHud').classList.add('hidden');
+            document.getElementById('mainMenu').classList.remove('hidden');
+            renderMainMenu();
+        };
+
+        // Results Buttons
+        document.getElementById('resultsRaceAgainBtn').onclick = startRace;
+        document.getElementById('resultsGarageBtn').onclick = () => {
+            document.getElementById('resultsModal').classList.add('hidden');
+            document.getElementById('mainMenu').classList.remove('hidden');
+            gameState = 'menu';
+            renderMainMenu();
+            renderGarage();
+            document.getElementById('garageModal').classList.remove('hidden');
+        };
+        document.getElementById('resultsMenuBtn').onclick = () => {
+            document.getElementById('resultsModal').classList.add('hidden');
+            document.getElementById('mainMenu').classList.remove('hidden');
+            gameState = 'menu';
+            renderMainMenu();
+        };
+    }
+
+    // ==================== 17. MAIN 60FPS GAME LOOP ====================
+    let lastTime = 0;
+    function gameLoop(timestamp) {
+        const dt = Math.min(0.05, (timestamp - lastTime) / 1000 || 0.016);
+        lastTime = timestamp;
+
+        updateGame(dt);
+        render();
+        requestAnimationFrame(gameLoop);
+    }
+
+    // Boot Game
+    window.onload = function () {
+        loadSave();
+        currentTrack = TRACKS.find(t => t.id === saveData.selectedTrackId) || TRACKS[0];
+        setupEvents();
+        renderMainMenu();
+        requestAnimationFrame(gameLoop);
+    };
+    </script>
+</body>
+</html>
