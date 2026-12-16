@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>PAHADI RACER X — Balance Controls & Rewards Fix</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101c2b;color:#fff;font-family:system-ui,Arial;touch-action:none}
+#app{height:100dvh;display:flex;flex-direction:column;background:#101c2b}
+header{height:52px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#102338;border-bottom:1px solid #31506b}
+.brand{font-weight:1000;letter-spacing:.5px;font-size:15px}.sub{font-size:9px;color:#9dc9e8;letter-spacing:1.2px}
+#hud{display:flex;gap:6px;font-size:12px;align-items:center}.quickSettings{padding:6px 10px;font-size:16px;box-shadow:none}.chip{padding:6px 8px;border-radius:9px;background:#071725;border:1px solid #38536a;white-space:nowrap}
+#view{position:relative;flex:1;min-height:0;overflow:hidden;background:#8ed1ed}
+canvas{display:block;width:100%;height:100%}
+#leftInfo{position:absolute;left:9px;top:9px;display:grid;gap:5px;pointer-events:none}
+.info{background:#071b2bd9;border:1px solid #ffffff55;border-radius:8px;padding:5px 8px;font-size:11px}
+#centerMsg{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#071b2bd9;padding:6px 11px;border-radius:20px;font-size:11px;white-space:nowrap;pointer-events:none}
+#overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#0715229c;padding:14px}
+.panel{width:min(440px,100%);max-height:92%;overflow:auto;background:#142c42;border:2px solid #73cfff;border-radius:17px;padding:18px;text-align:center;box-shadow:0 15px 45px #0008}
+h1{font-size:24px;color:#ffe17c;margin:0}h2{font-size:18px;margin:9px 0}p{font-size:13px;line-height:1.4;color:#d4e7f5}
+.actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+button{border:0;border-radius:10px;padding:11px 14px;color:#fff;font-weight:900;background:#159b53;box-shadow:0 4px 0 #08612f;cursor:pointer}
+button.alt{background:#34546e;box-shadow:0 4px 0 #1b3449}button.gold{background:#bd8a20;box-shadow:0 4px 0 #76520d}
+button:active{transform:translateY(2px);box-shadow:none}
+#garageItems{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+#garageItems button{font-size:11px;padding:8px}
+#controls{height:112px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:8px 10px 13px;background:linear-gradient(#1b3447,#0b1825);gap:6px}
+.tiltPad{height:54px;min-width:58px;padding:5px 7px;background:#356b9b;box-shadow:0 4px 0 #1b3d5d;font-size:10px;touch-action:none}
+.pad{width:min(28vw,160px);height:72px;font-size:15px}
+.pad{height:76px;width:min(38vw,190px);border-radius:17px;font-size:19px;letter-spacing:1px;touch-action:none;user-select:none;-webkit-user-select:none}
+#reverse{background:#c34c37;box-shadow:0 6px 0 #76291f}#accelerate{background:#159b53;box-shadow:0 6px 0 #075d2c}
+.note{font-size:10px;color:#a9c4d7;text-align:center;position:absolute;bottom:5px;left:0;right:0;pointer-events:none}
+@media(min-width:700px){#controls{height:116px}.pad{height:85px;width:180px}.tiltPad{height:62px;font-size:12px}}
+@media(max-width:370px){.pad{font-size:12px;width:25vw}.tiltPad{min-width:48px;font-size:9px;padding:4px}}
+
+#panel{max-height:94%;padding:15px}#garageItems button{min-width:44%;max-width:100%;white-space:normal;line-height:1.25}
+body.dark,#app.dark{background:#05080e!important;color:#f5f7fb}#app.dark header{background:#070d18;border-color:#26374a}#app.dark #controls{background:linear-gradient(#111827,#05080e)}#app.dark .panel{background:#0c1725;border-color:#5b7793}#app.dark .info{background:#050b14}
+@media(max-height:620px){#controls{height:82px}.pad{height:60px}#panel{padding:10px}h1{font-size:20px}}
+</style></head>
+<body><div id="app">
+<header><div><div class="brand">PAHADI RACER X</div><div class="sub">MOUNTAIN UPDATE • COINS • DIAMONDS • SHOP</div></div><div id="hud"><button id="settingsQuick" class="alt quickSettings">⚙</button><span class="chip">🪙 <b id="coinTxt">0</b></span><span class="chip">💎 <b id="gemTxt">0</b></span><span class="chip">⛽ <b id="fuelTxt">100</b>%</span></div></header>
+<div id="view"><canvas id="c"></canvas>
+<div id="leftInfo"><div class="info">DISTANCE <b id="distanceTxt">0</b> m</div><div class="info">VEHICLE <b id="vehicleTxt">Hill Buggy</b></div><div class="info">WORLD <b id="worldTxt">Green Hills</b></div></div>
+<div id="centerMsg">Hold GAS to accelerate • BACK to reverse / rotate in air</div>
+<div id="overlay"><div class="panel" id="panel"><h1>PAHADI RACER X</h1><div class="sub">MOUNTAIN UPDATE</div><h2 id="panelTitle">Ready for the climb?</h2><p id="panelText">Drive across bumpy mountain roads. Collect coins and diamonds. Use GAS and BACK to control the car's pitch while airborne. New players get 1500 coins + 75 diamonds!</p><div class="actions"><button id="startBtn">▶ START RACE</button><button class="alt" id="garageBtn">GARAGE</button><button class="alt" id="worldBtn">WORLDS</button></div><p>LEFT BUTTON: BACK GEAR &nbsp; • &nbsp; RIGHT BUTTON: GAS</p></div></div>
+</div>
+<div id="controls">
+<button id="reverse" class="pad">◀ BACK</button>
+<button id="tiltLeft" class="tiltPad">↶ BALANCE</button>
+<button id="tiltRight" class="tiltPad">BALANCE ↷</button>
+<button id="accelerate" class="pad">GAS ▶</button>
+</div>
+</div>
+<script>
+(()=>{
+'use strict';
+const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+let vw=1,vh=1,scale=1,raf=0,last=0,mode='menu',gas=false,reverse=false,tiltLeft=false,tiltRight=false,camera=0;
+let coins=0,gems=0,fuel=100,meters=0,world=0,vehicle=0,upgrade=0,worldDistance=0,lastReward=0,rewardClock=0;
+let ownedCars=[0],ownedWorlds=[0],darkMode=false,musicOn=true,sfxOn=true,audioCtx=null,musicTimer=null,musicStep=0;
+try{const save=JSON.parse(localStorage.getItem('prx_save')||'{}');coins=Number.isFinite(save.coins)?save.coins:0;gems=Number.isFinite(save.gems)?save.gems:0;ownedCars=save.ownedCars||[0];ownedWorlds=save.ownedWorlds||[0];vehicle=save.vehicle||0;world=save.world||0;upgrade=save.upgrade||0;darkMode=!!save.darkMode;musicOn=save.musicOn!==false;sfxOn=save.sfxOn!==false;if(!save.welcomeGift){coins+=1500;gems+=75;save.welcomeGift=true;localStorage.setItem('prx_save',JSON.stringify({...save,coins,gems,welcomeGift:true}))}}catch(e){}
+function saveGame(){try{localStorage.setItem('prx_save',JSON.stringify({coins,gems,ownedCars,ownedWorlds,vehicle,world,upgrade,darkMode,musicOn,sfxOn}))}catch(e){}}
+function applyTheme(){document.body.classList.toggle('dark',darkMode);$('app').classList.toggle('dark',darkMode)}
+function audio(){if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx}
+function tone(freq,dur=.12,type='sine',vol=.035){if(!sfxOn)return;try{const a=audio(),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+dur)}catch(e){}}
+function startMusic(){if(!musicOn||musicTimer)return;try{audio();const notes=[261.6,329.6,392,329.6,293.7,349.2,440,349.2];musicTimer=setInterval(()=>{if(mode==='play'&&musicOn){const f=notes[musicStep++%notes.length];try{const a=audio(),o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;g.gain.value=.012;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.22)}catch(e){}}},280)}catch(e){}}
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}}
+function buy(costC,costG){if(coins<costC||gems<costG){alert('Coins ya diamonds kam hain! Pehle race mein collect karo.');return false}coins-=costC;gems-=costG;tone(660,.18);saveGame();sync();return true}
+const vehicles=[
+['Hill Buggy','#f3c342',1,0,0],['Trail Jeep','#e65b43',1.08,120,0],['Rock Crawler','#51b9a2',1.17,250,3],['Monster 4x4','#9977df',1.28,400,5],
+['Rally Truck','#dfe8ef',1.38,650,8],['Desert Beast','#d58b42',1.48,900,12],['Mountain Pro','#67b7e9',1.58,1200,15],['Legend X','#ed6aa9',1.72,1500,20],
+['Thunder SUV','#f26b38',1.82,1800,20],['Ice Runner','#9ee8f5',1.92,2200,25],['Golden Beast','#f5c842',2.05,2800,35],['Rocket Racer','#d64cbe',2.2,3500,45],
+['Falcon GT','#ed4c4c',2.28,4200,55],['Lava Crusher','#ff7a36',2.38,5000,65],['Arctic Monster','#a8f1ff',2.48,5800,75],['Shadow Panther','#555d78',2.58,6600,85],
+['Neon Hypercar','#53e6d0',2.72,7600,95],['Royal 6x6','#e9bf55',2.88,8800,110],['Storm Chaser','#8d76ff',3.02,10000,125],['Diamond King','#7ce5ff',3.2,12000,150]
+];
+const worlds=[
+['Green Hills','#72a85a','#477f4b',0,0],['Snow Peaks','#e4f2f8','#88b4cc',500,5],['Red Canyon','#d68a59','#98483b',900,10],['Dark Forest','#456c55','#254435',1400,15],
+['Volcano Run','#c75a40','#77372e',2000,25],['Desert Dunes','#e4bd72','#b78345',2600,30],['Night Mountains','#303d5a','#202b45',3400,45],['Sky Highlands','#8cc9dc','#598b9b',4300,60],
+['Crystal Valley','#9bc9e8','#547d9d',5200,80],['Magma Peaks','#ee7548','#8e332d',6500,100],['Mystic Jungle','#4b986e','#286047',7800,130],['Rainbow Summit','#b6a4e8','#7760a8',9500,180]
+];
+let car={x:100,y:200,vx:0,vy:0,angle:0,angVel:0,onGround:false};
+let pickups=[];
+function resize(){const r=canvas.getBoundingClientRect();vw=Math.max(1,r.width);vh=Math.max(1,r.height);scale=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(vw*scale);canvas.height=Math.round(vh*scale);ctx.setTransform(scale,0,0,scale,0,0);draw()}
+new ResizeObserver(resize).observe(canvas);
+function ground(x){return vh*.72+Math.sin(x*.004)*vh*.085+Math.sin(x*.0105+1.2)*vh*.043+Math.sin(x*.0018)*vh*.06+Math.sin(x*.024)*vh*.009}
+function resetRun(){car={x:100,y:ground(100)-58,vx:0,vy:0,angle:0,angVel:0,onGround:false};camera=0;meters=0;fuel=100;worldDistance=0;pickups=[];lastReward=0;rewardClock=0;for(let x=180;x<22000;x+=48+Math.random()*22){pickups.push({x,y:ground(x)-28,type:Math.random()<.28?'gem':'coin',taken:false})}sync()}
+function sync(){$('coinTxt').textContent=coins;$('gemTxt').textContent=gems;$('fuelTxt').textContent=Math.max(0,Math.floor(fuel));$('distanceTxt').textContent=Math.floor(meters);$('vehicleTxt').textContent=vehicles[vehicle][0];$('worldTxt').textContent=worlds[world][0]}
+function showPanel(title,body,buttons){mode='menu';stopMusic();gas=reverse=tiltLeft=tiltRight=false;$('panelTitle').textContent=title;$('panelText').textContent=body;const a=$('panel').querySelector('.actions');a.innerHTML='';$('panel').querySelectorAll('#garageItems,.extraPanel').forEach(n=>n.remove());(buttons||[['▶ PLAY AGAIN','start'],['GARAGE','garage'],['WORLDS','worlds']]).forEach(([label,action])=>{let b=document.createElement('button');b.textContent=label;if(action!=='start')b.className='alt';b.onclick=()=>{if(action==='start')start();if(action==='garage')showGarage();if(action==='worlds')showWorlds();if(action==='settings')showSettings();if(action==='shop')showShop();if(action==='home')showHome()};a.appendChild(b)});$('overlay').style.display='flex'}
+function start(){if(fuel<=0)resetRun();if(!car||car.x<0)resetRun();mode='play';$('overlay').style.display='none';gas=reverse=tiltLeft=tiltRight=false;last=performance.now();startMusic()}
+function showHome(){showPanel('READY, RACER!','Simple controls: hold GREEN GAS to go forward, hold RED BACK to reverse. Use BLUE BALANCE buttons to tilt the car in the air. Collect 🪙 coins and 💎 diamonds on the road.',[['▶ PLAY','start'],['⚙ SETTINGS','settings'],['🛒 SHOP','shop'],['GARAGE','garage'],['WORLDS','worlds']]);}
+function showShop(){showPanel('🏪 RACER SHOP','Buy new cars and mountain places using coins and diamonds.',[['⚙ SETTINGS','settings'],['BACK','home']]);
+const carHead=document.createElement('h2');carHead.className='extraPanel';carHead.textContent='🚙 VEHICLES';$('panel').appendChild(carHead);
+const carList=document.createElement('div');carList.id='garageItems';carList.className='extraPanel';vehicles.forEach((v,i)=>{let b=document.createElement('button');b.className=ownedCars.includes(i)?'':'gold';b.textContent=ownedCars.includes(i)?(vehicle===i?'✓ SELECTED ':'SELECT ')+v[0]:v[0]+' • '+v[3]+'🪙 '+v[4]+'💎';b.onclick=()=>{if(!ownedCars.includes(i)){if(buy(v[3],v[4]))ownedCars.push(i)}vehicle=i;saveGame();sync();showShop()};carList.appendChild(b)});$('panel').appendChild(carList);
+const worldHead=document.createElement('h2');worldHead.className='extraPanel';worldHead.textContent='🏔️ MOUNTAIN PLACES';$('panel').appendChild(worldHead);
+const worldList=document.createElement('div');worldList.id='garageItems';worldList.className='extraPanel';worlds.forEach((w,i)=>{let b=document.createElement('button');b.className=ownedWorlds.includes(i)?'':'gold';b.textContent=ownedWorlds.includes(i)?(world===i?'✓ SELECTED ':'SELECT ')+w[0]:w[0]+' • '+w[3]+'🪙 '+w[4]+'💎';b.onclick=()=>{if(!ownedWorlds.includes(i)){if(buy(w[3],w[4]))ownedWorlds.push(i)}world=i;saveGame();sync();showShop()};worldList.appendChild(b)});$('panel').appendChild(worldList);}
+function showSettings(){showPanel('⚙ SETTINGS','Game ko apni pasand ke hisaab se set karo. Changes automatically save honge.',[['🛒 SHOP','shop'],['BACK','home']]);
+const box=document.createElement('div');box.className='extraPanel';box.style.cssText='display:grid;gap:12px;margin-top:12px;text-align:left';
+[['🎵 Background music',musicOn,v=>{musicOn=v;stopMusic();if(v&&mode==='play')startMusic()}],['🔊 Sound effects',sfxOn,v=>{sfxOn=v;tone(520)}],['🌙 Dark mode',darkMode,v=>{darkMode=v;applyTheme()}]].forEach(([label,val,fn])=>{const row=document.createElement('label');row.style.cssText='display:flex;align-items:center;justify-content:space-between;background:#0b2032;padding:12px;border-radius:10px;font-weight:800';const span=document.createElement('span');span.textContent=label;const input=document.createElement('input');input.type='checkbox';input.checked=val;input.style.cssText='width:24px;height:24px';input.onchange=()=>{fn(input.checked);saveGame()};row.append(span,input);box.appendChild(row)});$('panel').appendChild(box);const help=document.createElement('p');help.className='extraPanel';help.textContent='Controls: BACK = reverse • GAS = forward • BLUE BALANCE buttons tilt the car left/right in the air. Hold the blue buttons to balance. Your coins, diamonds and purchases stay saved on this device.';$('panel').appendChild(help);}
+function showGarage(){showShop()}
+function showWorlds(){showShop()}
+function drawBackground(){let g=ctx.createLinearGradient(0,0,0,vh);g.addColorStop(0,world===6?'#1b2944':'#66b9e3');g.addColorStop(1,world===6?'#687893':'#d9f1f7');ctx.fillStyle=g;ctx.fillRect(0,0,vw,vh);
+ctx.fillStyle=worlds[world][2];ctx.beginPath();ctx.moveTo(0,vh);for(let x=0;x<=vw+5;x+=6){let wx=x+camera*.32;ctx.lineTo(x,vh*.62+Math.sin(wx*.006)*vh*.08+Math.sin(wx*.002)*vh*.055)}ctx.lineTo(vw,vh);ctx.fill();
+ctx.fillStyle=worlds[world][1];ctx.beginPath();ctx.moveTo(0,vh);for(let x=0;x<=vw+5;x+=4)ctx.lineTo(x,ground(x+camera));ctx.lineTo(vw,vh);ctx.fill();
+ctx.strokeStyle=world===1?'#f7ffff':'#d8c18b';ctx.lineWidth=3;ctx.beginPath();for(let x=0;x<=vw+5;x+=4){let y=ground(x+camera);if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.stroke()}
+function drawCar(){let x=car.x-camera,y=car.y;ctx.save();ctx.translate(x,y);ctx.rotate(car.angle);let color=vehicles[vehicle][1];
+ctx.fillStyle='#222b31';ctx.fillRect(-37,-2,74,19);
+ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(-39,1);ctx.lineTo(-30,-17);ctx.lineTo(-13,-22);ctx.lineTo(17,-20);ctx.lineTo(34,-7);ctx.lineTo(40,3);ctx.closePath();ctx.fill();
+ctx.fillStyle='#bdeaff';ctx.beginPath();ctx.moveTo(-16,-17);ctx.lineTo(12,-16);ctx.lineTo(25,-6);ctx.lineTo(-23,-6);ctx.closePath();ctx.fill();
+ctx.fillStyle='#29323a';ctx.fillRect(-34,-3,68,6);
+for(const wx of [-24,25]){ctx.fillStyle='#10171d';ctx.beginPath();ctx.arc(wx,16,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#c7d0d5';ctx.beginPath();ctx.arc(wx,16,6,0,Math.PI*2);ctx.fill();ctx.fillStyle='#5c6972';ctx.beginPath();ctx.arc(wx,16,2,0,Math.PI*2);ctx.fill()}
+ctx.restore()}
+function draw(){if(!ctx||!vw||!vh)return;drawBackground();pickups.forEach(p=>{if(p.taken)return;let x=p.x-camera;if(x< -20||x>vw+20)return;ctx.fillStyle=p.type==='gem'?'#69f1ff':'#ffcf39';ctx.beginPath();if(p.type==='gem'){ctx.moveTo(x,p.y-10);ctx.lineTo(x+8,p.y);ctx.lineTo(x,p.y+10);ctx.lineTo(x-8,p.y);ctx.closePath()}else ctx.arc(x,p.y,8,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 10px Arial';ctx.textAlign='center';ctx.fillText(p.type==='gem'?'♦':'$',x,p.y+3)});drawCar()}
+function update(dt){if(mode!=='play')return;dt=Math.min(dt,.03);const power=470*vehicles[vehicle][2]*(1+upgrade*.06);
+if(fuel>0){if(gas){car.vx+=power*dt/(1+Math.abs(car.vx)*.025);fuel-=dt*.9}if(reverse){car.vx-=power*.72*dt/(1+Math.abs(car.vx)*.025);fuel-=dt*.65}}else car.vx*=.99;
+car.vx*=Math.pow(.994,dt*60);car.vx=Math.max(-260,Math.min(570,car.vx));car.x+=car.vx*dt;
+car.vy+=1050*dt;car.y+=car.vy*dt;const wheelY=ground(car.x)-29;
+car.onGround=false;
+if(car.y>wheelY){car.y=wheelY;car.vy=0;car.onGround=true;const slope=Math.atan2(ground(car.x+20)-ground(car.x-20),40);car.angle+=(slope-car.angle)*Math.min(1,dt*10);car.angVel*=.7}
+if(!car.onGround){if(gas)car.angVel-=2.0*dt;if(reverse)car.angVel+=2.0*dt;if(tiltLeft)car.angVel-=5.8*dt;if(tiltRight)car.angVel+=5.8*dt;car.angVel-=car.angle*1.1*dt;car.angle+=car.angVel*dt;car.angVel*=.995}
+else{if(gas)car.angVel-=.35*dt;if(reverse)car.angVel+=.35*dt;if(tiltLeft)car.angVel-=2.8*dt;if(tiltRight)car.angVel+=2.8*dt;car.angle+=car.angVel*dt;car.angVel*=.75}
+pickups.forEach(p=>{if(!p.taken&&Math.abs(p.x-car.x)<100&&Math.abs(p.y-car.y)<125){p.taken=true;if(p.type==='gem'){gems+=2;tone(880,.2,'sine')}else{coins+=5;tone(620,.08)}saveGame()}});
+meters=Math.max(meters,(car.x-100)/10);
+const milestone=Math.floor(meters/100);if(milestone>lastReward){lastReward=milestone;coins+=25;if(milestone%5===0)gems+=2;saveGame();sync()}
+camera=Math.max(0,car.x-vw*.32);
+if(Math.abs(car.angle)>1.55&&car.onGround&&Math.abs(car.vx)>65){sync();showPanel('CRASH!','Your vehicle tipped over. Use GAS and BACK to balance it in the air.');return}
+if(car.x>21500){coins+=500;gems+=20;saveGame();sync();showPanel('MOUNTAIN COMPLETE!','You finished the mountain and earned 500 bonus coins and 20 diamonds.');return}
+if(car.y>vh+150){showPanel('FELL OFF THE MOUNTAIN','Try controlling your landing with the two pedals.');return}
+sync()}
+function frame(t){let dt=(t-last)/1000||0;last=t;update(dt);draw();raf=requestAnimationFrame(frame)}
+function bindButton(id,which){const el=$(id);const down=e=>{e.preventDefault();if(which==='gas')gas=true;else if(which==='reverse')reverse=true;else if(which==='left')tiltLeft=true;else if(which==='right')tiltRight=true};const up=e=>{e.preventDefault();if(which==='gas')gas=false;else if(which==='reverse')reverse=false;else if(which==='left')tiltLeft=false;else if(which==='right')tiltRight=false};el.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>el.addEventListener(ev,up))}
+bindButton('accelerate','gas');bindButton('reverse','reverse');bindButton('tiltLeft','left');bindButton('tiltRight','right');$('settingsQuick').onclick=showSettings;
+$('startBtn').onclick=start;$('garageBtn').onclick=showShop;$('worldBtn').onclick=showShop;
+window.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')gas=true;if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')reverse=true;if(e.key==='Enter'&&mode!=='play')start()});
+window.addEventListener('keyup',e=>{if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')gas=false;if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')reverse=false});
+window.addEventListener('blur',()=>{gas=reverse=tiltLeft=tiltRight=false});
+applyTheme();resetRun();resize();last=performance.now();raf=requestAnimationFrame(frame);showHome();
+})();
+</script></body></html>
