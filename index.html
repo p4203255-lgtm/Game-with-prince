@@ -95,7 +95,7 @@ footer strong{color:var(--green)}
 .hero{padding:40px 15px 25px}
 main{padding-left:14px;padding-right:14px}
 .game-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-..game-art{
+.game-art{
     height:115px;
 }
 
@@ -382,7 +382,29 @@ image:"images/dragon.jpg"
     description:"Race through neon city roads, dodge traffic and collect tokens.",
     type:"Bike Racing"
 },
-   
+  {
+    name: "Neon Beats",
+    file: "neon-beats.html",
+    category: "Music",
+    icon: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <linearGradient id="nb-gradient" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ff36c7"/>
+                <stop offset="50%" stop-color="#a855f7"/>
+                <stop offset="100%" stop-color="#4eb4ff"/>
+            </linearGradient>
+        </defs>
+        <rect x="4" y="4" width="56" height="56" rx="16"
+        fill="#17102f" stroke="url(#nb-gradient)" stroke-width="2.5"/>
+        <path d="M12 34h9l6-15 9 28 7-19 4 6h5"
+        stroke="url(#nb-gradient)" stroke-width="3.5"
+        stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="32" cy="11" r="2" fill="#ff36c7"/>
+        <circle cx="52" cy="49" r="2" fill="#4eb4ff"/>
+    </svg>`,
+    description: "Hit glowing neon notes to the rhythm, build combos and beat the music challenge.",
+    type: "Music Rhythm Game"
+}, 
 /* ADD MORE GAMES ABOVE THIS LINE */
 
 ];
