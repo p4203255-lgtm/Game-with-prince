@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Builder</title>
+<style>
+:root{--bg:#141a2e;--panel:#222b47;--text:#f6f8ff;--gold:#ffc94d;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;text-align:center;padding:12px;user-select:none;-webkit-user-select:none}
+main{max-width:360px;margin:auto}
+h1{font-size:1.4rem}
+.hud{display:flex;justify-content:space-between;background:var(--panel);border-radius:10px;padding:8px 14px;margin:8px 0;font-size:.8rem;font-variant-numeric:tabular-nums}
+.hud b{display:block;font-size:1.4rem}
+.stage{position:relative}
+canvas{width:100%;display:block;border-radius:12px;touch-action:none;cursor:pointer}
+#panel{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:24px;background:rgba(20,26,46,.93);border-radius:12px}
+#panel[hidden]{display:none}
+h2{font-size:1.8rem;color:var(--gold)}
+p{line-height:1.6;white-space:pre-line}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;background:var(--gold);color:#2b1d00;padding:12px 34px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--text)}
+</style>
+</head>
+<body>
+<main>
+<h1>Sky Builder</h1>
+<div class="hud">
+  <div>Time<b id="time">0.0</b></div><div>Score<b id="score">0</b></div><div>Floors<b id="floors">0</b></div>
+</div>
+<div class="stage">
+  <canvas id="c" width="360" height="500"></canvas>
+  <div id="panel" aria-live="polite">
+    <h2 id="title">How to play</h2>
+    <p id="info">1. A floor slides left and right.
+2. Tap to drop it on the tower.
+3. Any part hanging outside gets cut off.
+4. Drop it exactly on top for a PERFECT bonus.
+Miss the tower and the game ends.</p>
+    <button id="play">Start building</button>
+  </div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d'),H=28;
+let playing=false,tower,block,pieces,score,combo,time,cam,best=0,note='',noteT=0,overAt=0;
+const hue=i=>`hsl(${(i*14+190)%360} 70% 60%)`;
+function reset(){tower=[{x:80,w:200}];pieces=[];score=combo=time=cam=noteT=0;spawn()}
+function spawn(){
+  const w=tower.at(-1).w,left=tower.length%2;
+  block={x:left?0:360-w,w,dir:left?1:-1};
+}
+const rowY=i=>460-i*H+cam;
+function drop(){
+  if(!playing)return;
+  const top=tower.at(-1),i=tower.length,off=block.x-top.x;
+  let x=Math.max(block.x,top.x),w=Math.min(block.x+block.w,top.x+top.w)-x;
+  if(w<=0){pieces.push({x:block.x,w:block.w,y:rowY(i),v:0,c:hue(i)});block=null;return finish()}
+  if(Math.abs(off)<6){
+    combo++;x=top.x;w=top.w;
+    if(combo>=3){w=Math.min(200,w+12);x=Math.max(0,Math.min(360-w,x-6))}
+    score+=10+combo*10;note=`PERFECT x${combo}`;noteT=.9;
+  }else{
+    combo=0;score+=10;
+    pieces.push({x:off>0?x+w:block.x,w:block.w-w,y:rowY(i),v:0,c:hue(i)});
+  }
+  tower.push({x,w});spawn();
+}
+function finish(){
+  playing=false;overAt=performance.now();best=Math.max(best,score);
+  setTimeout(()=>{
+    $('title').textContent='Tower complete';
+    $('info').textContent=`Score: ${score}\nFloors built: ${tower.length-1}\nTime: ${time.toFixed(1)} s\nBest score: ${best}`;
+    $('play').textContent='Play again';$('panel').hidden=false;
+  },700);
+}
+function start(){
+  if(performance.now()-overAt<900&&overAt)return;
+  reset();playing=true;$('panel').hidden=true;
+}
+function rect(c,x,y,w,h){g.fillStyle=c;g.fillRect(x,y,w,h)}
+function floor(x,y,w,c){
+  rect(c,x,y,w,H-2);
+  for(let k=8;k<w-10;k+=18)rect('rgba(255,255,255,.65)',x+k,y+7,8,11);
+}
+function update(dt){
+  if(playing){
+    time+=dt;
+    block.x+=block.dir*Math.min(420,150+tower.length*7)*dt;
+    if(block.x<=0){block.x=0;block.dir=1}
+    if(block.x+block.w>=360){block.x=360-block.w;block.dir=-1}
+  }
+  cam+=(Math.max(0,tower.length*H-210)-cam)*Math.min(1,dt*6);
+  pieces.forEach(p=>{p.v+=900*dt;p.y+=p.v*dt});pieces=pieces.filter(p=>p.y<540);
+  noteT-=dt;
+}
+function draw(){
+  const n=Math.min(1,tower.length/50);
+  rect(`hsl(${210+n*30} 60% ${62-n*50}%)`,0,0,360,500);
+  for(let i=0;i<50;i++)rect(`rgba(255,255,255,${n})`,(i*89)%360,(i*137)%400,2,2);
+  rect('#2d5a45',0,rowY(0)+H-2,360,400);
+  tower.forEach((b,i)=>floor(b.x,rowY(i),b.w,hue(i)));
+  if(block)floor(block.x,rowY(tower.length),block.w,hue(tower.length));
+  pieces.forEach(p=>floor(p.x,p.y,p.w,p.c));
+  g.textAlign='center';g.fillStyle='#fff';g.font='800 26px system-ui,sans-serif';
+  if(noteT>0)g.fillText(note,180,90);
+  if(playing&&tower.length===1){g.font='700 20px system-ui,sans-serif';g.fillText('Tap to drop',180,120)}
+  $('time').textContent=time.toFixed(1);$('score').textContent=score;$('floors').textContent=tower.length-1;
+}
+let prev=performance.now();
+function loop(now){const dt=Math.min(now-prev,50)/1000;prev=now;update(dt);draw();requestAnimationFrame(loop)}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();drop()});
+$('play').onclick=start;
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();if(!e.repeat)playing?drop():start()}});
+reset();requestAnimationFrame(loop);
+</script>
+</body>
+</html>

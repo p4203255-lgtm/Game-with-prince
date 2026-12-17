@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traffic Boss</title>
+<style>
+:root{--bg:#10261f;--panel:#1c3a30;--text:#f4fbf6;--lime:#c8f25c;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;text-align:center;padding:12px;user-select:none;-webkit-user-select:none}
+main{max-width:360px;margin:auto}
+h1{font-size:1.4rem}
+.hud{display:flex;justify-content:space-between;background:var(--panel);border-radius:10px;padding:8px 14px;margin:8px 0;font-size:.8rem;font-variant-numeric:tabular-nums}
+.hud b{display:block;font-size:1.4rem}
+.stage{position:relative}
+canvas{width:100%;display:block;border-radius:12px;touch-action:none;cursor:pointer}
+#panel{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:24px;background:rgba(16,38,31,.93);border-radius:12px}
+#panel[hidden]{display:none}
+h2{font-size:1.8rem;color:var(--lime)}
+p{line-height:1.6;white-space:pre-line}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;background:var(--lime);color:#17260a;padding:12px 34px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--text)}
+</style>
+</head>
+<body>
+<main>
+<h1>Traffic Boss</h1>
+<div class="hud">
+  <div>Time<b id="time">0.0</b></div><div>Score<b id="score">0</b></div><div>Best<b id="best">0</b></div>
+</div>
+<div class="stage">
+  <canvas id="c" width="360" height="500"></canvas>
+  <div id="panel" aria-live="polite">
+    <h2 id="title">How to play</h2>
+    <p id="info">1. Tap a car to STOP it.
+2. Tap it again to let it GO.
+3. Do not let cars crash at the crossing.
+Each car that passes safely = 10 points.
+A car stopped too long gets angry and drives off!</p>
+    <button id="play">Start game</button>
+  </div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d');
+// Lanes: east, west, south, north. pos() turns distance travelled into x, y.
+const LANES=[
+  {flat:true,len:360,pos:s=>[s,270]},{flat:true,len:360,pos:s=>[360-s,230]},
+  {flat:false,len:500,pos:s=>[160,s]},{flat:false,len:500,pos:s=>[200,500-s]}
+];
+const COLORS=['#ff6b6b','#4dabf7','#ffd43b','#b197fc','#ff922b','#f8f9fa'];
+let playing=false,lanes=[[],[],[],[]],time=0,score=0,spawn=0,best=0,crash=null;
+function reset(){lanes=[[],[],[],[]];time=score=0;spawn=.3;crash=null}
+function box(c){
+  const [x,y]=LANES[c.lane].pos(c.s),f=LANES[c.lane].flat,w=f?44:26,h=f?26:44;
+  return{x:x-w/2,y:y-h/2,w,h,cx:x,cy:y};
+}
+function update(dt){
+  time+=dt;spawn-=dt;
+  const speed=Math.min(180,90+score/5);
+  if(spawn<=0){
+    const i=Math.random()*4|0,q=lanes[i];
+    if(!q.length||q.at(-1).s>30){q.push({lane:i,s:-30,stop:false,wait:0,angry:false,c:COLORS[Math.random()*6|0]});spawn=Math.max(.7,1.6-time/70)}
+  }
+  lanes.forEach(q=>q.forEach((c,i)=>{
+    if(c.stop){c.wait+=dt;if(c.wait>6){c.stop=false;c.angry=true}return}
+    let s=c.s+speed*(c.angry?1.5:1)*dt;
+    if(i)s=Math.min(s,Math.max(c.s,q[i-1].s-54));
+    c.s=s;
+  }));
+  lanes.forEach((q,i)=>{while(q.length&&q[0].s>LANES[i].len+30){q.shift();score+=10}});
+  for(const a of [...lanes[0],...lanes[1]])for(const b of [...lanes[2],...lanes[3]]){
+    const p=box(a),r=box(b);
+    if(p.x<r.x+r.w&&p.x+p.w>r.x&&p.y<r.y+r.h&&p.y+p.h>r.y&&!crash){crash={x:(p.cx+r.cx)/2,y:(p.cy+r.cy)/2};finish()}
+  }
+}
+function finish(){
+  playing=false;best=Math.max(best,score);
+  setTimeout(()=>{
+    $('title').textContent='Crash!';
+    $('info').textContent=`Score: ${score}\nCars passed: ${score/10}\nTime: ${time.toFixed(1)} s\nBest score: ${best}`;
+    $('play').textContent='Play again';$('panel').hidden=false;
+  },900);
+}
+cv.addEventListener('pointerdown',e=>{
+  e.preventDefault();if(!playing)return;
+  const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*360/r.width,y=(e.clientY-r.top)*500/r.height;
+  let hit=null,near=40;
+  lanes.flat().forEach(c=>{const b=box(c),d=Math.hypot(b.cx-x,b.cy-y);if(d<near){near=d;hit=c}});
+  if(hit&&!hit.angry){hit.stop=!hit.stop;hit.wait=0}
+});
+function rect(c,x,y,w,h){g.fillStyle=c;g.fillRect(x,y,w,h)}
+function draw(){
+  rect('#4c9a5b',0,0,360,500);rect('#4a4f57',140,0,80,500);rect('#4a4f57',0,210,360,80);
+  for(let y=8;y<500;y+=30)if(y<190||y>290)rect('#fff',179,y,2,15);
+  for(let x=8;x<360;x+=30)if(x<120||x>220)rect('#fff',x,249,15,2);
+  lanes.flat().forEach(c=>{
+    const b=box(c);
+    rect(c.angry&&(time*6|0)%2?'#e03131':c.c,b.x,b.y,b.w,b.h);
+    rect('#22303c',b.x+(b.w>b.h?14:4),b.y+(b.w>b.h?4:14),b.w>b.h?16:18,b.w>b.h?18:16);
+    if(c.stop){g.strokeStyle=c.wait>4?'#e03131':'#fff';g.lineWidth=3;g.strokeRect(b.x-3,b.y-3,b.w+6,b.h+6)}
+  });
+  if(crash){g.font='48px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('💥',crash.x,crash.y)}
+  $('time').textContent=time.toFixed(1);$('score').textContent=score;$('best').textContent=best;
+}
+let prev=performance.now();
+function loop(now){const dt=Math.min(now-prev,50)/1000;prev=now;if(playing)update(dt);draw();requestAnimationFrame(loop)}
+$('play').onclick=()=>{reset();playing=true;$('panel').hidden=true};
+reset();requestAnimationFrame(loop);
+</script>
+</body>
+</html>

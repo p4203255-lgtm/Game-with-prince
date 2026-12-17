@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbit Courier</title>
+<style>
+:root{--bg:#081a33;--panel:#122b4f;--text:#eef6ff;--sun:#ffb84d;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;text-align:center;padding:12px;user-select:none;-webkit-user-select:none}
+main{max-width:360px;margin:auto}
+h1{font-size:1.4rem}
+.hud{display:flex;justify-content:space-between;background:var(--panel);border-radius:10px;padding:8px 14px;margin:8px 0;font-size:.8rem;font-variant-numeric:tabular-nums}
+.hud b{display:block;font-size:1.4rem}
+.stage{position:relative}
+canvas{width:100%;display:block;border-radius:12px;touch-action:none;cursor:grab}
+#panel{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;padding:24px;background:rgba(8,26,51,.93);border-radius:12px}
+#panel[hidden]{display:none}
+h2{font-size:1.8rem;color:var(--sun)}
+p{line-height:1.45;white-space:pre-line;font-size:.95rem}
+#help{margin-top:10px;width:100%}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;background:var(--sun);color:#2b1a00;padding:12px 32px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--text)}
+</style>
+</head>
+<body>
+<main>
+<h1>Orbit Courier</h1>
+<div class="hud">
+  <div>Time<b id="time">90.0</b></div><div>Score<b id="score">0</b></div><div>Delivered<b id="done">0</b></div>
+</div>
+<div class="stage">
+  <canvas id="c" width="360" height="500"></canvas>
+  <div id="panel" aria-live="polite">
+    <h2 id="title">Space delivery</h2>
+    <p id="info">1. Touch anywhere on the game screen.
+2. Drag DOWN, away from the green home.
+3. Let go to launch the parcel.
+
+Drag left to shoot right, drag right to shoot left.
+A longer drag means a faster shot.
+Purple planets pull your parcel. Do not hit them.
+Green home = 100 points, each star = 50.</p>
+    <button id="play">Start game</button>
+  </div>
+</div>
+<button id="help">How to play</button>
+</main>
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d');
+const BASE={x:180,y:450},rand=(a,b)=>a+Math.random()*(b-a);
+let playing=false,time,score,done,shots,misses,planets=[],stars=[],home={x:180,y:70},ship=null,drag=null,trail=[],best=0,flash='',flashUntil=0;
+function level(){
+  home={x:rand(60,300),y:70};misses=0;planets=[];
+  const n=Math.min(1+(done>>1),3);
+  for(let t=0;planets.length<n&&t<200;t++){
+    const p={x:rand(50,310),y:rand(160,320),r:rand(20,32)};
+    if(planets.every(q=>Math.hypot(p.x-q.x,p.y-q.y)>p.r+q.r+40))planets.push(p);
+  }
+  stars=[];
+  for(let t=0;stars.length<3&&t<200;t++){
+    const s={x:rand(30,330),y:rand(120,370)};
+    if(planets.every(p=>Math.hypot(s.x-p.x,s.y-p.y)>p.r+18))stars.push(s);
+  }
+}
+function reset(){time=90;score=done=shots=0;ship=drag=null;trail=[];flash='';level()}
+function step(o,dt){
+  for(const p of planets){
+    const dx=p.x-o.x,dy=p.y-o.y,d=Math.hypot(dx,dy)||1,a=p.r*60000/(d*d*d);
+    o.vx+=dx*a*dt;o.vy+=dy*a*dt;
+  }
+  o.x+=o.vx*dt;o.y+=o.vy*dt;o.age+=dt;
+}
+function velocity(){
+  let dx=drag.from.x-drag.to.x,dy=drag.from.y-drag.to.y;
+  const k=Math.min(1,140/(Math.hypot(dx,dy)||1));
+  return{x:BASE.x,y:BASE.y,vx:dx*k*3.2,vy:dy*k*3.2,age:0};
+}
+function point(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*360/r.width,y:(e.clientY-r.top)*500/r.height}}
+cv.addEventListener('pointerdown',e=>{if(playing&&!ship){cv.setPointerCapture(e.pointerId);const p=point(e);drag={from:p,to:p}}});
+cv.addEventListener('pointermove',e=>{if(drag)drag.to=point(e)});
+cv.addEventListener('pointerup',()=>{
+  if(!drag)return;
+  const o=velocity();drag=null;
+  if(Math.hypot(o.vx,o.vy)>60){ship=o;trail=[];shots++}
+});
+cv.addEventListener('pointercancel',()=>drag=null);
+function say(t){flash=t;flashUntil=performance.now()+1200}
+function miss(t){ship=null;say(t);if(++misses>=3){level();say('New route')}}
+function update(dt){
+  time-=dt;
+  if(ship){
+    for(let i=0;i<4&&ship;i++){
+      step(ship,dt/4);
+      stars=stars.filter(s=>{const hit=Math.hypot(s.x-ship.x,s.y-ship.y)<16;if(hit)score+=50;return!hit});
+      if(Math.hypot(home.x-ship.x,home.y-ship.y)<30){score+=100;done++;ship=null;say('Delivered!');level()}
+      else if(planets.some(p=>Math.hypot(p.x-ship.x,p.y-ship.y)<p.r+6))miss('Crashed!');
+      else if(ship.x<-40||ship.x>400||ship.y<-40||ship.y>540||ship.age>7)miss('Lost in space');
+    }
+    if(ship){trail.push({x:ship.x,y:ship.y});if(trail.length>40)trail.shift()}
+  }
+  if(time<=0)finish();
+}
+function finish(){
+  playing=false;time=0;ship=drag=null;best=Math.max(best,score);
+  $('title').textContent='Shift over';
+  $('info').textContent=`Score: ${score}\nParcels delivered: ${done}\nAccuracy: ${shots?Math.round(done*100/shots):0}%\nBest score: ${best}`;
+  $('play').textContent='Play again';$('panel').hidden=false;
+}
+function dot(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+function draw(){
+  g.fillStyle='#0d2444';g.fillRect(0,0,360,500);
+  for(let i=0;i<60;i++)dot((i*97)%360,(i*173)%500,1,'#8fb3e8');
+  planets.forEach(p=>{dot(p.x,p.y,p.r+12,'rgba(160,120,255,.18)');dot(p.x,p.y,p.r,'#9b6dff');dot(p.x-p.r/3,p.y-p.r/3,p.r/4,'#c4a6ff')});
+  dot(home.x,home.y,26,'#46d18a');g.fillStyle='#fff';g.fillRect(home.x-9,home.y-4,18,14);
+  g.beginPath();g.moveTo(home.x-13,home.y-3);g.lineTo(home.x,home.y-15);g.lineTo(home.x+13,home.y-3);g.fill();
+  g.fillStyle='#ffd45c';g.font='22px sans-serif';g.textAlign='center';g.textBaseline='middle';
+  stars.forEach(s=>g.fillText('★',s.x,s.y));
+  trail.forEach((t,i)=>dot(t.x,t.y,i/14,'#ffb84d'));
+  dot(BASE.x,BASE.y,12,'#3d6aa8');
+  if(drag){const o=velocity();for(let i=1;i<=30;i++){step(o,1/60);if(i%3===0)dot(o.x,o.y,3,'#eef6ff')}}
+  const at=ship||BASE;g.fillStyle='#ffb84d';g.fillRect(at.x-7,at.y-7,14,14);g.fillStyle='#7a4a10';g.fillRect(at.x-2,at.y-7,4,14);
+  if(performance.now()<flashUntil){g.fillStyle='#eef6ff';g.font='bold 20px system-ui,sans-serif';g.fillText(flash,180,395)}
+  if(playing&&!shots&&!drag){
+    const y=300+(performance.now()/1500%1)*110;
+    g.strokeStyle='#eef6ff';g.lineWidth=3;g.setLineDash([6,8]);g.beginPath();g.moveTo(180,300);g.lineTo(180,410);g.stroke();g.setLineDash([]);
+    dot(180,y,16,'rgba(238,246,255,.75)');
+    g.fillStyle='#eef6ff';g.font='bold 18px system-ui,sans-serif';g.fillText('Drag down, then let go',180,278);
+  }
+  $('time').textContent=Math.max(0,time).toFixed(1);$('score').textContent=score;$('done').textContent=done;
+}
+let prev=performance.now();
+function loop(now){const dt=Math.min(now-prev,50)/1000;prev=now;if(playing)update(dt);draw();requestAnimationFrame(loop)}
+const HELP=$('info').textContent;
+let paused=false;
+$('help').onclick=()=>{
+  if(playing){playing=false;paused=true;drag=null}
+  $('title').textContent='How to play';$('info').textContent=HELP;
+  $('play').textContent=paused?'Resume':'Start game';$('panel').hidden=false;
+};
+$('play').onclick=()=>{if(!paused)reset();paused=false;playing=true;$('panel').hidden=true};
+reset();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
