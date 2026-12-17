@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hungry Snake</title>
+<style>body{margin:0;padding:10px;background:#14172b;color:#fff;font-family:system-ui,sans-serif;text-align:center;user-select:none;-webkit-user-select:none}
+main{max-width:360px;margin:auto}h1{margin:4px;font-size:1.5rem}p{background:#fff;color:#14172b;border-radius:12px;padding:10px;font-weight:800;margin:8px 0}
+canvas{width:100%;border-radius:16px;touch-action:none;display:block}button{font:inherit;font-weight:800;border:0;border-radius:20px;padding:10px 24px;margin-top:8px}</style></head>
+<body><main><h1>Hungry Snake</h1><p>👆 Tap where the snake should turn.</p><canvas id="c" width="360" height="480"></canvas><button id="m">🎵 Music on</button></main><script>
+const cv=document.getElementById('c'),g=cv.getContext('2d'),rnd=(a,b)=>a+Math.random()*(b-a),KEY='best-hungry-snake';
+let on=false,score=0,lives=3,t=0,k=1,best=0,ac,n=0,snd=true,px=180,safe=0,endAt=-1e9,isNew=false;
+try{best=+localStorage.getItem(KEY)||0}catch(e){}
+function tone(f,l,v,type='triangle'){if(!ac||!snd)return;const o=ac.createOscillator(),a=ac.createGain(),s=ac.currentTime;o.type=type;o.frequency.value=f;a.gain.setValueAtTime(v,s);a.gain.exponentialRampToValueAtTime(.001,s+l);o.connect(a);a.connect(ac.destination);o.start(s);o.stop(s+l)}
+function audio(){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(ac){ac.resume();return}ac=new C();setInterval(()=>{if(document.hidden)return;const r=[131,110,87,98][(n>>3)%4];if(n%4===0)tone(r,.6,.08,'sine');if(n%2===0)tone([523,587,659,784][Math.random()*4|0],.3,.025);n++},250)}
+function add(p=1){score+=p;tone(880,.12,.1)}
+function hurt(){if(!on||safe>0)return;lives--;safe=1;tone(130,.4,.15,'sawtooth');if(lives<=0){on=false;endAt=performance.now();isNew=score>best;if(isNew){best=score;try{localStorage.setItem(KEY,best)}catch(e){}}}}
+function E(s,x,y,z=36){g.font=z+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText(s,x,y)}
+function R(c,x,y,w,h){g.fillStyle=c;g.fillRect(x,y,w,h)}
+const hit=(a,b,c,d,r=30)=>Math.hypot(a-c,b-d)<r;
+let s,dx,dy,f,m;const food=()=>[Math.random()*18|0,3+(Math.random()*20|0)];
+function init(){s=[[9,12],[8,12],[7,12]];dx=1;dy=0;f=food();m=0}function move(){}
+function tap(x,y){const a=x/20-s[0][0]-.5,b=y/20-s[0][1]-.5;if(dx)[dx,dy]=[0,b<0?-1:1];else[dx,dy]=[a<0?-1:1,0]}
+function update(d){m-=d;if(m>0)return;m=.17/Math.min(k,2);const h=[(s[0][0]+dx+18)%18,2+(s[0][1]-2+dy+22)%22];
+if(s.some(p=>p[0]===h[0]&&p[1]===h[1])){hurt();s=s.slice(0,3);return}s.unshift(h);if(h[0]===f[0]&&h[1]===f[1]){add(5);f=food()}else s.pop()}
+function draw(){s.forEach((p,i)=>R(i?'#86efac':'#fde047',p[0]*20+1,p[1]*20+1,18,18));E('🍎',f[0]*20+10,f[1]*20+10,20)}
+function at(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*360/r.width,(e.clientY-r.top)*480/r.height]}
+cv.onpointerdown=e=>{e.preventDefault();audio();const[x,y]=at(e);px=x;if(on)tap(x,y);else if(performance.now()-endAt>700){score=0;lives=3;t=0;safe=1;on=true;init()}};
+cv.onpointermove=e=>{const[x,y]=at(e);px=x;if(on)move(x,y)};
+document.getElementById('m').onclick=()=>{audio();snd=!snd;document.getElementById('m').textContent=snd?'🎵 Music on':'🔇 Music off'};
+let prev=performance.now();
+function loop(now){const d=Math.min(now-prev,40)/1000;prev=now;
+  R('#14532d',0,0,360,480);
+  if(on){t+=d;safe-=d;k=1+t/40;update(d)}
+  if(on){draw();E('⭐ '+score,50,22,20);E('❤️'.repeat(lives),310,22,16);E(Math.floor(t)+' s',180,22,18)}
+  else{E('🐍',180,150,70);if(endAt>0){E('Score '+score,180,240,34);E(isNew?'🏆 NEW BEST!':'Best '+best,180,285,24)}else E('Best '+best,180,250,24);E('👆 TAP TO PLAY',180,370,28)}
+  requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script></body></html>

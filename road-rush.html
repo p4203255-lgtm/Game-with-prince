@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Road Rush</title>
+<style>body{margin:0;padding:10px;background:#14172b;color:#fff;font-family:system-ui,sans-serif;text-align:center;user-select:none;-webkit-user-select:none}
+main{max-width:360px;margin:auto}h1{margin:4px;font-size:1.5rem}p{background:#fff;color:#14172b;border-radius:12px;padding:10px;font-weight:800;margin:8px 0}
+canvas{width:100%;border-radius:16px;touch-action:none;display:block}button{font:inherit;font-weight:800;border:0;border-radius:20px;padding:10px 24px;margin-top:8px}</style></head>
+<body><main><h1>Road Rush</h1><p>👆 Tap left or right to change lane.</p><canvas id="c" width="360" height="480"></canvas><button id="m">🎵 Music on</button></main><script>
+const cv=document.getElementById('c'),g=cv.getContext('2d'),rnd=(a,b)=>a+Math.random()*(b-a),KEY='best-road-rush';
+let on=false,score=0,lives=3,t=0,k=1,best=0,ac,n=0,snd=true,px=180,safe=0,endAt=-1e9,isNew=false;
+try{best=+localStorage.getItem(KEY)||0}catch(e){}
+function tone(f,l,v,type='triangle'){if(!ac||!snd)return;const o=ac.createOscillator(),a=ac.createGain(),s=ac.currentTime;o.type=type;o.frequency.value=f;a.gain.setValueAtTime(v,s);a.gain.exponentialRampToValueAtTime(.001,s+l);o.connect(a);a.connect(ac.destination);o.start(s);o.stop(s+l)}
+function audio(){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(ac){ac.resume();return}ac=new C();setInterval(()=>{if(document.hidden)return;const r=[131,110,87,98][(n>>3)%4];if(n%4===0)tone(r,.6,.08,'sine');if(n%2===0)tone([523,587,659,784][Math.random()*4|0],.3,.025);n++},250)}
+function add(p=1){score+=p;tone(880,.12,.1)}
+function hurt(){if(!on||safe>0)return;lives--;safe=1;tone(130,.4,.15,'sawtooth');if(lives<=0){on=false;endAt=performance.now();isNew=score>best;if(isNew){best=score;try{localStorage.setItem(KEY,best)}catch(e){}}}}
+function E(s,x,y,z=36){g.font=z+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText(s,x,y)}
+function R(c,x,y,w,h){g.fillStyle=c;g.fillRect(x,y,w,h)}
+const hit=(a,b,c,d,r=30)=>Math.hypot(a-c,b-d)<r;
+let l,c,m;function init(){l=1;c=[];m=0}function tap(x){l=Math.max(0,Math.min(2,l+(x<180?-1:1)));tone(300,.06,.08)}function move(){}
+function update(d){m-=d;if(m<=0){m=.85/k;c.push({l:Math.random()*3|0,y:-30,e:['🚗','🚕','🚌'][Math.random()*3|0]})}
+for(const o of c){o.y+=230*k*d;if(o.l===l&&Math.abs(o.y-400)<42&&!o.done){o.done=1;hurt()}if(o.y>500&&!o.done)add()}c=c.filter(o=>o.y<=500)}
+function draw(){for(let i=0;i<8;i++){const y=(i*70+t*230)%560-40;R('#fff',118,y,5,35);R('#fff',238,y,5,35)}c.forEach(o=>E(o.e,60+o.l*120,o.y,48));E('🏎️',60+l*120,400,52)}
+function at(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*360/r.width,(e.clientY-r.top)*480/r.height]}
+cv.onpointerdown=e=>{e.preventDefault();audio();const[x,y]=at(e);px=x;if(on)tap(x,y);else if(performance.now()-endAt>700){score=0;lives=3;t=0;safe=1;on=true;init()}};
+cv.onpointermove=e=>{const[x,y]=at(e);px=x;if(on)move(x,y)};
+document.getElementById('m').onclick=()=>{audio();snd=!snd;document.getElementById('m').textContent=snd?'🎵 Music on':'🔇 Music off'};
+let prev=performance.now();
+function loop(now){const d=Math.min(now-prev,40)/1000;prev=now;
+  R('#3a3f4b',0,0,360,480);
+  if(on){t+=d;safe-=d;k=1+t/40;update(d)}
+  if(on){draw();E('⭐ '+score,50,22,20);E('❤️'.repeat(lives),310,22,16);E(Math.floor(t)+' s',180,22,18)}
+  else{E('🏎️',180,150,70);if(endAt>0){E('Score '+score,180,240,34);E(isNew?'🏆 NEW BEST!':'Best '+best,180,285,24)}else E('Best '+best,180,250,24);E('👆 TAP TO PLAY',180,370,28)}
+  requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script></body></html>
