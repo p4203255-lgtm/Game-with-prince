@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#071526"><title>NEON DRAGON: SKY DEFENDER</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071526;color:#fff;font-family:Arial,sans-serif;touch-action:none}canvas{display:block;width:100vw;height:100dvh}
+#hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:7px;z-index:2;pointer-events:none}.pill{background:#071b2ddd;border:1px solid #55e6d477;border-radius:12px;padding:8px 10px;font-size:12px;font-weight:bold}
+#music{position:fixed;right:10px;top:57px;z-index:3;background:#0e3344;color:#c8fff4;border:1px solid #55e6d4;border-radius:9px;padding:7px 10px}
+#overlay{position:fixed;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;padding:18px;background:#020b16bb}.panel{width:min(430px,94vw);padding:24px;text-align:center;border-radius:22px;border:1px solid #55e6d4;background:linear-gradient(145deg,#123e50,#10152e);box-shadow:0 0 38px #00d6c455}
+h1{margin:0 0 9px;color:#8effe9;font-size:clamp(27px,7vw,38px);text-shadow:0 0 18px #00bfa6}.panel p{color:#d5f7f4;line-height:1.5;font-size:14px}.main{border:0;border-radius:13px;padding:14px 26px;color:#03201d;background:linear-gradient(90deg,#7dffe3,#48c8ff);font-weight:900;font-size:17px}
+#controls{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:0;right:0;padding:0 14px;display:flex;justify-content:space-between;align-items:end;z-index:3;pointer-events:none}.group{display:flex;gap:9px;pointer-events:auto}
+.ctrl{width:clamp(62px,17vw,80px);height:clamp(62px,17vw,80px);border-radius:50%;border:2px solid #8effe9;background:#0b3546dd;color:white;font-size:23px;font-weight:900;touch-action:none;user-select:none;box-shadow:0 0 15px #00d6c455}.ctrl:active{background:#087d83;transform:scale(.94)}#blast{font-size:14px;background:#6b2856dd;border-color:#ff9be2}
+@media(min-width:700px){#controls{max-width:700px;margin:auto}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hud"><div class="pill">⭐ SCORE <span id="score">0</span></div><div class="pill">🐉 ENERGY <span id="energy">100</span>%</div><div class="pill">❤️ <span id="lives">3</span></div></div>
+<button id="music">♫ MUSIC ON</button>
+<div id="overlay"><div class="panel"><h1 id="title">NEON DRAGON</h1><p id="desc">SKY DEFENDER<br>अपने ड्रैगन को उड़ाओ, दुश्मन ड्रोन पर आग बरसाओ और आसमान के क्रिस्टल इकट्ठा करो।<br><br>ऊपर-नीचे चलो • FIRE से हमला करो • BLAST से सभी दुश्मन हटाओ</p><button class="main" id="start">▶ START MISSION</button></div></div>
+<div id="controls"><div class="group"><button class="ctrl" id="up">▲</button><button class="ctrl" id="down">▼</button></div><div class="group"><button class="ctrl" id="blast">BLAST</button><button class="ctrl" id="fire">FIRE</button></div></div>
+<script>
+(()=>{
+const canvas=document.getElementById('c'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id);
+let W=0,H=0,dpr=1,playing=false,score=0,lives=3,energy=100,tick=0,shake=0;
+const dragon={x:90,y:200,w:62,h:42,inv:0};let shots=[],foes=[],enemyShots=[],orbs=[],sparks=[],clouds=[],held={up:false,down:false,fire:false};
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);dragon.y=Math.min(H-100,Math.max(90,dragon.y||H/2));clouds=Array.from({length:18},()=>({x:Math.random()*W,y:Math.random()*H,r:25+Math.random()*65,s:.25+Math.random()*.65}))}addEventListener('resize',resize);resize();
+let ac=null,musicLoop=null,musicEnabled=true;
+function musicStart(){if(!musicEnabled)return;try{let A=window.AudioContext||window.webkitAudioContext;if(!A)return;if(!ac)ac=new A();ac.resume();if(musicLoop)return;let seq=[196,246.94,293.66,246.94,174.61,220,261.63,220],i=0;musicLoop=setInterval(()=>{if(!ac||ac.state!=='running')return;let o=ac.createOscillator(),v=ac.createGain();o.type='triangle';o.frequency.value=seq[i++%seq.length];v.gain.setValueAtTime(.0001,ac.currentTime);v.gain.exponentialRampToValueAtTime(.025,ac.currentTime+.03);v.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.21);o.connect(v);v.connect(ac.destination);o.start();o.stop(ac.currentTime+.23)},220)}catch(e){}}
+function musicStop(){if(musicLoop){clearInterval(musicLoop);musicLoop=null}}$('music').onclick=()=>{musicEnabled=!musicEnabled;$('music').textContent=musicEnabled?'♫ MUSIC ON':'♫ MUSIC OFF';if(musicEnabled&&playing)musicStart();else musicStop()};
+function hud(){$('score').textContent=score;$('energy').textContent=energy;$('lives').textContent=lives}
+function reset(){score=0;lives=3;energy=100;tick=0;shake=0;dragon.x=90;dragon.y=H/2;dragon.inv=80;shots=[];foes=[];enemyShots=[];orbs=[];sparks=[];hud()}
+function puff(x,y,col,n=12){for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,s=Math.random()*4+1;sparks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:25+Math.random()*22,col})}}
+function bind(id,fn){$(id).addEventListener('pointerdown',e=>{e.preventDefault();fn()})}function hold(id,k){let el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();held[k]=true});['pointerup','pointercancel','pointerleave'].forEach(v=>el.addEventListener(v,()=>held[k]=false))}
+hold('up','up');hold('down','down');hold('fire','fire');bind('blast',()=>{if(!playing||energy<35)return;energy-=35;foes.forEach(f=>puff(f.x,f.y,'#8effe9',13));foes=[];enemyShots=[];score+=50;hud()});
+addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='w')held.up=true;if(e.key==='ArrowDown'||e.key==='s')held.down=true;if(e.code==='Space')held.fire=true});addEventListener('keyup',e=>{if(e.key==='ArrowUp'||e.key==='w')held.up=false;if(e.key==='ArrowDown'||e.key==='s')held.down=false;if(e.code==='Space')held.fire=false});
+function start(){reset();playing=true;$('overlay').style.display='none';musicStart();requestAnimationFrame(loop)}$('start').onclick=start;
+function finish(){playing=false;musicStop();$('title').textContent='MISSION OVER';$('desc').innerHTML=`तुम्हारा स्कोर: <b>${score}</b><br>फिर से खेलने के लिए तैयार?`;$('start').textContent='↻ PLAY AGAIN';$('overlay').style.display='flex'}
+function hurt(){if(dragon.inv>0)return;lives--;dragon.inv=85;shake=9;puff(dragon.x,dragon.y,'#ff8bba',20);hud();if(lives<=0)finish()}
+function overlap(a,b){return Math.abs(a.x-b.x)<(a.w+b.w)/2&&Math.abs(a.y-b.y)<(a.h+b.h)/2}
+function update(){
+ tick++;score++;if(tick%5===0&&energy<100)energy++;if(held.up)dragon.y-=5;if(held.down)dragon.y+=5;dragon.y=Math.max(65,Math.min(H-100,dragon.y));
+ if(tick%11===0){shots.push({x:dragon.x+35,y:dragon.y-3,vx:8});shots.push({x:dragon.x+35,y:dragon.y+7,vx:8})}
+ if(tick%62===0)foes.push({x:W+45,y:90+Math.random()*(H-190),w:42,h:32,hp:2,vy:(Math.random()-.5)*1.8});
+ if(tick%92===0&&foes.length){let f=foes[0];enemyShots.push({x:f.x-18,y:f.y,vx:-4})}if(tick%115===0)orbs.push({x:W+20,y:80+Math.random()*(H-190),w:20,h:20});
+ shots.forEach(s=>s.x+=s.vx);foes.forEach(f=>{f.x-=3.1;f.y+=f.vy});enemyShots.forEach(s=>s.x+=s.vx);orbs.forEach(o=>o.x-=2.7);
+ for(let i=foes.length-1;i>=0;i--){let f=foes[i];for(let j=shots.length-1;j>=0;j--){if(overlap(f,{...shots[j],w:15,h:8})){shots.splice(j,1);f.hp--;if(f.hp<=0){puff(f.x,f.y,'#ff7bba',20);foes.splice(i,1);score+=20;break}}}}
+ for(let i=foes.length-1;i>=0;i--){let f=foes[i];if(f.x<-50){foes.splice(i,1);continue}if(dragon.inv<=0&&overlap(dragon,f)){foes.splice(i,1);hurt()}}
+ for(let i=enemyShots.length-1;i>=0;i--){let s=enemyShots[i];if(s.x<0){enemyShots.splice(i,1);continue}if(dragon.inv<=0&&Math.abs(s.x-dragon.x)<28&&Math.abs(s.y-dragon.y)<25){enemyShots.splice(i,1);hurt()}}
+ for(let i=orbs.length-1;i>=0;i--){let o=orbs[i];if(o.x<0){orbs.splice(i,1);continue}if(overlap(dragon,o)){energy=Math.min(100,energy+20);score+=30;orbs.splice(i,1);puff(o.x,o.y,'#7df9ff',12)}}
+ shots=shots.filter(s=>s.x<W+20);sparks.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.life--});sparks=sparks.filter(p=>p.life>0);clouds.forEach(q=>{q.x-=q.s;if(q.x<-q.r*2){q.x=W+q.r;q.y=Math.random()*H}});if(dragon.inv>0)dragon.inv--;if(shake>0)shake--;hud()
+}
+function draw(){
+ ctx.save();if(shake)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);let bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#071526');bg.addColorStop(.55,'#103b50');bg.addColorStop(1,'#21133d');ctx.fillStyle=bg;ctx.fillRect(-20,-20,W+40,H+40);
+ clouds.forEach(q=>{ctx.globalAlpha=.08;ctx.fillStyle='#8effe9';ctx.beginPath();ctx.ellipse(q.x,q.y,q.r*1.8,q.r*.55,0,0,Math.PI*2);ctx.fill()});ctx.globalAlpha=1;
+ for(let i=0;i<55;i++){let x=(i*83-tick*1.5)%(W+10);if(x<0)x+=W;let y=(i*47)%H;ctx.fillStyle='#b9fff4';ctx.globalAlpha=.3+(i%4)*.12;ctx.fillRect(x,y,2,2)}ctx.globalAlpha=1;
+ for(let i=0;i<5;i++){let x=((i*220-tick*.55)%(W+240)+W+240)%(W+240)-100,y=H*.2+(i*73%(H*.55));ctx.fillStyle='#123d4b';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+85,y-18);ctx.lineTo(x+115,y+5);ctx.lineTo(x+55,y+18);ctx.closePath();ctx.fill();ctx.fillStyle='#21b7a5';ctx.fillRect(x+20,y+4,45,3)}
+ if(dragon.inv%12<8){ctx.save();ctx.translate(dragon.x,dragon.y);ctx.shadowColor='#43ffe0';ctx.shadowBlur=18;ctx.fillStyle='#0b927f';ctx.beginPath();ctx.moveTo(-30,0);ctx.quadraticCurveTo(-5,-27,27,-12);ctx.lineTo(35,0);ctx.lineTo(27,13);ctx.quadraticCurveTo(-8,27,-30,0);ctx.fill();ctx.fillStyle='#9affeb';ctx.beginPath();ctx.moveTo(-4,-8);ctx.lineTo(-24,-34);ctx.lineTo(12,-17);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(-4,8);ctx.lineTo(-24,34);ctx.lineTo(12,17);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(19,-5,3,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffb85c';ctx.beginPath();ctx.moveTo(-29,-5);ctx.lineTo(-48,0);ctx.lineTo(-29,5);ctx.fill();ctx.restore()}
+ shots.forEach(s=>{ctx.fillStyle='#a7fff0';ctx.shadowColor='#55ffe3';ctx.shadowBlur=12;ctx.fillRect(s.x,s.y-3,16,6)});ctx.shadowBlur=0;
+ foes.forEach(f=>{ctx.save();ctx.translate(f.x,f.y);ctx.fillStyle='#8b2f78';ctx.shadowColor='#ff5dbb';ctx.shadowBlur=14;ctx.beginPath();ctx.moveTo(-22,0);ctx.lineTo(-7,-15);ctx.lineTo(20,-9);ctx.lineTo(22,9);ctx.lineTo(-7,15);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(7,-5,5,4);ctx.restore()});
+ enemyShots.forEach(s=>{ctx.fillStyle='#ff8fbd';ctx.beginPath();ctx.arc(s.x,s.y,5,0,Math.PI*2);ctx.fill()});
+ orbs.forEach(o=>{ctx.save();ctx.translate(o.x,o.y);ctx.rotate(tick*.05);ctx.strokeStyle='#7df9ff';ctx.lineWidth=3;ctx.shadowColor='#7df9ff';ctx.shadowBlur=16;ctx.strokeRect(-8,-8,16,16);ctx.restore()});
+ sparks.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/45);ctx.fillStyle=p.col;ctx.fillRect(p.x,p.y,4,4)});ctx.globalAlpha=1;ctx.restore()
+}
+function loop(){if(!playing)return;update();draw();if(playing)requestAnimationFrame(loop)}draw();
+})();
+</script></body></html>
