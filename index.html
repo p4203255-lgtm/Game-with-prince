@@ -53,8 +53,8 @@ main{max-width:1250px;margin:auto;padding:10px 20px 70px}
 .game-art{height:150px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:linear-gradient(135deg,#162d4a,#35205a)}
 .game-art img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
 .game-icon{
-    width:90px;
-    height:90px;
+    width:100px;
+    height:100px;
     display:flex;
     align-items:center;
     justify-content:center;
@@ -63,10 +63,17 @@ main{max-width:1250px;margin:auto;padding:10px 20px 70px}
 }
 
 .game-icon svg{
-    width:90px;
-    height:90px;
+    width:100%;
+    height:100%;
     display:block;
-    filter:drop-shadow(0 0 12px rgba(255,54,199,.55));
+    overflow:visible;
+    filter:drop-shadow(0 5px 12px rgba(0,200,255,.3));
+    transition:transform .25s ease;
+}
+
+.game-card:hover .game-icon svg{
+    transform:scale(1.12) rotate(-3deg);
+   }
 }
 .game-category{position:absolute;top:11px;left:11px;z-index:2;background:#080d1ce8;color:var(--green);font-size:10px;padding:6px 9px;border-radius:20px}
 .game-info{padding:15px}
@@ -99,9 +106,10 @@ main{padding-left:14px;padding-right:14px}
     height:115px;
 }
 
-.game-icon svg{
-    width:75px;
-    height:75px;
+.game-icon{
+    width:82px;
+    height:82px;
+}
 }
 .game-info{padding:11px}.game-info h3{font-size:13px}
 .game-info p{font-size:10px}.play-btn{padding:9px 11px}
@@ -480,7 +488,7 @@ art.appendChild(img);
 
 const icon=document.createElement("div");
 icon.className="game-icon";
-icon.innerHTML=game.icon||"🎮";
+icon.innerHTML=GAME_ICONS[game.name]||game.icon||"🎮";
 art.appendChild(icon);
 
 const category=document.createElement("div");
