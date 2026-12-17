@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neon Beats</title>
+<style>
+:root{--bg:#0e0b1f;--panel:#1e1938;--text:#f7f5ff;--pink:#ff4fa3;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;text-align:center;padding:12px;user-select:none;-webkit-user-select:none}
+main{max-width:360px;margin:auto}
+h1{font-size:1.4rem}
+.hud{display:flex;justify-content:space-between;background:var(--panel);border-radius:10px;padding:8px 14px;margin:8px 0;font-size:.8rem;font-variant-numeric:tabular-nums}
+.hud b{display:block;font-size:1.4rem}
+.stage{position:relative}
+canvas{width:100%;display:block;border-radius:12px;touch-action:none}
+#panel{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:24px;background:rgba(14,11,31,.93);border-radius:12px}
+#panel[hidden]{display:none}
+h2{font-size:1.8rem;color:var(--pink)}
+p{line-height:1.6;white-space:pre-line}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;background:var(--pink);color:#2b0016;padding:12px 30px;cursor:pointer}
+#mute{margin-top:10px;width:100%;background:var(--panel);color:var(--text)}
+button:focus-visible{outline:3px solid var(--text)}
+</style>
+</head>
+<body>
+<main>
+<h1>Neon Beats</h1>
+<div class="hud">
+  <div>Time<b id="time">60</b></div><div>Score<b id="score">0</b></div><div>Lives<b id="lives">10</b></div>
+</div>
+<div class="stage">
+  <canvas id="c" width="360" height="500"></canvas>
+  <div id="panel" aria-live="polite">
+    <h2 id="title">How to play</h2>
+    <p id="info">1. Glowing notes fall to the beat.
+2. Tap the lane when a note touches the line.
+3. Keyboard: D, F, J, K.
+Turn your volume up! 🎧</p>
+    <button id="play">Start music</button>
+  </div>
+</div>
+<button id="mute">🔊 Sound on</button>
+</main>
+<script>
+const $=id=>document.getElementById(id),g=$('c').getContext('2d');
+const C=['#ff4fa3','#ffd23f','#3ddcb0','#4eb4ff'],KEYS=['KeyD','KeyF','KeyJ','KeyK'];
+const BEAT=60/110,FALL=1.8,LINE=420,SONG=60;
+const BASS=[110,87.3,130.8,98],TUNE=[440,523.3,659.3,784];
+let ac,master,playing=false,notes,start,beat,score,combo,lives,flash=[0,0,0,0],msg='',best=0,muted=false;
+function tone(freq,at,len,type,vol,slide){
+  const o=ac.createOscillator(),v=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(freq,at);
+  if(slide)o.frequency.exponentialRampToValueAtTime(slide,at+len);
+  v.gain.setValueAtTime(vol,at);v.gain.exponentialRampToValueAtTime(.001,at+len);
+  o.connect(v);v.connect(master);o.start(at);o.stop(at+len);
+}
+// Music and notes are both scheduled from the audio clock, so they stay in sync.
+function schedule(){
+  while(start+beat*BEAT<ac.currentTime+FALL+.1&&beat*BEAT<SONG){
+    const t=start+beat*BEAT,root=BASS[(beat>>2)%4];
+    tone(150,t,.15,'sine',.7,45);
+    tone(8000,t+BEAT/2,.03,'square',.04);
+    tone(root,t,BEAT*.45,'triangle',.3);tone(root*2,t+BEAT/2,BEAT*.4,'triangle',.18);
+    if(beat%4===0)[1,1.5,2].forEach(m=>tone(root*2*m,t,BEAT*3.8,'sine',.05));
+    if(beat>=4){
+      const lane=Math.random()*4|0;
+      notes.push({t,lane});
+      if(beat*BEAT>30&&Math.random()<.35)notes.push({t:t+BEAT/2,lane:(lane+1+(Math.random()*3|0))%4});
+    }
+    beat++;
+  }
+}
+function miss(){lives--;combo=0;msg='Miss';tone(120,ac.currentTime,.2,'sawtooth',.25,60)}
+function hit(lane){
+  if(!playing)return;
+  const now=ac.currentTime;flash[lane]=1;
+  const i=notes.findIndex(n=>n.lane===lane&&Math.abs(n.t-now)<.18);
+  if(i<0){combo=0;tone(200,now,.06,'square',.08);return}
+  const perfect=Math.abs(notes[i].t-now)<.07;
+  notes.splice(i,1);combo++;score+=(perfect?20:10)+Math.min(combo,20);
+  msg=perfect?'Perfect!':'Good';
+  tone(TUNE[lane],now,.3,'square',.14);tone(TUNE[lane]*2,now,.18,'sine',.1);
+}
+function finish(){
+  playing=false;best=Math.max(best,score);
+  const won=lives>0,now=ac.currentTime;
+  (won?[523,659,784,1047]:[392,330,262,196]).forEach((f,i)=>tone(f,now+i*.16,.35,'triangle',.3));
+  $('title').textContent=won?'Song complete! 🎉':'Game over';
+  $('info').textContent=`Score: ${score}\nLives left: ${Math.max(0,lives)}\nBest score: ${best}`;
+  $('play').textContent='Play again';$('panel').hidden=false;
+}
+async function begin(){
+  if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();}
+  await ac.resume();
+  if(master)master.disconnect(); // silences anything left from the last song
+  master=ac.createGain();master.gain.value=muted?0:.8;master.connect(ac.destination);
+  notes=[];score=combo=beat=0;lives=10;msg='';start=ac.currentTime+FALL;playing=true;$('panel').hidden=true;
+}
+function frame(){
+  const now=ac?ac.currentTime:0;
+  if(playing){
+    schedule();
+    notes=notes.filter(n=>{if(now-n.t<.18)return true;miss();return false});
+    if(lives<=0||now>start+SONG+.5)finish();
+    $('time').textContent=Math.max(0,Math.min(SONG,Math.ceil(start+SONG-now)));
+    $('score').textContent=score;$('lives').textContent=Math.max(0,lives);
+  }
+  const pulse=playing?Math.max(0,1-(((now-start)/BEAT%1)+1)%1*3):0;
+  g.fillStyle=`hsl(255 45% ${8+pulse*6}%)`;g.fillRect(0,0,360,500);
+  for(let i=0;i<4;i++){
+    g.fillStyle=C[i];g.globalAlpha=.08+flash[i]*.35;g.fillRect(i*90+2,0,86,500);g.globalAlpha=1;
+    g.fillRect(i*90+8,LINE-3,74,6);flash[i]*=.85;
+    g.font='700 18px system-ui,sans-serif';g.textAlign='center';g.fillText('DFJK'[i],i*90+45,470);
+  }
+  if(playing)notes.forEach(n=>{
+    const y=LINE-(n.t-now)/FALL*LINE;
+    if(y<-20)return;
+    g.shadowColor=g.fillStyle=C[n.lane];g.shadowBlur=18;g.fillRect(n.lane*90+12,y-13,66,26);g.shadowBlur=0;
+  });
+  if(playing){g.fillStyle='#fff';g.font='800 24px system-ui,sans-serif';g.fillText(msg,180,80);if(combo>2)g.fillText(`Combo x${combo}`,180,112)}
+  requestAnimationFrame(frame);
+}
+$('c').addEventListener('pointerdown',e=>{e.preventDefault();const b=$('c').getBoundingClientRect();hit(Math.max(0,Math.min(3,(e.clientX-b.left)/b.width*4|0)))});
+addEventListener('keydown',e=>{const i=KEYS.indexOf(e.code);if(i>=0&&!e.repeat)hit(i)});
+$('play').onclick=begin;
+$('mute').onclick=()=>{muted=!muted;if(master)master.gain.value=muted?0:.8;$('mute').textContent=muted?'🔇 Sound off':'🔊 Sound on'};
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
