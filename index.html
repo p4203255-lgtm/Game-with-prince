@@ -468,6 +468,251 @@ allowfullscreen></iframe>
 
 const GAMES = [
 
+   {
+name:"Cloud Hop",
+file:"cloud-hop.html",
+category:"Arcade",
+icon:`<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="ch-g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#7cc7ff"/>
+<stop offset="100%" stop-color="#4ade80"/>
+</linearGradient>
+</defs>
+<rect x="4" y="4" width="56" height="56" rx="16" fill="#0f2942" stroke="url(#ch-g)" stroke-width="2.5"/>
+<path d="M16 45h32a6 6 0 0 0 1-11.9A9 9 0 0 0 32 30a7.5 7.5 0 0 0-14.2 3.4A5.8 5.8 0 0 0 16 45z" fill="#e0f2fe"/>
+<path d="M23 33c3-6 15-6 18 0" stroke="#7cc7ff" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 3"/>
+<circle cx="32" cy="23" r="8.5" fill="#4ade80"/>
+<circle cx="28" cy="17.5" r="3" fill="#4ade80"/>
+<circle cx="36" cy="17.5" r="3" fill="#4ade80"/>
+<circle cx="28" cy="17.5" r="1.4" fill="#0f2942"/>
+<circle cx="36" cy="17.5" r="1.4" fill="#0f2942"/>
+<path d="M28.5 25c2 2 5 2 7 0" stroke="#0f2942" stroke-width="2" stroke-linecap="round"/>
+</svg>`,
+description:"Drag left and right to bounce higher from cloud to cloud without falling.",
+type:"Jump Game"
+},
+
+{
+name:"Hoop Shot",
+file:"hoop-shot.html",
+category:"Arcade",
+icon:`<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="hs-g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#fb923c"/>
+<stop offset="100%" stop-color="#ef4444"/>
+</linearGradient>
+</defs>
+<rect x="4" y="4" width="56" height="56" rx="16" fill="#331a0d" stroke="url(#hs-g)" stroke-width="2.5"/>
+<rect x="15" y="12" width="34" height="17" rx="3" fill="#f8fafc"/>
+<rect x="24" y="17" width="16" height="10" rx="1.5" stroke="#ef4444" stroke-width="2"/>
+<line x1="20" y1="29" x2="44" y2="29" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M23 30l3 10h12l3-10M28 30l1 10M36 30l-1 10M24.5 35h15" stroke="#e2e8f0" stroke-width="1.4" stroke-linejoin="round"/>
+<circle cx="32" cy="46" r="8.5" fill="#f97316" stroke="#7c2d12" stroke-width="1.8"/>
+<path d="M24 46h16M32 37.5v17M26.5 40c2.5 2.5 2.5 9.5 0 12M37.5 40c-2.5 2.5-2.5 9.5 0 12" stroke="#7c2d12" stroke-width="1.3"/>
+</svg>`,
+description:"Time your tap to sink shots through the moving basketball hoop.",
+type:"Basketball"
+},
+
+{
+name:"Fruit Slash",
+file:"fruit-slash.html",
+category:"Arcade",
+icon:`<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="fs-g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#4ade80"/>
+<stop offset="50%" stop-color="#fb7185"/>
+<stop offset="100%" stop-color="#38bdf8"/>
+</linearGradient>
+</defs>
+<rect x="4" y="4" width="56" height="56" rx="16" fill="#2d140e" stroke="url(#fs-g)" stroke-width="2.5"/>
+<path d="M17 37a15 15 0 0 1 21-21L17 37z" fill="#fb7185" stroke="#4ade80" stroke-width="3" stroke-linejoin="round"/>
+<path d="M47 27a15 15 0 0 1-21 21L47 27z" fill="#fb7185" stroke="#4ade80" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="24" cy="24" r="1.4" fill="#1e1b4b"/>
+<circle cx="30" cy="21" r="1.4" fill="#1e1b4b"/>
+<circle cx="40" cy="39" r="1.4" fill="#1e1b4b"/>
+<circle cx="34" cy="42" r="1.4" fill="#1e1b4b"/>
+<path d="M12 50L52 14" stroke="#e0f2fe" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M15 47L49 17" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round"/>
+</svg>`,
+description:"Swipe fast to slice flying fruits into pieces and never touch the bombs.",
+type:"Slash Game"
+},
+
+{
+name:"Hungry Snake",
+file:"hungry-snake.html",
+category:"Arcade",
+icon:`<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="sn-g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#fde047"/>
+<stop offset="100%" stop-color="#22c55e"/>
+</linearGradient>
+</defs>
+<rect x="4" y="4" width="56" height="56" rx="16" fill="#0d2e1a" stroke="url(#sn-g)" stroke-width="2.5"/>
+<path d="M16 46h20a8 8 0 0 0 0-16H24a7 7 0 0 1 0-14h11" stroke="#4ade80" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="31" y="11" width="10" height="10" rx="3.5" fill="#fde047"/>
+<circle cx="37.5" cy="14.5" r="1.3" fill="#0d2e1a"/>
+<circle cx="37.5" cy="17.8" r="1.3" fill="#0d2e1a"/>
+<circle cx="48" cy="17" r="5.5" fill="#ef4444"/>
+<path d="M48 11.5c1-2 3-2.5 4-2" stroke="#86efac" stroke-width="2" stroke-linecap="round"/>
+</svg>`,
+description:"Tap where to turn, eat apples to grow longer, and avoid crashing into yourself.",
+type:"Classic Snake"
+},
+
+{
+name:"Meteor Dodge",
+file:"meteor-dodge.html",
+category:"Action",
+icon:`<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="md-g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#f97316"/>
+<stop offset="100%" stop-color="#38bdf8"/>
+</linearGradient>
+</defs>
+<rect x="4" y="4" width="56" height="56" rx="16" fill="#1a0f2e" stroke="url(#md-g)" stroke-width="2.5"/>
+<path d="M49 14L27 36" stroke="#f97316" stroke-width="7" stroke-linecap="round" stroke-opacity="0.45"/>
+<path d="M45 18L27 36" stroke="#fde047" stroke-width="3.5" stroke-linecap="round"/>
+<circle cx="25" cy="38" r="9" fill="#ea580c" stroke="#fde047" stroke-width="2"/>
+<circle cx="22.5" cy="36" r="2" fill="#7c2d12"/>
+<circle cx="27.5" cy="41" r="1.6" fill="#7c2d12"/>
+<polygon points="45,35 51,42 45,49 39,42" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5"/>
+<circle cx="17" cy="18" r="1.6" fill="#fff"/>
+<circle cx="33" cy="15" r="1.3" fill="#fde047"/>
+</svg>`,
+description:"Drag to dodge falling space meteors and grab glowing diamonds for bonus points.",
+type:"Space Dodge"
+},
+
+{
+name:"Ninja Run",
+file:"ninja-run.html",
+category:"Action",
+icon:`<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="nr-g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#38bdf8"/>
+<stop offset="100%" stop-color="#ef4444"/>
+</linearGradient>
+</defs>
+<rect x="4" y="4" width="56" height="56" rx="16" fill="#14213d" stroke="url(#nr-g)" stroke-width="2.5"/>
+<path d="M42 26l10-4M42 29l9 2" stroke="#ef4444" stroke-width="3.5" stroke-linecap="round"/>
+<circle cx="30" cy="31" r="14" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+<rect x="17" y="24" width="26" height="6" rx="2" fill="#ef4444"/>
+<rect x="20" y="28" width="20" height="7" rx="3.5" fill="#fed7aa"/>
+<circle cx="26" cy="31.5" r="2" fill="#0f172a"/>
+<circle cx="34" cy="31.5" r="2" fill="#0f172a"/>
+<path d="M14 50h36" stroke="#4ade80" stroke-width="3.5" stroke-linecap="round"/>
+</svg>`,
+description:"Tap to jump and double-tap for a double jump over cacti and rocks.",
+type:"Endless Runner"
+},
+
+{
+name:"Brick Smash",
+file:"brick-smash.html",
+category:"Arcade",
+icon:`<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="bs-g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#f472b6"/>
+<stop offset="50%" stop-color="#facc15"/>
+<stop offset="100%" stop-color="#38bdf8"/>
+</linearGradient>
+</defs>
+<rect x="4" y="4" width="56" height="56" rx="16" fill="#2b1746" stroke="url(#bs-g)" stroke-width="2.5"/>
+<rect x="12" y="13" width="12" height="6" rx="2" fill="#f472b6"/>
+<rect x="26" y="13" width="12" height="6" rx="2" fill="#f472b6"/>
+<rect x="40" y="13" width="12" height="6" rx="2" fill="#f472b6"/>
+<rect x="12" y="21" width="12" height="6" rx="2" fill="#facc15"/>
+<rect x="40" y="21" width="12" height="6" rx="2" fill="#facc15"/>
+<rect x="12" y="29" width="12" height="6" rx="2" fill="#38bdf8"/>
+<rect x="26" y="29" width="12" height="6" rx="2" fill="#38bdf8"/>
+<circle cx="33" cy="39" r="3.8" fill="#ffffff"/>
+<rect x="19" y="47" width="26" height="5" rx="2.5" fill="#e2e8f0"/>
+</svg>`,
+description:"Drag the paddle to bounce the ball and smash through every colorful brick wall.",
+type:"Brick Breaker"
+},
+
+{
+name:"Star Blaster",
+file:"star-blaster.html",
+category:"Action",
+icon:`<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="sb-g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#a855f7"/>
+<stop offset="100%" stop-color="#ffe45c"/>
+</linearGradient>
+</defs>
+<rect x="4" y="4" width="56" height="56" rx="16" fill="#0b0f24" stroke="url(#sb-g)" stroke-width="2.5"/>
+<rect x="21" y="14" width="22" height="12" rx="4" fill="#a855f7"/>
+<circle cx="27" cy="20" r="2.2" fill="#0b0f24"/>
+<circle cx="37" cy="20" r="2.2" fill="#0b0f24"/>
+<line x1="25" y1="14" x2="22" y2="10" stroke="#a855f7" stroke-width="2.2" stroke-linecap="round"/>
+<line x1="39" y1="14" x2="42" y2="10" stroke="#a855f7" stroke-width="2.2" stroke-linecap="round"/>
+<line x1="32" y1="29" x2="32" y2="38" stroke="#ffe45c" stroke-width="3.5" stroke-linecap="round"/>
+<ellipse cx="32" cy="46" rx="15" ry="5" fill="#38bdf8"/>
+<path d="M24 45a8 8 0 0 1 16 0" fill="#e0f2fe"/>
+</svg>`,
+description:"Drag your starship across space as it auto-fires lasers at incoming alien invaders.",
+type:"Space Shooter"
+},
+
+{
+name:"Road Rush",
+file:"road-rush.html",
+category:"Racing",
+icon:`<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="rr-g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#f43f5e"/>
+<stop offset="100%" stop-color="#facc15"/>
+</linearGradient>
+</defs>
+<rect x="4" y="4" width="56" height="56" rx="16" fill="#2a2f3a" stroke="url(#rr-g)" stroke-width="2.5"/>
+<path d="M18 10h28v44H18z" fill="#3a3f4b"/>
+<line x1="32" y1="12" x2="32" y2="20" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="32" y1="26" x2="32" y2="33" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/>
+<rect x="23" y="31" width="18" height="22" rx="5" fill="url(#rr-g)"/>
+<rect x="26" y="36" width="12" height="7" rx="2" fill="#1e293b"/>
+<circle cx="26.5" cy="33" r="1.5" fill="#fef08a"/>
+<circle cx="37.5" cy="33" r="1.5" fill="#fef08a"/>
+</svg>`,
+description:"Tap left or right to switch highway lanes and dodge speeding cars, taxis and buses.",
+type:"Traffic Racer"
+},
+
+{
+name:"Rocket Gaps",
+file:"rocket-gaps.html",
+category:"Arcade",
+icon:`<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="rg-g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#8a7bd8"/>
+<stop offset="100%" stop-color="#fb923c"/>
+</linearGradient>
+</defs>
+<rect x="4" y="4" width="56" height="56" rx="16" fill="#1b2a5c" stroke="url(#rg-g)" stroke-width="2.5"/>
+<rect x="37" y="9" width="11" height="15" rx="2.5" fill="#8a7bd8"/>
+<rect x="37" y="41" width="11" height="14" rx="2.5" fill="#8a7bd8"/>
+<path d="M16 32c5-6 14-7 21-3-3 7-11 11-18 9l-3-6z" fill="#f8fafc"/>
+<circle cx="28" cy="31" r="2.6" fill="#38bdf8"/>
+<path d="M17 34l-6 4 3-7 3 3z" fill="#fb923c"/>
+<path d="M35 28l4 1-2 4-2-5z" fill="#ef4444"/>
+</svg>`,
+description:"Tap to boost your rocket upward and fly cleanly through the narrow pillar gaps.",
+type:"Flappy Rocket"
+   },
+   
 {
 name:"Night Hunter",
 file:"Night_Hunter_Ultimate_4.html",
