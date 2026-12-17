@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arabpati ka Kharcha</title>
+<style>
+:root{--bg:#3b0f4a;--card:#54196a;--text:#fff4d6;--gold:#ffc531;--pink:#ff6fa5;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;padding:14px;line-height:1.4}
+main{max-width:640px;margin:auto}
+h1{font-size:1.9rem;color:var(--gold)}
+#top{position:sticky;top:0;background:var(--bg);padding:8px 0;border-bottom:3px dashed var(--pink)}
+#money{font-size:2.2rem;font-weight:800;font-variant-numeric:tabular-nums}
+#msg{margin:10px 0;min-height:2.8em;color:var(--gold)}
+#shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+button{font:inherit;color:var(--text);background:var(--card);border:2px solid var(--pink);border-radius:14px;padding:10px;cursor:pointer}
+button b{display:block;color:var(--gold)}
+button span{font-size:2rem;display:block}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible{outline:3px solid var(--gold)}
+#again{width:100%;margin:14px 0;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>Arabpati ka Kharcha</h1>
+<p>Seth Dhanpat ke ₹1000 crore 24 ghante mein poore udaao, warna virasat gayi!</p>
+<div id="top"><div id="money"></div><div id="time"></div></div>
+<p id="msg" aria-live="polite"></p>
+<div id="shop"></div>
+<button id="again">Naya game</button>
+</main>
+<script>
+// [emoji, name, price in crore, hours, chance of profit, money returned, profit story]
+const ITEMS=[
+['🥟','Samose ka pahaad',1,1],
+['🛵','Sone ka scooter',5,1],
+['🚁','Baraat ka helicopter',25,2],
+['🌕','Chaand par plot',60,2,.3,90,'Alien ne aapka plot kiraye par le liya!'],
+['🐘','Hathi ka AC mahal',90,3,.2,40,'Log hathi ke saath selfie ke ticket khareedne lage!'],
+['🎬','Film "Bhindi Returns"',120,3,.4,200,'Bhindi Returns superhit ho gayi!'],
+['🚂','Apni private train',150,4],
+['🏏','Gully cricket team',250,5,.25,150,'Aapki team world cup jeet gayi!'],
+['🏝️','Samundar mein taapu',300,6]
+];
+let money,hours,count,over;
+const $=id=>document.getElementById(id);
+function start(){money=1000;hours=24;count=ITEMS.map(()=>0);over=false;$('msg').textContent='Kuch bhi khareedo. Wahi cheez dobara lene mein 1 ghanta zyada lagta hai.';render()}
+function need(i){return ITEMS[i][3]+count[i]}
+function can(i){return !over&&ITEMS[i][2]<=money&&need(i)<=hours}
+function buy(i){
+  if(!can(i))return;
+  const [e,name,price,,chance,back,story]=ITEMS[i];
+  money-=price;hours-=need(i);count[i]++;
+  let text=`${e} ${name} aapka hua!`;
+  if(money>0&&chance&&Math.random()<chance){money+=back;text=`Arre nahi, munafa! ${story} ₹${back} crore wapas aa gaye.`}
+  if(money===0){over=true;text=`🎉 Jeet gaye! Saara paisa udd gaya, ${hours} ghante bache.`}
+  else if(!ITEMS.some((_,j)=>can(j))){over=true;text=`⏰ Haar gaye! ₹${money} crore bach gaye. Seth Ji ki aatma naraaz hai.`}
+  $('msg').textContent=text;render();
+}
+function render(){
+  $('money').textContent=`₹${money} crore`;
+  $('time').textContent=`⏳ ${hours} ghante baaki`;
+  ITEMS.forEach(([e,name,price],i)=>{
+    const b=$('shop').children[i];
+    b.innerHTML=`<span>${e}</span>${name}<b>₹${price} cr</b><small>${need(i)} ghante, liye: ${count[i]}</small>`;
+    b.disabled=!can(i);
+  });
+}
+ITEMS.forEach((_,i)=>{const b=document.createElement('button');b.onclick=()=>buy(i);$('shop').append(b)});
+$('again').onclick=start;
+start();
+</script>
+</body>
+</html>
