@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>City Lights</title>
+<style>
+:root{--bg:#101a30;--panel:#1d2b4a;--text:#f2f6ff;--glow:#ffd75a;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;text-align:center;padding:12px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+main{max-width:360px;margin:auto}
+h1{font-size:1.5rem}
+.hud{display:flex;justify-content:space-between;background:var(--panel);border-radius:10px;padding:8px 14px;margin:8px 0;font-size:.8rem;font-variant-numeric:tabular-nums}
+.hud b{display:block;font-size:1.4rem}
+#msg{min-height:4.8em;line-height:1.6;white-space:pre-line;color:var(--glow);margin:8px 0}
+canvas{width:100%;display:block;border-radius:12px;cursor:pointer}
+.bar{display:flex;gap:8px;margin-top:10px}
+button{flex:1;font:inherit;font-weight:700;border:0;border-radius:10px;background:var(--panel);color:var(--text);padding:12px 4px;cursor:pointer}
+#next{background:var(--glow);color:#2c2100}
+button:focus-visible{outline:3px solid var(--glow)}
+</style>
+</head>
+<body>
+<main>
+<h1>City Lights</h1>
+<div class="hud">
+  <div>Time<b id="time">0</b></div><div>Level<b id="level">1</b></div><div>Moves<b id="moves">0</b></div>
+</div>
+<p id="msg" aria-live="polite">How to play
+Tap a tile to turn the wire.
+Connect every house to the ⚡ power station.</p>
+<canvas id="c" width="360" height="360"></canvas>
+<div class="bar">
+  <button id="next">Start</button>
+  <button id="hint">Hint</button>
+  <button id="music">🎵 Music on</button>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id),g=$('c').getContext('2d');
+// Wire bits: up 1, right 2, down 4, left 8.
+const DIRS=[[0,-1,1,4],[1,0,2,8],[0,1,4,1],[-1,0,8,2]];
+const turn=b=>((b<<1)|(b>>3))&15;
+let n=3,level=1,tiles,solved,root,lit,moves=0,time=0,playing=false,ac,note=0,musicOn=true;
+function build(){
+  n=Math.min(7,level+2);root=(n*n-1)/2|0;
+  solved=Array(n*n).fill(0);
+  const seen=new Set([root]),edges=[];
+  const grow=i=>DIRS.forEach(([dx,dy,a,b])=>{const x=i%n+dx,y=(i/n|0)+dy;if(x>=0&&x<n&&y>=0&&y<n)edges.push([i,y*n+x,a,b])});
+  grow(root);
+  while(seen.size<n*n){
+    const [from,to,a,b]=edges.splice(Math.random()*edges.length|0,1)[0];
+    if(seen.has(to))continue;
+    solved[from]|=a;solved[to]|=b;seen.add(to);grow(to);
+  }
+  do{
+    tiles=solved.map(t=>{for(let r=Math.random()*4|0;r;r--)t=turn(t);return t});
+    power();
+  }while(lit.size===n*n);
+  moves=0;draw();hud();
+}
+function power(){
+  lit=new Set([root]);
+  const queue=[root];
+  while(queue.length){
+    const i=queue.pop();
+    for(const [dx,dy,a,b] of DIRS){
+      const x=i%n+dx,y=(i/n|0)+dy,j=y*n+x;
+      if(x<0||x>=n||y<0||y>=n||lit.has(j))continue;
+      if(tiles[i]&a&&tiles[j]&b){lit.add(j);queue.push(j)}
+    }
+  }
+}
+function draw(){
+  const s=360/n;
+  g.fillStyle='#101a30';g.fillRect(0,0,360,360);
+  tiles.forEach((t,i)=>{
+    const x=i%n*s,y=(i/n|0)*s,cx=x+s/2,cy=y+s/2,on=lit.has(i);
+    g.fillStyle='#1d2b4a';g.fillRect(x+2,y+2,s-4,s-4);
+    g.strokeStyle=on?'#ffd75a':'#5a6b92';g.lineWidth=s*.12;g.beginPath();
+    DIRS.forEach(([dx,dy,a])=>{if(t&a){g.moveTo(cx,cy);g.lineTo(cx+dx*s/2,cy+dy*s/2)}});
+    g.stroke();
+    g.font=`${s*.42}px sans-serif`;g.textAlign='center';g.textBaseline='middle';
+    const end=[1,2,4,8].includes(t);
+    if(i===root||end){
+      g.fillStyle=on?'#ffd75a':'#34466e';g.beginPath();g.arc(cx,cy,s*.28,0,7);g.fill();
+      g.fillText(i===root?'⚡':'🏠',cx,cy);
+    }
+  });
+}
+function hud(){$('time').textContent=time;$('level').textContent=level;$('moves').textContent=moves}
+function tone(f,len,type,vol,delay=0){
+  if(!ac)return;
+  const t=ac.currentTime+delay,o=ac.createOscillator(),v=ac.createGain();
+  o.type=type;o.frequency.value=f;
+  v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(vol,t+Math.min(.3,len/3));v.gain.exponentialRampToValueAtTime(.0001,t+len);
+  o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+len);
+}
+// Soft background music: slow chords with a gentle melody.
+function music(){
+  if(!musicOn||document.hidden)return;
+  const roots=[130.8,110,87.3,98],tune=[523.3,587.3,659.3,784,880];
+  if(note%8===0){const r=roots[(note/8)%4];[1,1.5,2].forEach(m=>tone(r*m,4,'sine',.035))}
+  if(note%2===0)tone(tune[Math.random()*5|0],1.2,'sine',.025);
+  note++;
+}
+function audio(){
+  if(ac){ac.resume();return}
+  ac=new(window.AudioContext||window.webkitAudioContext)();setInterval(music,500);
+}
+function check(){
+  power();draw();hud();
+  if(lit.size<n*n)return;
+  playing=false;
+  const stars=moves<=n*n*1.5?3:moves<=n*n*2.5?2:1;
+  [523,659,784,1047].forEach((f,i)=>tone(f,.5,'triangle',.15,i*.12));
+  $('msg').textContent=`Level complete! ${'⭐'.repeat(stars)}\nTime: ${time} s\nMoves: ${moves}`;
+  $('next').textContent='Next level';
+}
+$('c').addEventListener('pointerdown',e=>{
+  if(!playing)return;
+  const b=$('c').getBoundingClientRect(),x=(e.clientX-b.left)*n/b.width|0,y=(e.clientY-b.top)*n/b.height|0;
+  const i=Math.min(n-1,y)*n+Math.min(n-1,x),before=lit.size;
+  tiles[i]=turn(tiles[i]);moves++;tone(300,.08,'square',.05);check();
+  if(playing&&lit.size>before)tone(880,.25,'sine',.1);
+});
+$('next').onclick=()=>{
+  audio();
+  if($('next').textContent==='Next level')level++;
+  time=0;playing=true;build();
+  $('msg').textContent='Light up every house!';$('next').textContent='New puzzle';
+};
+$('hint').onclick=()=>{
+  if(!playing)return;
+  const i=tiles.findIndex((t,j)=>t!==solved[j]);
+  if(i>=0){tiles[i]=solved[i];moves+=3;tone(660,.3,'sine',.12);check()}
+};
+$('music').onclick=()=>{audio();musicOn=!musicOn;$('music').textContent=musicOn?'🎵 Music on':'🔇 Music off'};
+setInterval(()=>{if(playing&&!document.hidden){time++;hud()}},1000);
+build();
+</script>
+</body>
+</html>

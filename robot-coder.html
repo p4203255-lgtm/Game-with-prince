@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Robot Coder</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;margin:0}
+body{background:#d8ccff;color:#1b2140;font-family:system-ui,sans-serif;text-align:center;padding:10px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+main{max-width:360px;margin:auto}h1{font-size:1.5rem}
+.card,.how,.hud{background:#fff;border-radius:14px;padding:8px;margin:8px 0;font-weight:700;line-height:1.7}
+.hud{display:flex;justify-content:space-around;font-variant-numeric:tabular-nums}
+#msg{min-height:1.7em;font-weight:800;margin:6px 0}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px 0}
+button{font:inherit;font-weight:800;border:3px solid transparent;border-radius:12px;background:#fff;color:#1b2140;min-width:52px;min-height:48px;padding:6px 10px;font-size:1.25rem;cursor:pointer}
+button.on{border-color:#1b2140;background:#ffe680}
+button.go{background:#1b2140;color:#fff;width:100%}
+.big{font-size:2.6rem;line-height:1.3}
+</style></head><body><main>
+<h1>Robot Coder</h1>
+<div class="how">➡️ Tap arrows to write the code<br>▶️ Press RUN<br>🤖 Robot must reach the 🔋</div>
+<div class="hud"><span>Level <b id="level">1</b></span><span>⭐ <b id="score">0</b></span><span>⏱️ <b id="time">0</b></span></div>
+<p id="msg" aria-live="polite"></p>
+<div id="area"></div>
+<div class="row"><button id="music">🎵 Music on</button></div>
+</main><script>
+const $=id=>document.getElementById(id),rnd=n=>Math.random()*n|0;
+let level=1,score=0,time=0,ac,note=0,musicOn=true,busy=false;
+function tone(f,len,type,vol,delay=0){
+  if(!ac)return;
+  const t=ac.currentTime+delay,o=ac.createOscillator(),v=ac.createGain();
+  o.type=type;o.frequency.value=f;
+  v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(vol,t+Math.min(.3,len/3));v.gain.exponentialRampToValueAtTime(.0001,t+len);
+  o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+len);
+}
+function music(){
+  if(!musicOn||document.hidden)return;
+  const roots=[130.8,110,174.6,196],tune=[523.3,587.3,659.3,784,880];
+  if(note%8===0){const r=roots[(note/8)%4];[1,1.5].forEach(m=>tone(r*m,3.5,'sine',.035))}
+  if(note%2===0)tone(tune[rnd(5)],.8,'triangle',.022);
+  note++;
+}
+function audio(){
+  const Ctx=window.AudioContext||window.webkitAudioContext;
+  if(!Ctx)return;
+  if(ac){ac.resume();return}
+  ac=new Ctx();setInterval(music,450);
+}
+addEventListener('pointerdown',audio,{once:true});
+function el(tag,cls,text,parent=$('area')){const e=document.createElement(tag);e.className=cls;e.textContent=text;parent.append(e);return e}
+function btn(label,fn,parent,cls=''){const b=el('button',cls,label,parent);b.onclick=()=>{if(!busy){tone(500,.08,'sine',.08);fn(b)}};return b}
+function say(t){$('msg').textContent=t}
+function hud(){$('level').textContent=level;$('score').textContent=score;$('time').textContent=time}
+function fail(t){say(t);tone(150,.35,'sawtooth',.12)}
+function win(t){
+  busy=true;score+=10;hud();say(t);
+  [523,659,784,1047].forEach((f,k)=>tone(f,.45,'triangle',.13,k*.12));
+  const b=el('button','go','Next level ▶');b.onclick=()=>{level++;load()};
+}
+function load(){busy=false;time=0;$('area').textContent='';say('');hud();build()}
+const MOVES={'⬆️':[0,-1],'⬇️':[0,1],'⬅️':[-1,0],'➡️':[1,0]};
+let n=5,bot,goal,walls,code,cells,line;
+function reach(){const q=[0],seen=new Set(q);for(const i of q)for(const [dx,dy] of Object.values(MOVES)){const x=i%n+dx,y=(i/n|0)+dy,j=y*n+x;if(x>=0&&x<n&&y>=0&&y<n&&!walls.has(j)&&!seen.has(j)){seen.add(j);q.push(j)}}return seen}
+function build(){
+  code=[];bot=0;
+  do{walls=new Set();while(walls.size<Math.min(8,2+level))walls.add(1+rnd(n*n-1));goal=n*2+rnd(n*3)}while(walls.has(goal)||!reach().has(goal));
+  const g=el('div','','');g.style.cssText=`display:grid;grid-template-columns:repeat(${n},1fr);gap:3px`;
+  cells=[...Array(n*n)].map(()=>{const c=el('div','','',g);c.style.cssText='background:#fff;border-radius:8px;height:52px;font-size:2rem;line-height:52px';return c});
+  line=el('div','card','Your code: —');
+  const row=el('div','row','');
+  Object.keys(MOVES).forEach(k=>btn(k,()=>{if(code.length<20){code.push(k);show()}},row));
+  btn('⌫',()=>{code.pop();show()},row);
+  btn('▶️ RUN',run,$('area'),'go');draw();
+}
+function show(){line.textContent='Your code: '+(code.join('')||'—')}
+function draw(){cells.forEach((c,i)=>c.textContent=i===bot?'🤖':i===goal?'🔋':walls.has(i)?'🧱':'')}
+function run(){
+  if(!code.length)return fail('Tap arrows first');
+  busy=true;bot=0;draw();say('Running…');let k=0;
+  const stop=t=>{fail(t);busy=false;bot=0;draw()};
+  const step=()=>{
+    if(bot===goal)return win('🔋 Robot is charged! +10');
+    if(k===code.length)return stop('🤖 Did not reach the battery');
+    const [dx,dy]=MOVES[code[k++]],x=bot%n+dx,y=(bot/n|0)+dy,j=y*n+x;
+    if(x<0||x>=n||y<0||y>=n||walls.has(j))return stop('💥 Bump! Fix your code');
+    bot=j;draw();tone(660,.1,'square',.06);setTimeout(step,300);
+  };
+  step();
+}
+$('music').onclick=()=>{audio();musicOn=!musicOn;$('music').textContent=musicOn?'🎵 Music on':'🔇 Music off'};
+setInterval(()=>{if(!busy&&!document.hidden){time++;hud()}},1000);
+load();
+</script></body></html>

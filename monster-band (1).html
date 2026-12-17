@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monster Band</title>
+<style>
+:root{--bg:#17233b;--panel:#24345a;--text:#f6f9ff;--sun:#ffd449;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;text-align:center;padding:12px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+main{max-width:360px;margin:auto}
+h1{font-size:1.5rem}
+.hud{display:flex;justify-content:space-between;background:var(--panel);border-radius:10px;padding:8px 14px;margin:8px 0;font-size:.8rem;font-variant-numeric:tabular-nums}
+.hud b{display:block;font-size:1.4rem}
+#msg{margin:12px 0;min-height:4.8em;line-height:1.6;white-space:pre-line;color:var(--sun);font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.m{aspect-ratio:1;border:0;border-radius:28px;font-size:4.5rem;opacity:.55;cursor:pointer;transition:transform .1s,opacity .1s}
+.m.on{opacity:1;transform:scale(1.07);box-shadow:0 0 30px #fff}
+.ui{font:inherit;font-weight:700;border:0;border-radius:10px;background:var(--sun);color:#2b2000;padding:12px;width:100%;margin-top:12px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--text)}
+</style>
+</head>
+<body>
+<main>
+<h1>Monster Band</h1>
+<div class="hud">
+  <div>Time<b id="time">0</b></div><div>Round<b id="round">0</b></div><div>Best<b id="best">0</b></div>
+</div>
+<p id="msg" aria-live="polite">How to play
+1. Watch and listen to the monsters sing.
+2. Tap them in the same order.
+The song gets longer every round.</p>
+<div class="grid" id="grid"></div>
+<button class="ui" id="play">Start the band</button>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const MON=[['👾','#8b5cf6',261.6],['🐸','#22c55e',329.6],['👹','#ef4444',392],['🐙','#0ea5e9',523.3]];
+let ac,song=[],pos=0,turn=false,playing=false,time=0,best=0,music,step=0;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function tone(f,len,type,vol,slide){
+  const t=ac.currentTime,o=ac.createOscillator(),v=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);
+  if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+len);
+  v.gain.setValueAtTime(.001,t);v.gain.linearRampToValueAtTime(vol,t+.02);v.gain.exponentialRampToValueAtTime(.001,t+len);
+  o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+len);
+}
+function sing(i){
+  const b=$('grid').children[i];b.classList.add('on');
+  tone(MON[i][2],.4,'triangle',.35);tone(MON[i][2]*2,.25,'sine',.1);
+  setTimeout(()=>b.classList.remove('on'),300);
+}
+// Soft looping background music.
+function backing(){
+  const bass=[65.4,65.4,87.3,98][(step>>3)%4];
+  if(step%4===0)tone(bass,.5,'sine',.18);
+  if(step%2===1)tone(6000,.03,'square',.012);
+  step++;
+}
+async function nextRound(){
+  turn=false;song.push(Math.random()*4|0);pos=0;
+  $('round').textContent=song.length;$('msg').textContent='Listen… 👂';
+  const gap=Math.max(300,650-song.length*25);
+  await wait(700);
+  for(const i of song){sing(i);await wait(gap)}
+  turn=true;$('msg').textContent='Your turn! 🎤';
+}
+function tap(i){
+  if(!turn)return;
+  sing(i);
+  if(song[pos]!==i)return over();
+  if(++pos===song.length){
+    turn=false;best=Math.max(best,song.length);$('best').textContent=best;$('msg').textContent='Encore! 🎉';
+    setTimeout(nextRound,600);
+  }
+}
+function over(){
+  turn=playing=false;clearInterval(music);
+  tone(220,.7,'sawtooth',.25,55);
+  $('msg').textContent=`Wrong note! 🙈\nRounds completed: ${song.length-1}\nTime played: ${time} s\nBest: ${best}`;
+  $('play').hidden=false;$('play').textContent='Play again';
+}
+MON.forEach(([face,c],i)=>{
+  const b=document.createElement('button');b.className='m';b.textContent=face;b.style.background=c;
+  b.setAttribute('aria-label',`Monster ${i+1}`);b.onclick=()=>tap(i);$('grid').append(b);
+});
+$('play').onclick=async()=>{
+  ac=ac||new(window.AudioContext||window.webkitAudioContext)();await ac.resume();
+  song=[];time=step=0;playing=true;$('time').textContent=0;$('play').hidden=true;
+  music=setInterval(backing,250);nextRound();
+};
+setInterval(()=>{if(playing)$('time').textContent=++time},1000);
+</script>
+</body>
+</html>
