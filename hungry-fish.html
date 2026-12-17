@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hungry Fish</title>
+<style>
+:root{--bg:#06283d;--panel:#0d3f5c;--text:#effbff;--coral:#ff9f6e;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;text-align:center;padding:12px;user-select:none;-webkit-user-select:none}
+main{max-width:360px;margin:auto}
+h1{font-size:1.4rem}
+.hud{display:flex;justify-content:space-between;background:var(--panel);border-radius:10px;padding:8px 14px;margin:8px 0;font-size:.8rem;font-variant-numeric:tabular-nums}
+.hud b{display:block;font-size:1.4rem}
+.stage{position:relative}
+canvas{width:100%;display:block;border-radius:12px;touch-action:none}
+#panel{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:24px;background:rgba(6,40,61,.92);border-radius:12px}
+#panel[hidden]{display:none}
+h2{font-size:1.8rem;color:var(--coral)}
+p{line-height:1.6;white-space:pre-line}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;background:var(--coral);color:#33140a;padding:12px 34px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--text)}
+</style>
+</head>
+<body>
+<main>
+<h1>Hungry Fish</h1>
+<div class="hud">
+  <div>Time<b id="time">0.0</b></div><div>Score<b id="score">0</b></div><div>Best<b id="best">0</b></div>
+</div>
+<div class="stage">
+  <canvas id="c" width="360" height="500"></canvas>
+  <div id="panel" aria-live="polite">
+    <h2 id="title">How to play</h2>
+    <p id="info">1. Drag your finger or move the mouse to swim.
+2. Eat fish SMALLER than you to grow.
+3. Run away from BIGGER fish (red outline).</p>
+    <button id="play">Dive in</button>
+  </div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d');
+let playing=false,me,target,fish,time=0,score=0,spawn=0,best=0;
+const COLORS=['#ffd166','#80ed99','#c7a6ff','#7bdff2','#ff99c8'];
+function reset(){me={x:180,y:250,r:14,dir:1};target={x:180,y:250};fish=[];time=score=spawn=0}
+function move(e){
+  if(!playing)return;
+  const b=cv.getBoundingClientRect();
+  target={x:(e.clientX-b.left)*360/b.width,y:(e.clientY-b.top)*500/b.height};
+}
+cv.addEventListener('pointerdown',move);cv.addEventListener('pointermove',move);
+function addFish(){
+  const small=Math.random()<.65,dir=Math.random()<.5?1:-1;
+  const r=small?me.r*(.4+Math.random()*.45):Math.min(60,me.r*(1.25+Math.random()*.7));
+  fish.push({x:dir>0?-r*2:360+r*2,y:30+Math.random()*440,r,dir,v:45+Math.random()*60+time,c:COLORS[Math.random()*5|0]});
+}
+function update(dt){
+  time+=dt;spawn-=dt;
+  if(spawn<=0){addFish();spawn=.6}
+  const dx=target.x-me.x,dy=target.y-me.y,d=Math.hypot(dx,dy),step=Math.min(d,220*dt);
+  if(d>1){me.x+=dx/d*step;me.y+=dy/d*step;if(Math.abs(dx)>3)me.dir=Math.sign(dx)}
+  fish=fish.filter(f=>{
+    f.x+=f.dir*f.v*dt;
+    if(Math.hypot(f.x-me.x,f.y-me.y)<(f.r+me.r)*.85){
+      if(f.r<me.r){score+=10;me.r=Math.min(45,me.r+.9);return false}
+      finish();
+    }
+    return f.x>-150&&f.x<510;
+  });
+}
+function finish(){
+  if(!playing)return;
+  playing=false;best=Math.max(best,score);
+  $('title').textContent='Gulp! You got eaten';
+  $('info').textContent=`Score: ${score}\nFish eaten: ${score/10}\nTime survived: ${time.toFixed(1)} s\nBest score: ${best}`;
+  $('play').textContent='Play again';$('panel').hidden=false;
+}
+function drawFish(f,c,danger){
+  g.save();g.translate(f.x,f.y);g.scale(f.dir,1);
+  g.fillStyle=c;g.beginPath();g.ellipse(0,0,f.r*1.2,f.r*.8,0,0,7);g.fill();
+  if(danger){g.strokeStyle='#ff4d4d';g.lineWidth=3;g.stroke()}
+  g.beginPath();g.moveTo(-f.r,0);g.lineTo(-f.r*1.9,-f.r*.7);g.lineTo(-f.r*1.9,f.r*.7);g.fill();
+  g.fillStyle='#fff';g.beginPath();g.arc(f.r*.55,-f.r*.2,f.r*.22,0,7);g.fill();
+  g.fillStyle='#000';g.beginPath();g.arc(f.r*.62,-f.r*.2,f.r*.11,0,7);g.fill();
+  g.restore();
+}
+function draw(){
+  const grad=g.createLinearGradient(0,0,0,500);grad.addColorStop(0,'#1a8fbf');grad.addColorStop(1,'#063a5c');
+  g.fillStyle=grad;g.fillRect(0,0,360,500);
+  g.strokeStyle='rgba(255,255,255,.4)';g.lineWidth=1;
+  const t=performance.now()/1000;
+  for(let i=0;i<14;i++){g.beginPath();g.arc((i*83)%360,500-((t*30+i*67)%520),2+i%4,0,7);g.stroke()}
+  fish.forEach(f=>drawFish(f,f.c,f.r>=me.r));
+  drawFish(me,'#ff7a3d');
+  $('time').textContent=time.toFixed(1);$('score').textContent=score;$('best').textContent=best;
+}
+let prev=performance.now();
+function loop(now){const dt=Math.min(now-prev,50)/1000;prev=now;if(playing)update(dt);draw();requestAnimationFrame(loop)}
+$('play').onclick=()=>{reset();playing=true;$('panel').hidden=true};
+reset();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
