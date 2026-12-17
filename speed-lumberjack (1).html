@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speed Lumberjack</title>
+<style>
+:root{--bg:#0f2a24;--panel:#173c33;--text:#f4f7f2;--muted:#a9c4b9;--amber:#f2b441;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;text-align:center;padding:12px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+main{max-width:360px;margin:auto}
+h1{font-size:1.4rem;font-weight:700}
+.hud{display:flex;justify-content:space-between;background:var(--panel);border-radius:10px;padding:8px 14px;margin:8px 0;font-variant-numeric:tabular-nums}
+.hud div{font-size:.8rem;color:var(--muted)}
+.hud b{display:block;font-size:1.4rem;color:var(--text)}
+.stage{position:relative}
+canvas{width:100%;display:block;border-radius:12px}
+#panel{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;background:rgba(15,42,36,.92);border-radius:12px;padding:20px}
+#panel[hidden]{display:none}
+h2{font-size:1.8rem;color:var(--amber)}
+dl{display:grid;grid-template-columns:auto auto;gap:6px 28px;text-align:left}
+dd{text-align:right;font-weight:700}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;background:var(--amber);color:#2a1c00;touch-action:none;cursor:pointer}
+button:focus-visible{outline:3px solid var(--text)}
+#play{padding:12px 34px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.btns button{padding:18px;font-size:1.2rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Speed Lumberjack</h1>
+<div class="hud">
+  <div>Time<b id="clock">00:00.0</b></div>
+  <div>Score<b id="score">0</b></div>
+  <div>Best<b id="best">0</b></div>
+</div>
+<div class="stage">
+  <canvas id="c" width="360" height="440"></canvas>
+  <div id="panel" role="dialog" aria-live="polite">
+    <h2 id="title">Ready to chop?</h2>
+    <p id="info">Tap left or right. Avoid the branches and keep the energy bar full.</p>
+    <dl id="stats" hidden>
+      <dt>Score</dt><dd id="rs"></dd>
+      <dt>Time survived</dt><dd id="rt"></dd>
+      <dt>Chops per second</dt><dd id="rc"></dd>
+      <dt>Best score</dt><dd id="rb"></dd>
+    </dl>
+    <button id="play">Start game</button>
+  </div>
+</div>
+<div class="btns"><button id="l">◀ Left</button><button id="r">Right ▶</button></div>
+</main>
+<script>
+const $=id=>document.getElementById(id),g=$('c').getContext('2d'),H=72;
+let tree,side,score,energy,elapsed,state='ready',best=0,overAt=0;
+// -1: branch on left, 1: on right, 0: none. A branch is always followed by a gap.
+const next=prev=>prev?0:[-1,0,1][Math.random()*3|0];
+function reset(){tree=[0,0];while(tree.length<7)tree.push(next(tree.at(-1)));side=-1;score=0;energy=1;elapsed=0;hud()}
+const fmt=s=>{const t=Math.floor(s*10);return `${String(t/600|0).padStart(2,'0')}:${String((t/10|0)%60).padStart(2,'0')}.${t%10}`};
+function hud(){$('clock').textContent=fmt(elapsed);$('score').textContent=score;$('best').textContent=best}
+function start(){
+  if(state==='over'&&performance.now()-overAt<500)return;
+  reset();state='play';$('panel').hidden=true;
+}
+function chop(s){
+  if(state!=='play')return;
+  side=s;
+  if(tree[0]===s)return end('You hit a branch');
+  tree.shift();tree.push(next(tree.at(-1)));
+  score++;energy=Math.min(1,energy+.06);hud();
+  if(tree[0]===s)end('A branch fell on you');
+}
+function end(reason){
+  state='over';overAt=performance.now();best=Math.max(best,score);hud();
+  try{localStorage.setItem('lumberBest',best)}catch(e){}
+  $('title').textContent='Game over';$('info').textContent=reason;
+  $('rs').textContent=score;$('rt').textContent=fmt(elapsed);
+  $('rc').textContent=elapsed?(score/elapsed).toFixed(1):'0.0';$('rb').textContent=best;
+  $('stats').hidden=false;$('play').textContent='Play again';$('panel').hidden=false;
+}
+const box=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+function draw(){
+  box('#9ed8ee',0,0,360,440);box('#3f7f3c',0,395,360,45);
+  tree.forEach((b,i)=>{
+    const y=323-i*H;
+    box('#8b5a2b',132,y,96,H-3);box('#b57c45',148,y,16,H-3);
+    if(b){box('#6b431f',b<0?40:228,y+28,92,16);g.fillStyle='#2e7d46';g.beginPath();g.arc(b<0?44:316,y+36,28,0,7);g.fill()}
+  });
+  const x=180+side*102;
+  box('#c0392b',x-22,337,44,45);box('#eeb78c',x-16,309,32,30);box('#f2b441',x-19,301,38,12);
+  box('#22324a',x-20,382,15,22);box('#22324a',x+5,382,15,22);
+  box('#4a2f16',side<0?x+10:x-52,350,42,8);box('#d5dde2',side<0?x+42:x-58,339,16,26);
+  box('#0f2a24',60,12,240,16);box(energy>.3?'#6fcf6f':'#ef5350',63,15,234*energy,10);
+}
+let prev=performance.now();
+function loop(now){
+  const dt=Math.min(now-prev,100)/1000;prev=now;
+  if(state==='play'){
+    elapsed+=dt;energy-=dt*(.18+Math.min(score,200)*.0015);hud();
+    if(energy<=0){energy=0;end('You ran out of energy')}
+  }
+  draw();requestAnimationFrame(loop);
+}
+for(const [id,s] of [['l',-1],['r',1]]){
+  $(id).addEventListener('pointerdown',e=>{e.preventDefault();chop(s)});
+  $(id).addEventListener('click',e=>{if(e.detail===0)chop(s)});
+}
+$('play').onclick=start;
+addEventListener('keydown',e=>{
+  if(e.code==='ArrowLeft'||e.code==='KeyA'){e.preventDefault();if(!e.repeat)chop(-1)}
+  else if(e.code==='ArrowRight'||e.code==='KeyD'){e.preventDefault();if(!e.repeat)chop(1)}
+  else if((e.code==='Enter'||e.code==='Space')&&state!=='play'){e.preventDefault();if(!e.repeat)start()}
+});
+try{best=Number(localStorage.getItem('lumberBest'))||0}catch(e){}
+reset();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
