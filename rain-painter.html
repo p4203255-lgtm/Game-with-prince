@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rain Painter</title>
+<style>
+:root{--bg:#1d1b3a;--panel:#2c2955;--text:#f5f3ff;--mint:#7cf2c3;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;text-align:center;padding:12px;user-select:none;-webkit-user-select:none}
+main{max-width:360px;margin:auto}
+h1{font-size:1.4rem}
+.hud{display:flex;justify-content:space-between;background:var(--panel);border-radius:10px;padding:8px 14px;margin:8px 0;font-size:.8rem;font-variant-numeric:tabular-nums}
+.hud b{display:block;font-size:1.4rem}
+.stage{position:relative}
+canvas{width:100%;display:block;border-radius:12px;touch-action:none;cursor:crosshair}
+#panel{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;padding:24px;background:rgba(29,27,58,.93);border-radius:12px}
+#panel[hidden]{display:none}
+h2{font-size:1.8rem;color:var(--mint)}
+p{line-height:1.5;white-space:pre-line}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;background:var(--mint);color:#10241c;padding:12px 32px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--text)}
+</style>
+</head>
+<body>
+<main>
+<h1>Rain Painter</h1>
+<div class="hud">
+  <div>Time<b id="time">60.0</b></div><div>Score<b id="score">0</b></div><div>Flowers<b id="flowers">0</b></div>
+</div>
+<div class="stage">
+  <canvas id="c" width="360" height="500"></canvas>
+  <div id="panel" aria-live="polite">
+    <h2 id="title">Guide the rain</h2>
+    <p id="info">Draw lines with your finger or mouse to lead raindrops into the pot.
+Lines fade away, and the fireball burns drops.
+Grow as many flowers as you can in 60 seconds.</p>
+    <button id="play">Start game</button>
+  </div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d');
+const COLORS=['#ff7aa8','#ffd45c','#b69cff','#ff9b5c'];
+let playing=false,time,score,flowers,water,caught,fallen,drops,lines,pot,spawn,last=null,clock=0,best=0,garden=[];
+function reset(){time=60;score=flowers=water=caught=fallen=spawn=0;drops=[];lines=[];garden=[];pot=180;last=null}
+function point(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*360/r.width,y:(e.clientY-r.top)*500/r.height}}
+cv.addEventListener('pointerdown',e=>{if(playing){cv.setPointerCapture(e.pointerId);last=point(e)}});
+cv.addEventListener('pointermove',e=>{
+  if(!playing||!last)return;
+  const p=point(e),len=Math.hypot(p.x-last.x,p.y-last.y);
+  if(len<8)return;
+  lines.push({a:last,b:p,len,born:clock});last=p;
+  let ink=lines.reduce((s,l)=>s+l.len,0);
+  while(ink>420)ink-=lines.shift().len;
+});
+['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>last=null));
+const fire=()=>({x:180+140*Math.sin(clock*1.1),y:255});
+function bounce(d,l){
+  const dx=l.b.x-l.a.x,dy=l.b.y-l.a.y;
+  const t=Math.max(0,Math.min(1,((d.x-l.a.x)*dx+(d.y-l.a.y)*dy)/(dx*dx+dy*dy)));
+  const nx=d.x-l.a.x-dx*t,ny=d.y-l.a.y-dy*t,dist=Math.hypot(nx,ny);
+  if(dist>=8||!dist)return;
+  const ux=nx/dist,uy=ny/dist,v=d.vx*ux+d.vy*uy;
+  d.x+=ux*(8-dist);d.y+=uy*(8-dist);
+  if(v<0){d.vx-=1.25*v*ux;d.vy-=1.25*v*uy}
+}
+function update(dt){
+  clock+=dt;time-=dt;spawn-=dt;
+  lines=lines.filter(l=>clock-l.born<5);
+  if(spawn<=0){spawn=.3;drops.push({x:180+120*Math.sin(clock*.6),y:55,vx:(Math.random()-.5)*20,vy:0})}
+  const f=fire();
+  drops=drops.filter(d=>{
+    for(let i=0;i<4;i++){
+      const before=d.y;
+      d.vy+=420*dt/4;d.x+=d.vx*dt/4;d.y+=d.vy*dt/4;
+      lines.forEach(l=>bounce(d,l));
+      if(d.x<6||d.x>354){d.x=Math.max(6,Math.min(354,d.x));d.vx*=-.6}
+      if(before<440&&d.y>=440&&Math.abs(d.x-pot)<32){catchDrop();return false}
+    }
+    if(Math.hypot(d.x-f.x,d.y-f.y)<22||d.y>510){fallen++;return false}
+    return true;
+  });
+  if(time<=0)finish();
+}
+function catchDrop(){
+  caught++;score+=10;water++;
+  if(water===8){
+    water=0;flowers++;score+=100;
+    garden.push({x:pot,c:COLORS[flowers%4]});
+    const old=pot;do{pot=40+Math.random()*280}while(Math.abs(pot-old)<90);
+  }
+}
+function finish(){
+  playing=false;time=0;last=null;best=Math.max(best,score);
+  const total=caught+fallen;
+  $('title').textContent='Time’s up';
+  $('info').textContent=`Score: ${score}\nFlowers grown: ${flowers}\nRain saved: ${total?Math.round(caught*100/total):0}%\nBest score: ${best}`;
+  $('play').textContent='Play again';$('panel').hidden=false;
+}
+function dot(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+function box(c,x,y,w,h){g.fillStyle=c;g.fillRect(x,y,w,h)}
+function draw(){
+  box('#34306a',0,0,360,500);box('#3f7d5a',0,478,360,22);
+  garden.forEach(f=>{box('#7cf2c3',f.x-2,452,4,28);for(let i=0;i<5;i++)dot(f.x+9*Math.cos(i*1.26),450+9*Math.sin(i*1.26),7,f.c);dot(f.x,450,5,'#fff')});
+  const c=180+120*Math.sin(clock*.6);[[-22,40,18],[0,32,24],[24,40,18]].forEach(([x,y,r])=>dot(c+x,y,r,'#dcd8ff'));
+  g.strokeStyle='#7cf2c3';g.lineWidth=5;g.lineCap='round';
+  lines.forEach(l=>{g.globalAlpha=Math.max(.15,1-(clock-l.born)/5);g.beginPath();g.moveTo(l.a.x,l.a.y);g.lineTo(l.b.x,l.b.y);g.stroke()});g.globalAlpha=1;
+  drops.forEach(d=>dot(d.x,d.y,5,'#69c8ff'));
+  const f=fire();dot(f.x,f.y,17,'#ff5e3a');dot(f.x,f.y+2,9,'#ffd45c');
+  box('#c9703f',pot-30,440,60,34);box('#e08a52',pot-35,436,70,9);
+  box('#1d1b3a',pot-24,455,48,8);box('#69c8ff',pot-24,455,48*water/8,8);
+  $('time').textContent=Math.max(0,time).toFixed(1);$('score').textContent=score;$('flowers').textContent=flowers;
+}
+let prev=performance.now();
+function loop(now){const dt=Math.min(now-prev,50)/1000;prev=now;if(playing)update(dt);draw();requestAnimationFrame(loop)}
+$('play').onclick=()=>{reset();playing=true;$('panel').hidden=true};
+reset();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
