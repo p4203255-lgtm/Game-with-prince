@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pattern Genius</title>
+<style>
+:root{--bg:#2b1f14;--accent:#ffc078;--text:#f8f8ff;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;text-align:center;padding:12px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+main{max-width:360px;margin:auto}h1{font-size:1.5rem}
+.hud{display:flex;justify-content:space-between;background:#ffffff14;border-radius:10px;padding:8px 14px;margin:8px 0;font-size:.8rem;font-variant-numeric:tabular-nums}
+.hud b{display:block;font-size:1.4rem}
+#msg{min-height:4.8em;line-height:1.6;white-space:pre-line;color:var(--accent);margin:8px 0}
+#area{display:grid;gap:6px}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;background:#ffffff1f;color:var(--text);cursor:pointer;min-height:44px}
+button:focus-visible{outline:3px solid var(--accent)}
+.bar{display:flex;gap:8px;margin-top:12px}.bar button{flex:1;padding:12px}
+#next{background:var(--accent);color:#111}
+</style></head><body><main>
+<h1>Pattern Genius</h1>
+<div class="hud"><div>Time<b id="time">0</b></div><div>Level<b id="level">1</b></div><div>Moves<b id="moves">0</b></div></div>
+<p id="msg" aria-live="polite">How to play
+Find the rule and pick the next number.
+Answer 5 correctly to finish the level.
+You have 3 lives.</p>
+<div id="area"></div>
+<div class="bar"><button id="next">Start</button><button id="music">🎵 Music on</button></div>
+</main><script>
+const $=id=>document.getElementById(id),rnd=n=>Math.random()*n|0;
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+let level=1,moves=0,time=0,playing=false,ac,note=0,musicOn=true;
+function tone(f,len,type,vol,delay=0){
+  if(!ac)return;
+  const t=ac.currentTime+delay,o=ac.createOscillator(),v=ac.createGain();
+  o.type=type;o.frequency.value=f;
+  v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(vol,t+Math.min(.3,len/3));v.gain.exponentialRampToValueAtTime(.0001,t+len);
+  o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+len);
+}
+function music(){
+  if(!musicOn||document.hidden)return;
+  const roots=[130.8,110,87.3,98],tune=[523.3,587.3,659.3,784,880];
+  if(note%8===0){const r=roots[(note/8)%4];[1,1.5,2].forEach(m=>tone(r*m,4,'sine',.03))}
+  if(note%3===0)tone(tune[rnd(5)],1.4,'sine',.022);
+  note++;
+}
+function audio(){
+  const Ctx=window.AudioContext||window.webkitAudioContext;
+  if(!Ctx)return;
+  if(ac){ac.resume();return}
+  ac=new Ctx();setInterval(music,500);
+}
+function hud(){$('time').textContent=time;$('level').textContent=level;$('moves').textContent=moves}
+function cell(label,fn,style='',name){
+  const b=document.createElement('button');b.textContent=label;b.style.cssText=style;
+  if(name)b.setAttribute('aria-label',name);
+  b.onclick=()=>{if(playing)fn()};$('area').append(b);return b;
+}
+function grid(cols){$('area').textContent='';$('area').style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`}
+function count(){moves++;hud();tone(420,.1,'sine',.08)}
+function end(won,text){
+  playing=false;
+  (won?[523,659,784,1047]:[392,330,262]).forEach((f,k)=>tone(f,.5,'triangle',.14,k*.12));
+  $('msg').textContent=`${text}\nTime: ${time} s\nMoves: ${moves}`;
+  $('next').textContent=won?'Next level':'Try again';
+}
+let seq,answer,options,right,lives;
+function question(){
+  const a=1+rnd(9),d=2+rnd(3+level),kind=rnd(Math.min(5,1+level));
+  const rules=[i=>a+d*i,i=>a*2**i,i=>(a+i)**2,i=>a+d*i*(i+1)/2,i=>i%2?a+d*((i+1)/2)+10:a+d*(i/2)];
+  seq=[0,1,2,3,4].map(rules[kind]);answer=rules[kind](5);
+  const set=new Set([answer]);while(set.size<4){const v=answer+rnd(21)-10;if(v>0)set.add(v)}
+  options=mix([...set]);render();
+}
+function build(){right=0;lives=3;question()}
+function pick(v){
+  count();
+  if(v===answer){right++;tone(880,.3,'triangle',.12)}else{lives--;tone(150,.3,'triangle',.14)}
+  if(right===5){render();return end(true,'Genius! 🧠')}
+  if(!lives){render();return end(false,`The answer was ${answer}.`)}
+  question();
+}
+function render(){
+  grid(2);
+  const p=document.createElement('p');p.style.cssText='grid-column:1/-1;font-size:1.5rem;line-height:2;white-space:pre-line';
+  p.textContent=`${seq.join(',  ')},  ?\n✅ ${right}/5   ${'❤️'.repeat(lives)}`;$('area').append(p);
+  options.forEach(v=>cell(v,()=>pick(v),'height:76px;font-size:1.6rem'));
+}
+$('next').onclick=()=>{
+  audio();
+  if($('next').textContent==='Next level')level++;
+  moves=time=0;playing=true;$('msg').textContent='What comes next?';$('next').textContent='New puzzle';
+  build();hud();
+};
+$('music').onclick=()=>{audio();musicOn=!musicOn;$('music').textContent=musicOn?'🎵 Music on':'🔇 Music off'};
+setInterval(()=>{if(playing&&!document.hidden){time++;hud()}},1000);
+</script></body></html>

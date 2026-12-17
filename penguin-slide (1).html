@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Penguin Slide</title>
+<style>
+:root{--bg:#0d2b45;--panel:#16405f;--text:#f1fbff;--ice:#9fe6ff;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;text-align:center;padding:12px;user-select:none;-webkit-user-select:none}
+main{max-width:360px;margin:auto}
+h1{font-size:1.5rem}
+.hud{display:flex;justify-content:space-between;background:var(--panel);border-radius:10px;padding:8px 14px;margin:8px 0;font-size:.8rem;font-variant-numeric:tabular-nums}
+.hud b{display:block;font-size:1.4rem}
+#msg{min-height:4.8em;line-height:1.6;white-space:pre-line;color:var(--ice);margin:8px 0}
+canvas{width:100%;display:block;border-radius:12px;touch-action:none}
+.bar{display:flex;gap:8px;margin-top:10px}
+button{flex:1;font:inherit;font-weight:700;border:0;border-radius:10px;background:var(--panel);color:var(--text);padding:12px 4px;cursor:pointer}
+#next{background:var(--ice);color:#062536}
+button:focus-visible{outline:3px solid var(--ice)}
+</style>
+</head>
+<body>
+<main>
+<h1>Penguin Slide</h1>
+<div class="hud">
+  <div>Time<b id="time">0</b></div><div>Level<b id="level">1</b></div><div>Moves<b id="moves">0</b></div>
+</div>
+<p id="msg" aria-live="polite">How to play
+Swipe (or use arrow keys) to slide the penguin.
+It only stops at a rock or a wall.
+Stop exactly on the fish.</p>
+<canvas id="c" width="360" height="360"></canvas>
+<div class="bar">
+  <button id="next">Start</button>
+  <button id="retry">Restart level</button>
+  <button id="music">🎵 Music on</button>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id),g=$('c').getContext('2d'),N=8;
+const DIRS={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
+let puzzle,pos,shown,level=1,moves=0,time=0,playing=false,swipe=null,ac,note=0,musicOn=true;
+function slide(rocks,from,[dx,dy]){
+  let x=from%N,y=from/N|0;
+  while(x+dx>=0&&x+dx<N&&y+dy>=0&&y+dy<N&&!rocks.has((y+dy)*N+x+dx)){x+=dx;y+=dy}
+  return y*N+x;
+}
+// Fewest slides from the start to every square the penguin can stop on.
+function distances(rocks,start){
+  const d=new Map([[start,0]]),queue=[start];
+  for(const at of queue)for(const dir of Object.values(DIRS)){
+    const to=slide(rocks,at,dir);
+    if(!d.has(to)){d.set(to,d.get(at)+1);queue.push(to)}
+  }
+  return d;
+}
+function generate(){
+  const want=Math.min(2+level,9);let found;
+  for(let t=0;t<600;t++){
+    const rocks=new Set();while(rocks.size<10)rocks.add(Math.random()*64|0);
+    let start;do{start=Math.random()*64|0}while(rocks.has(start));
+    for(const [goal,need] of distances(rocks,start))
+      if(need<=want&&(!found||need>found.need))found={rocks,start,goal,need};
+    if(found.need===want)break;
+  }
+  return found;
+}
+function restart(){pos=puzzle.start;shown={x:pos%N,y:pos/N|0};moves=0;hud()}
+function build(){puzzle=generate();time=0;restart()}
+function hud(){$('time').textContent=time;$('level').textContent=level;$('moves').textContent=moves}
+function move(key){
+  if(!playing)return;
+  const to=slide(puzzle.rocks,pos,DIRS[key]);
+  if(to===pos){tone(140,.12,'triangle',.12);return}
+  pos=to;moves++;hud();tone(700,.2,'sine',.08,0,250);
+  if(pos===puzzle.goal){
+    playing=false;
+    [523,659,784,1047].forEach((f,k)=>tone(f,.5,'triangle',.14,k*.12));
+    const stars=moves<=puzzle.need?3:moves<=puzzle.need+3?2:1;
+    $('msg').textContent=`Fish caught! ${'⭐'.repeat(stars)}\nTime: ${time} s\nMoves: ${moves} (best possible: ${puzzle.need})`;
+    $('next').textContent='Next level';
+  }
+}
+function tone(f,len,type,vol,delay=0,end){
+  if(!ac)return;
+  const t=ac.currentTime+delay,o=ac.createOscillator(),v=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);
+  if(end)o.frequency.exponentialRampToValueAtTime(end,t+len);
+  v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(vol,t+Math.min(.3,len/3));v.gain.exponentialRampToValueAtTime(.0001,t+len);
+  o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+len);
+}
+function music(){
+  if(!musicOn||document.hidden)return;
+  const roots=[130.8,98,110,87.3],tune=[523.3,587.3,659.3,784,880];
+  if(note%8===0){const r=roots[(note/8)%4];[1,1.5,2].forEach(m=>tone(r*m,4,'sine',.03))}
+  if(note%2===0)tone(tune[Math.random()*5|0],1.2,'sine',.022);
+  note++;
+}
+function audio(){
+  const Ctx=window.AudioContext||window.webkitAudioContext;
+  if(!Ctx)return;
+  if(ac){ac.resume();return}
+  ac=new Ctx();setInterval(music,500);
+}
+function draw(){
+  g.fillStyle='#bfefff';g.fillRect(0,0,360,360);
+  g.textAlign='center';g.textBaseline='middle';g.font='30px sans-serif';
+  for(let i=0;i<64;i++){
+    const x=i%N*45,y=(i/N|0)*45;
+    g.fillStyle=(i%N+(i/N|0))%2?'#d6f5ff':'#c4efff';g.fillRect(x+1,y+1,43,43);
+    g.fillStyle='#000';
+    if(puzzle.rocks.has(i))g.fillText('🪨',x+22,y+24);
+    if(i===puzzle.goal)g.fillText('🐟',x+22,y+24);
+  }
+  shown.x+=(pos%N-shown.x)*.3;shown.y+=((pos/N|0)-shown.y)*.3;
+  g.fillText('🐧',shown.x*45+22,shown.y*45+24);
+  requestAnimationFrame(draw);
+}
+addEventListener('keydown',e=>{if(DIRS[e.key]){e.preventDefault();move(e.key)}});
+$('c').addEventListener('pointerdown',e=>{swipe=[e.clientX,e.clientY];$('c').setPointerCapture(e.pointerId)});
+$('c').addEventListener('pointerup',e=>{
+  if(!swipe)return;
+  const dx=e.clientX-swipe[0],dy=e.clientY-swipe[1];swipe=null;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;
+  move(Math.abs(dx)>Math.abs(dy)?(dx>0?'ArrowRight':'ArrowLeft'):(dy>0?'ArrowDown':'ArrowUp'));
+});
+$('next').onclick=()=>{
+  audio();
+  if($('next').textContent==='Next level')level++;
+  build();playing=true;
+  $('msg').textContent='Slide to the fish!';$('next').textContent='New puzzle';
+};
+$('retry').onclick=()=>{if(playing)restart()};
+$('music').onclick=()=>{audio();musicOn=!musicOn;$('music').textContent=musicOn?'🎵 Music on':'🔇 Music off'};
+setInterval(()=>{if(playing&&!document.hidden){time++;hud()}},1000);
+build();draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laser Mirrors</title>
+<style>
+:root{--bg:#141024;--panel:#261f42;--text:#f7f4ff;--beam:#ff6fb0;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;text-align:center;padding:12px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+main{max-width:360px;margin:auto}
+h1{font-size:1.5rem}
+.hud{display:flex;justify-content:space-between;background:var(--panel);border-radius:10px;padding:8px 14px;margin:8px 0;font-size:.8rem;font-variant-numeric:tabular-nums}
+.hud b{display:block;font-size:1.4rem}
+#msg{min-height:4.8em;line-height:1.6;white-space:pre-line;color:var(--beam);margin:8px 0}
+canvas{width:100%;display:block;border-radius:12px;cursor:pointer}
+.bar{display:flex;gap:8px;margin-top:10px}
+button{flex:1;font:inherit;font-weight:700;border:0;border-radius:10px;background:var(--panel);color:var(--text);padding:12px 4px;cursor:pointer}
+#next{background:var(--beam);color:#330018}
+button:focus-visible{outline:3px solid var(--beam)}
+</style>
+</head>
+<body>
+<main>
+<h1>Laser Mirrors</h1>
+<div class="hud">
+  <div>Time<b id="time">0</b></div><div>Level<b id="level">1</b></div><div>Moves<b id="moves">0</b></div>
+</div>
+<p id="msg" aria-live="polite">How to play
+Tap a mirror to flip it.
+Guide the laser through every ⭐
+and finish at the 💎.</p>
+<canvas id="c" width="360" height="420"></canvas>
+<div class="bar">
+  <button id="next">Start</button>
+  <button id="hint">Hint</button>
+  <button id="music">🎵 Music on</button>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id),g=$('c').getContext('2d'),W=6,H=7,S=60;
+let mirrors,answer,gems,crystal,row,beam,got,level=1,moves=0,time=0,playing=false,ac,note=0,musicOn=true;
+const rnd=n=>Math.random()*n|0;
+const inside=(x,y)=>x>=0&&x<W&&y>=0&&y<H;
+// Draw a random laser route first, so every puzzle has a solution.
+function route(turns){
+  const startRow=rnd(H),used=new Set(),bends=new Map(),straight=[];
+  let x=-1,y=startRow,dx=1,dy=0;
+  for(let s=0;s<=turns;s++){
+    const len=1+rnd(3);
+    for(let i=0;i<len;i++){
+      x+=dx;y+=dy;
+      const k=y*W+x;
+      if(!inside(x,y)||used.has(k))return null;
+      used.add(k);
+      if(i<len-1)straight.push(k);
+    }
+    const k=y*W+x;
+    if(s===turns)return{startRow,used,bends,straight,end:k};
+    const side=Math.random()<.5?1:-1,nx=dy?side:0,ny=dx?side:0;
+    // "/" turns (dx,dy) into (-dy,-dx), "\" turns it into (dy,dx).
+    bends.set(k,nx===-dy&&ny===-dx?'/':'\\');
+    dx=nx;dy=ny;
+  }
+}
+function trace(){
+  let x=-1,y=row,dx=1,dy=0;
+  beam=[[x,y]];got=new Set();
+  for(let i=0;i<100;i++){
+    x+=dx;y+=dy;beam.push([x,y]);
+    if(!inside(x,y))return false;
+    const k=y*W+x;
+    if(gems.has(k))got.add(k);
+    if(k===crystal)return true;
+    const m=mirrors.get(k);
+    if(m)[dx,dy]=m==='/'?[-dy,-dx]:[dy,dx];
+  }
+  return false;
+}
+const solved=()=>trace()&&got.size===gems.size;
+function build(){
+  const turns=Math.min(1+level,7);let r=null;
+  while(!r)r=route(turns);
+  row=r.startRow;crystal=r.end;answer=r.bends;
+  gems=new Set([...r.straight].sort(()=>Math.random()-.5).slice(0,3));
+  mirrors=new Map(answer);
+  for(let i=0;i<40&&mirrors.size<answer.size+4;i++){const k=rnd(W*H);if(!r.used.has(k))mirrors.set(k,Math.random()<.5?'/':'\\')}
+  do{for(const k of mirrors.keys())mirrors.set(k,Math.random()<.5?'/':'\\')}while(solved());
+  moves=time=0;trace();hud();
+}
+function hud(){$('time').textContent=time;$('level').textContent=level;$('moves').textContent=moves}
+function after(){
+  hud();
+  const before=got.size;
+  if(!solved()){if(got.size>before)tone(880,.3,'sine',.12);return}
+  playing=false;
+  [523,659,784,1047].forEach((f,k)=>tone(f,.5,'triangle',.14,k*.12));
+  $('msg').textContent=`Crystal lit! 💎\nTime: ${time} s\nMoves: ${moves}`;
+  $('next').textContent='Next level';
+}
+function tone(f,len,type,vol,delay=0){
+  if(!ac)return;
+  const t=ac.currentTime+delay,o=ac.createOscillator(),v=ac.createGain();
+  o.type=type;o.frequency.value=f;
+  v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(vol,t+Math.min(.3,len/3));v.gain.exponentialRampToValueAtTime(.0001,t+len);
+  o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+len);
+}
+function music(){
+  if(!musicOn||document.hidden)return;
+  const roots=[110,87.3,130.8,98],tune=[440,523.3,587.3,659.3,784];
+  if(note%8===0){const r=roots[(note/8)%4];[1,1.5,2].forEach(m=>tone(r*m,4,'sine',.03))}
+  if(note%3===0)tone(tune[rnd(5)],1.4,'sine',.022);
+  note++;
+}
+function audio(){
+  const Ctx=window.AudioContext||window.webkitAudioContext;
+  if(!Ctx)return;
+  if(ac){ac.resume();return}
+  ac=new Ctx();setInterval(music,500);
+}
+const mid=v=>v*S+S/2;
+function draw(){
+  g.fillStyle='#141024';g.fillRect(0,0,360,420);
+  g.textAlign='center';g.textBaseline='middle';
+  for(let k=0;k<W*H;k++){g.fillStyle='#261f42';g.fillRect(k%W*S+2,(k/W|0)*S+2,S-4,S-4)}
+  trace();
+  g.strokeStyle='#ff6fb0';g.lineWidth=5;g.lineJoin='round';g.shadowColor='#ff6fb0';g.shadowBlur=12;
+  g.beginPath();beam.forEach(([x,y],i)=>i?g.lineTo(mid(x),mid(y)):g.moveTo(mid(x),mid(y)));g.stroke();g.shadowBlur=0;
+  g.strokeStyle='#bfefff';g.lineWidth=7;g.lineCap='round';
+  mirrors.forEach((m,k)=>{
+    const x=k%W*S,y=(k/W|0)*S,a=m==='/'?y+48:y+12,b=m==='/'?y+12:y+48;
+    g.beginPath();g.moveTo(x+12,a);g.lineTo(x+48,b);g.stroke();
+  });
+  g.fillStyle='#fff';g.font='28px sans-serif';
+  gems.forEach(k=>{g.globalAlpha=got.has(k)?1:.4;g.fillText('⭐',mid(k%W),mid(k/W|0))});g.globalAlpha=1;
+  g.fillText('💎',mid(crystal%W),mid(crystal/W|0));
+  g.fillStyle='#ff6fb0';g.fillRect(0,mid(row)-10,8,20);
+}
+function frame(){draw();requestAnimationFrame(frame)}
+$('c').addEventListener('pointerdown',e=>{
+  if(!playing)return;
+  const b=$('c').getBoundingClientRect(),x=(e.clientX-b.left)*W/b.width|0,y=(e.clientY-b.top)*H/b.height|0,k=y*W+x;
+  if(!mirrors.has(k))return;
+  trace();mirrors.set(k,mirrors.get(k)==='/'?'\\':'/');moves++;tone(360,.1,'square',.05);after();
+});
+$('next').onclick=()=>{
+  audio();
+  if($('next').textContent==='Next level')level++;
+  build();playing=true;
+  $('msg').textContent='Light the crystal!';$('next').textContent='New puzzle';
+};
+$('hint').onclick=()=>{
+  if(!playing)return;
+  for(const [k,m] of answer)if(mirrors.get(k)!==m){mirrors.set(k,m);moves+=3;tone(660,.3,'sine',.12);after();break}
+};
+$('music').onclick=()=>{audio();musicOn=!musicOn;$('music').textContent=musicOn?'🎵 Music on':'🔇 Music off'};
+setInterval(()=>{if(playing&&!document.hidden){time++;hud()}},1000);
+build();frame();
+</script>
+</body>
+</html>

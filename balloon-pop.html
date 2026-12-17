@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Balloon Pop</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;margin:0}
+body{background:#8fd3ff;color:#1d2340;font-family:system-ui,sans-serif;text-align:center;padding:10px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+main{max-width:360px;margin:auto}h1{font-size:1.6rem}
+.how{background:#fff;border-radius:14px;padding:8px;margin:8px 0;font-weight:700;line-height:1.7;font-size:1.05rem}
+.how b{display:block;font-size:.75rem;color:#777}
+.how span{font-size:1.7rem;vertical-align:middle}
+.hud{display:flex;justify-content:space-between;background:#fff;border-radius:12px;padding:6px 14px;margin-bottom:8px;font-weight:800;font-size:1.2rem;font-variant-numeric:tabular-nums}
+#area{position:relative;height:420px;background:#ffffffb3;border-radius:18px;overflow:hidden;touch-action:none}
+#area button{position:absolute;border:0;background:none;padding:0;line-height:1;cursor:pointer;touch-action:none;font-family:inherit}
+#panel{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#fffffff2;font-size:1.3rem;font-weight:700;white-space:pre-line;line-height:1.6}
+#panel[hidden]{display:none}
+.ui{font:inherit;font-weight:800;border:0;border-radius:30px;background:#1d2340;color:#fff;padding:12px 30px;cursor:pointer}
+#music{margin-top:8px}
+</style></head><body><main>
+<h1>Balloon Pop</h1>
+<div class="how"><b>HOW TO PLAY</b><span>👆 🎈</span> Pop = +1<br><span>👆 💣</span> No! = −3</div>
+<div class="hud"><div>⏱️ <span id="time">45</span></div><div>⭐ <span id="score">0</span></div><div>🏆 <span id="best">0</span></div></div>
+<div id="area"><div id="arena"></div><div id="panel"><div id="result">🎈🎈🎈</div><button class="ui" id="play">▶ PLAY</button></div></div>
+<button class="ui" id="music">🎵 Music on</button>
+</main><script>
+const $=id=>document.getElementById(id),rnd=n=>Math.random()*n|0;
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+let playing=false,score=0,time=45,best=0,ac,note=0,musicOn=true;
+function tone(f,len,type,vol,delay=0){
+  if(!ac)return;
+  const t=ac.currentTime+delay,o=ac.createOscillator(),v=ac.createGain();
+  o.type=type;o.frequency.value=f;
+  v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(vol,t+Math.min(.3,len/3));v.gain.exponentialRampToValueAtTime(.0001,t+len);
+  o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+len);
+}
+function music(){
+  if(!musicOn||document.hidden)return;
+  const roots=[130.8,174.6,196,130.8],tune=[523.3,587.3,659.3,784,880];
+  if(note%8===0){const r=roots[(note/8)%4];[1,1.5].forEach(m=>tone(r*m,3.5,'sine',.035))}
+  if(note%2===0)tone(tune[rnd(5)],.7,'triangle',.025);
+  note++;
+}
+function audio(){
+  const Ctx=window.AudioContext||window.webkitAudioContext;
+  if(!Ctx)return;
+  if(ac){ac.resume();return}
+  ac=new Ctx();setInterval(music,400);
+}
+function add(label,x,y,size,fn){
+  const b=document.createElement('button');b.textContent=label;
+  b.style.cssText=`left:${x}px;top:${y}px;font-size:${size}px;width:${size*1.25}px;height:${size*1.25}px`;
+  b.onpointerdown=e=>{e.preventDefault();if(playing&&fn)fn(b)};$('arena').append(b);return b;
+}
+function points(n){
+  score=Math.max(0,score+n);$('score').textContent=score;
+  if(n>0)tone(880,.18,'triangle',.15);else tone(150,.3,'sawtooth',.12);
+}
+let items,wait;
+function begin(){items=[];wait=0}
+function tick(dt){
+  wait-=dt;
+  if(wait<=0){
+    wait=.55;const bomb=Math.random()<.18;
+    const it={y:420,v:80+rnd(60)+(45-time)*2};
+    it.el=add(bomb?'💣':'🎈',rnd(290),it.y,56,b=>{points(bomb?-3:1);b.remove();it.gone=true});
+    if(!bomb)it.el.style.filter=`hue-rotate(${rnd(6)*60}deg)`;
+    items.push(it);
+  }
+  items=items.filter(it=>{it.y-=it.v*dt;it.el.style.top=it.y+'px';if(it.y<-80){it.el.remove();return false}return!it.gone});
+}
+function start(){
+  audio();score=0;time=45;playing=true;$('score').textContent=0;$('panel').hidden=true;$('arena').textContent='';begin();
+}
+function finish(){
+  playing=false;best=Math.max(best,score);$('best').textContent=best;$('arena').textContent='';
+  [523,659,784,1047].forEach((f,k)=>tone(f,.45,'triangle',.14,k*.12));
+  const stars=score>=25?3:score>=12?2:1;
+  $('result').textContent=`${'⭐'.repeat(stars)}\nTime is up!\nYour score: ${score}\nBest: ${best}`;
+  $('play').textContent='↻ PLAY AGAIN';$('panel').hidden=false;
+}
+$('play').onclick=start;
+$('music').onclick=()=>{audio();musicOn=!musicOn;$('music').textContent=musicOn?'🎵 Music on':'🔇 Music off'};
+let prev=performance.now();
+function loop(now){
+  const dt=Math.min(now-prev,50)/1000;prev=now;
+  if(playing){time-=dt;$('time').textContent=Math.max(0,Math.ceil(time));tick(dt);if(time<=0)finish()}
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script></body></html>
