@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8"><title>Gehra Samundar</title>
+<meta name="claude:search" content="Gehra Samundar is a deep sea game. Dive from the bright surface down to the dark ocean floor by dragging the water or pressing the dive buttons, fill the ocean with fish, glowing deep sea creatures, coral, shipwrecks and hidden treasure, and complete five goals. A depth meter shows the zone you are in. Soft underwater music plays.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#030a18;--card:#0f2a52;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{background:var(--bg);margin:0;overflow:hidden}
+body{color:#eaf6ff;font-family:system-ui,sans-serif;text-align:center;user-select:none;-webkit-user-select:none}
+#app{height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));max-width:640px;margin:auto;display:flex;flex-direction:column;padding:6px;gap:5px}
+#top{display:flex;align-items:center;justify-content:space-between;gap:4px;flex:none}
+#top b{font-size:16px}
+#how{flex:none;font-size:11px;line-height:1.3;background:var(--card);border-radius:10px;padding:5px 8px}
+button{font:inherit;font-size:13px;background:var(--card);color:#fff;border:2px solid #2d5a9a;border-radius:12px;padding:5px 9px;margin:0;cursor:pointer}
+button.on{background:#1a8fe0;border-color:#1a8fe0}
+#sc{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:16px;isolation:isolate;touch-action:none;background:#2f93e0}
+#world{position:absolute;left:0;top:0;width:100%;height:300%;background:linear-gradient(#69d2ff 0,#2f93e0 8%,#1b66b8 20%,#0d3f85 38%,#071f4a 58%,#030d24 82%,#01040d 100%)}
+#world.sm{transition:transform .6s ease}
+#rays{position:absolute;left:0;top:0;width:100%;height:12%;background:repeating-linear-gradient(105deg,#fff5 0 16px,#0000 16px 70px);-webkit-mask-image:linear-gradient(#000,#0000);mask-image:linear-gradient(#000,#0000);opacity:.55;pointer-events:none}
+#floor{position:absolute;left:0;bottom:0;width:100%;height:6%;background:linear-gradient(#4a3f3a,#241d1b);border-radius:50% 50% 0 0/25% 25% 0 0}
+#items{position:absolute;inset:0}
+.pi{position:absolute;line-height:1;cursor:grab;touch-action:none}
+.pi span{display:inline-block}
+.a-fish{animation:swim 9s linear infinite}
+.a-deep{filter:drop-shadow(0 0 7px #7ff);animation:bob 3s ease-in-out infinite}
+.a-decor{transform-origin:50% 100%;animation:sway 4s ease-in-out infinite}
+.a-treasure{filter:drop-shadow(0 0 6px #ffd23f);animation:tw 2s ease-in-out infinite}
+@keyframes swim{0%{transform:translateX(0) scaleX(-1)}45%{transform:translateX(46px) scaleX(-1)}50%{transform:translateX(46px) scaleX(1)}95%{transform:translateX(0) scaleX(1)}100%{transform:translateX(0) scaleX(-1)}}
+@keyframes bob{50%{transform:translateY(-10px)}}
+@keyframes sway{50%{transform:rotate(3deg)}}
+@keyframes tw{50%{transform:scale(1.15)}}
+#bb{position:absolute;inset:0;z-index:150;pointer-events:none;overflow:hidden}
+#bb span{position:absolute;bottom:-30px;opacity:.55;animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-110vh)}}
+#vg{position:absolute;inset:0;z-index:160;pointer-events:none;background:radial-gradient(circle at 50% 50%,#0000 30%,#000d);opacity:0}
+#nv{position:absolute;right:6px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:175}
+#nv button{background:#0a1a3acc;font-size:20px;padding:8px 10px}
+#mt{position:absolute;bottom:6px;left:6px;z-index:175;background:#0008;border-radius:10px;padding:3px 9px;font-size:12px;pointer-events:none}
+#gl{position:absolute;top:6px;left:6px;z-index:170;display:flex;gap:4px;pointer-events:none;flex-wrap:wrap}
+#gl span{background:#0008;border-radius:10px;padding:2px 7px;font-size:12px}
+#gl .ok{background:#e8b800;color:#222;font-weight:700}
+#win{position:absolute;left:0;right:0;top:35%;z-index:180;font-size:21px;font-weight:800;text-shadow:0 2px 10px #000;display:none;pointer-events:none;padding:0 10px}
+.cf{position:absolute;top:-30px;z-index:175;font-size:22px;pointer-events:none;animation:cf 3s linear forwards}
+@keyframes cf{to{transform:translateY(120vh) rotate(360deg)}}
+#bar{display:flex;align-items:center;justify-content:center;gap:4px;flex:none;flex-wrap:wrap}
+#tr{display:flex;flex:none;height:92px;gap:6px;padding:6px;overflow-x:auto;overflow-y:hidden;background:#071a38;border-radius:14px;align-items:center;-webkit-overflow-scrolling:touch}
+.tl{flex:none;width:68px;padding:4px 2px;font-size:10px;line-height:1.2;background:var(--card);border-radius:10px;cursor:grab;touch-action:pan-x}
+.em{font-size:34px;line-height:1.2}
+.gh{position:fixed;transform:translate(-50%,-50%);pointer-events:none;z-index:9;line-height:1}
+</style></head><body>
+<div id=app>
+<div id=top><b>🌊 Gehra Samundar</b><span><button id=mb>🎵</button> <button id=un>↩</button> <button id=cl>🗑</button></span></div>
+<div id=how></div>
+<div id=sc>
+<div id=world><div id=rays></div><div id=floor></div><div id=items></div></div>
+<div id=bb></div><div id=vg></div><div id=gl></div><div id=mt></div>
+<div id=nv><button id=ug>⬆️</button><button id=dn>⬇️</button></div>
+<div id=win>🎉 Shabaash! Aapka gehra samundar taiyar hai! 🎉</div>
+</div>
+<div id=bar><button data-t=0>🐠 Machhli</button><button data-t=1>🐙 Gehre jeev</button><button data-t=2>🪸 Sajawat</button><button data-t=3>💎 Khazana</button><button id=sl>◀</button><button id=sr>▶</button></div>
+<div id=tr></div>
+</div>
+<script>
+const $=i=>document.getElementById(i),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const IT=[
+[['🐟','Machhli',40,'fish'],['🐠','Rangeen',42,'fish'],['🐡','Pufferfish',44,'fish'],['🦈','Shark',80,'fish'],['🐬','Dolphin',70,'fish'],['🐳','Whale',110,'fish'],['🐋','Blue whale',120,'fish'],['🦭','Seal',56,'fish'],['🐢','Kachhua',52,'fish']],
+[['🦑','Squid',56,'deep'],['🐙','Octopus',58,'deep'],['🪼','Jellyfish',52,'deep'],['🦞','Lobster',46,'deep'],['🦀','Kekda',42,'deep'],['🦐','Jhinga',34,'deep']],
+[['🪸','Coral',58,'decor',1],['🌿','Samudri ghaas',52,'decor',1],['🐚','Seep',30,'decor',1],['🪨','Patthar',46,'decor',1],['⚓','Langar',56,'decor',1],['🚢','Jahaaz',100,'decor',1],['🏺','Matka',44,'decor',1],['🗿','Moorti',70,'decor',1]],
+[['💎','Heera',36,'treasure',1],['🪙','Sikka',30,'treasure',1],['👑','Mukut',40,'treasure',1],['🧭','Compass',36,'treasure',1],['🗝️','Chabi',36,'treasure',1],['🔱','Trishul',56,'treasure',1],['💰','Dhan ki thaili',44,'treasure',1],['🧰','Sandook',50,'treasure',1]]];
+const HOW=['🐠 Machhli par tap karo ya kheench kar samundar mein chhodo. Paani ko upar-neeche kheench kar gehre jaao, ya ⬇️ dabao. Cheez ko bahar chhodo to hat jayegi.','🐙 Gehre jeev andhere mein chamakte hain. Neeche ja kar unhe lagao! 3 jeev lagao.','🪸 Coral, jahaaz aur langar samundar ke talaa par apne aap baith jaate hain. 4 cheezein lagao!','💎 Khazana samundar ke talaa mein chhupao, phir sabse neeche talaa tak pahuncho!'];
+let S={items:[]},hist=[],tab=0,won=0,d=0,bot=0;
+const snap=()=>JSON.stringify(S),kk=()=>cl($('sc').clientWidth/420,.7,1.4);
+
+function render(){const K=kk();
+ $('items').innerHTML=S.items.map((o,i)=>`<div class=pi data-i=${i} style="left:${o.x*100}%;top:${o.y*100}%;font-size:${o.s*K}px;z-index:${100+Math.floor(o.y*1000)};transform:translate(-50%,${o.f?'-100%':'-50%'})"><span class=a-${o.c} style="animation-delay:-${(i*1.3)%6}s">${o.e}</span></div>`).join('');
+ stats()}
+function setD(v,sm){
+ d=cl(v,0,1);const w=$('world');
+ if(sm){w.classList.add('sm');setTimeout(()=>w.classList.remove('sm'),650)}
+ w.style.transform=`translateY(-${d*66.6667}%)`;$('vg').style.opacity=d*.85;
+ const f=d*2/3+1/6,m=Math.round(f*6000);
+ $('mt').textContent=`🌊 ${m.toLocaleString('en-IN')} m • ${f<.1?'☀️ Roshni zone':f<.3?'🌗 Dhundhli zone':'🌑 Andhera zone'}`;
+ if(d>=.97&&!bot){bot=1;stats()}}
+function stats(){
+ const c=t=>S.items.filter(o=>o.c==t).length,g=[['🐠',c('fish'),5],['🐙',c('deep'),3],['🪸',c('decor'),4],['💎',c('treasure'),1],['⬇️',bot,1,' Talaa']];
+ $('gl').innerHTML=g.map(([e,n,t,l])=>`<span class="${n>=t?'ok':''}">${e}${n>=t?'✓':t>1?n+'/'+t:l||''}</span>`).join('');
+ const all=g.every(([e,n,t])=>n>=t);if(all&&!won){won=1;celebrate()}if(!all)won=0}
+function celebrate(){
+ const w=$('win');w.style.display='block';setTimeout(()=>w.style.display='none',3500);
+ for(let i=0;i<24;i++){const s=document.createElement('span');s.className='cf';s.textContent=['🎉','🫧','✨','🌟'][i%4];s.style.left=Math.random()*95+'%';s.style.animationDelay=Math.random()*1.2+'s';$('sc').appendChild(s);setTimeout(()=>s.remove(),4500)}
+ if(ac&&on)[392,494,587,784].forEach((f,i)=>tone(f,.08,1.4,i*.2))}
+
+const wp=ev=>{const r=$('sc').getBoundingClientRect();return[(ev.clientX-r.left)/r.width,d*2/3+((ev.clientY-r.top)/r.height)/3]};
+const inside=ev=>{const r=$('sc').getBoundingClientRect();return ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom};
+function addItem(t,x,y){
+ hist.push(snap());
+ S.items.push({e:t[0],s:t[2],c:t[3],f:t[4]||0,x:cl(x,.03,.97),y:t[4]?.975:cl(y,.04,.97)});render();pop()}
+function startDrag(e,t){
+ const sx=e.clientX,sy=e.clientY;let g=null,moved=0;
+ const mv=ev=>{if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<6)return;
+  if(!moved){moved=1;g=document.createElement('div');g.className='gh';g.textContent=t[0];g.style.fontSize='54px';document.body.appendChild(g)}
+  g.style.left=ev.clientX+'px';g.style.top=ev.clientY+'px'};
+ const end=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',cx)};
+ const cx=()=>{end();if(g)g.remove()};
+ const up=ev=>{end();if(g)g.remove();
+  if(!moved){addItem(t,.12+Math.random()*.76,d*2/3+(.15+Math.random()*.7)/3);return}
+  if(inside(ev)){const p=wp(ev);addItem(t,p[0],p[1])}};
+ addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',cx)}
+
+$('sc').addEventListener('pointerdown',e=>{
+ if(e.target.closest('button'))return;
+ const el=e.target.closest('.pi'),sy=e.clientY,sx=e.clientX;
+ if(!el){const sd=d,h=$('sc').getBoundingClientRect().height;
+  const mv=ev=>setD(sd-(ev.clientY-sy)/(h*2));
+  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up)};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);return}
+ const o=S.items[+el.dataset.i];let moved=0;
+ const mv=ev=>{if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<5)return;
+  if(!moved){moved=1;hist.push(snap())}
+  const p=wp(ev);o.x=p[0];o.y=o.f?.975:p[1];el.style.left=o.x*100+'%';el.style.top=o.y*100+'%'};
+ const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
+  if(!moved)return;
+  if(!inside(ev))S.items.splice(S.items.indexOf(o),1);else{o.x=cl(o.x,.03,.97);o.y=o.f?.975:cl(o.y,.04,.97)}
+  render()};
+ addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)});
+$('sc').addEventListener('wheel',e=>{e.preventDefault();setD(d+e.deltaY*.0005)},{passive:false});
+$('dn').onclick=()=>setD(d+.2,1);$('ug').onclick=()=>setD(d-.2,1);
+
+function tray(){
+ [...document.querySelectorAll('[data-t]')].forEach(b=>b.classList.toggle('on',+b.dataset.t==tab));
+ $('how').textContent=HOW[tab];
+ $('tr').innerHTML=IT[tab].map((t,i)=>`<div class=tl data-i=${i}><div class=em>${t[0]}</div>${t[1]}</div>`).join('');
+ $('tr').scrollLeft=0}
+$('tr').addEventListener('pointerdown',e=>{const t=e.target.closest('.tl');if(t)startDrag(e,IT[tab][+t.dataset.i])});
+$('tr').addEventListener('wheel',e=>{e.preventDefault();$('tr').scrollLeft+=e.deltaY+e.deltaX},{passive:false});
+$('sl').onclick=()=>$('tr').scrollBy({left:-220,behavior:'smooth'});
+$('sr').onclick=()=>$('tr').scrollBy({left:220,behavior:'smooth'});
+document.body.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.t!=null){tab=+b.dataset.t;tray()}});
+$('un').onclick=()=>{if(hist.length){S=JSON.parse(hist.pop());render()}};
+$('cl').onclick=()=>{hist.push(snap());S={items:[]};render()};
+$('bb').innerHTML=Array.from({length:12},()=>`<span style="left:${Math.random()*95}%;animation-duration:${6+Math.random()*6}s;animation-delay:-${Math.random()*10}s;font-size:${10+Math.random()*16}px">🫧</span>`).join('');
+new ResizeObserver(render).observe($('sc'));
+
+/* soft underwater music */
+let ac,on=0,tm,started=0;
+function tone(f,v,du,delay){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+(delay||0);
+ o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(v,t+.4);g.gain.exponentialRampToValueAtTime(.001,t+du);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+du+.05)}
+function pop(){if(!ac||!on)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+ o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(240,t+.14);g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.18)}
+function music(){
+ if(on){on=0;clearInterval(tm);$('mb').textContent='🔇';return}
+ ac=ac||new(window.AudioContext||window.webkitAudioContext)();on=1;$('mb').textContent='🎵';
+ const lo=[130.8,146.8,164.8,196,220],hi=[329.6,392,440,523.3,587.3];
+ tm=setInterval(()=>{const p=d<.4?hi:lo;tone(p[Math.random()*5|0],.04,4.5);if(Math.random()<.4)tone(p[Math.random()*5|0]/2,.03,5,.8)},1800)}
+$('mb').onclick=e=>{started=1;e.stopPropagation();music()};
+document.body.addEventListener('pointerdown',()=>{if(!started){started=1;music()}});
+tray();render();setD(0);
+</script></body></html>
