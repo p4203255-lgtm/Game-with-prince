@@ -468,6 +468,119 @@ allowfullscreen></iframe>
 
 const GAMES = [
 
+{
+name:"Metro City Architect",
+file:"shahar-banao.html",
+category:"Simulation",
+icon:`<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="mca-bg" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#123d52"/>
+<stop offset="100%" stop-color="#071a2c"/>
+</linearGradient>
+<linearGradient id="mca-building" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#67e8f9"/>
+<stop offset="100%" stop-color="#2563eb"/>
+</linearGradient>
+</defs>
+<rect x="4" y="4" width="56" height="56" rx="16" fill="url(#mca-bg)" stroke="#38bdf8" stroke-width="2.5"/>
+<path d="M10 51h44" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M12 51V29h13v22M27 51V15h15v36M44 51V25h9v26" fill="url(#mca-building)" stroke="#bae6fd" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M16 34h5M16 40h5M31 21h7M31 28h7M31 35h7M31 42h7M47 31h3M47 38h3" stroke="#0f2942" stroke-width="2" stroke-linecap="round"/>
+<path d="M34.5 15V10h5v5" stroke="#facc15" stroke-width="2" stroke-linecap="round"/>
+<path d="M9 54h46" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+</svg>`,
+description:"Design and build your own modern city. Construct skyscrapers, houses, shopping malls, parks and roads, place vehicles, and create a thriving urban world.",
+type:"City Building Simulator"
+},
+
+{
+name:"Wildlife World Creator",
+file:"jungle-banao.html",
+category:"Simulation",
+icon:`<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="wwc-bg" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#14532d"/>
+<stop offset="100%" stop-color="#052e25"/>
+</linearGradient>
+<linearGradient id="wwc-leaf" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#86efac"/>
+<stop offset="100%" stop-color="#16a34a"/>
+</linearGradient>
+</defs>
+<rect x="4" y="4" width="56" height="56" rx="16" fill="url(#wwc-bg)" stroke="#4ade80" stroke-width="2.5"/>
+<path d="M32 49V29" stroke="#d6a46b" stroke-width="5" stroke-linecap="round"/>
+<path d="M32 12c-8 0-13 7-10 14-7 1-9 11-2 15 4 3 9 1 12-3 4 4 10 5 14 1 6-6 2-15-5-16 2-7-2-11-9-11z" fill="url(#wwc-leaf)" stroke="#bbf7d0" stroke-width="1.5"/>
+<path d="M32 18v27M22 27l10 8 10-9" stroke="#166534" stroke-width="2" stroke-linecap="round"/>
+<path d="M11 50c5-4 10-4 15 0M38 50c5-4 10-4 15 0" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="15" cy="18" r="2" fill="#fde68a"/>
+<circle cx="49" cy="13" r="2" fill="#fde68a"/>
+</svg>`,
+description:"Create your own living wilderness. Grow forests, shape mountains, build natural habitats, place wild animals and design beautiful riverside environments.",
+type:"Nature World Builder"
+},
+
+{
+name:"Abyssal Ocean Explorer",
+file:"gehra-samundar.html",
+category:"Adventure",
+icon:`<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="aoe-bg" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0%" stop-color="#075985"/>
+<stop offset="100%" stop-color="#020617"/>
+</linearGradient>
+<linearGradient id="aoe-fish" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#67e8f9"/>
+<stop offset="100%" stop-color="#2563eb"/>
+</linearGradient>
+</defs>
+<rect x="4" y="4" width="56" height="56" rx="16" fill="url(#aoe-bg)" stroke="#38bdf8" stroke-width="2.5"/>
+<path d="M10 19c7-5 13 5 20 0s13 5 24 0" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+<path d="M15 33c8-10 21-10 29 0-8 10-21 10-29 0z" fill="url(#aoe-fish)" stroke="#bae6fd" stroke-width="1.5"/>
+<path d="M44 33l9-7v14l-9-7z" fill="#38bdf8"/>
+<circle cx="22" cy="31" r="2" fill="#082f49"/>
+<path d="M15 33h29" stroke="#e0f2fe" stroke-width="1.2" opacity=".5"/>
+<path d="M13 49l5-9 5 9M43 51l4-12 5 12" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="48" cy="16" r="3" stroke="#bae6fd" stroke-width="1.5"/>
+<circle cx="43" cy="22" r="1.8" fill="#bae6fd"/>
+<circle cx="15" cy="13" r="1.5" fill="#bae6fd"/>
+</svg>`,
+description:"Dive into mysterious underwater worlds and explore the deep ocean. Discover colorful marine life, coral reefs, hidden treasures, shipwrecks and incredible deep-sea environments.",
+type:"Ocean Exploration Adventure"
+},
+
+{
+name:"3D Smartphone Studio",
+file:"iphone-designer-final.html",
+category:"Creative",
+icon:`<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="sss-bg" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#312e81"/>
+<stop offset="100%" stop-color="#111827"/>
+</linearGradient>
+<linearGradient id="sss-phone" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#c4b5fd"/>
+<stop offset="100%" stop-color="#6366f1"/>
+</linearGradient>
+</defs>
+<rect x="4" y="4" width="56" height="56" rx="16" fill="url(#sss-bg)" stroke="#a78bfa" stroke-width="2.5"/>
+<rect x="19" y="8" width="27" height="48" rx="6" fill="url(#sss-phone)" stroke="#e0e7ff" stroke-width="2"/>
+<rect x="22" y="12" width="21" height="37" rx="3" fill="#172554"/>
+<path d="M24 43l16-24v30H24z" fill="#7c3aed" opacity=".75"/>
+<rect x="27" y="15" width="11" height="3" rx="1.5" fill="#c4b5fd"/>
+<circle cx="32.5" cy="52" r="1.6" fill="#e0e7ff"/>
+<circle cx="12" cy="19" r="3" fill="#f472b6"/>
+<circle cx="51" cy="17" r="3" fill="#38bdf8"/>
+<path d="M12 34l2.2 4.8 4.8 2.2-4.8 2.2-2.2 4.8-2.2-4.8L5 41l4.8-2.2L12 34z" fill="#facc15"/>
+<path d="M51 37l1.7 3.3 3.3 1.7-3.3 1.7-1.7 3.3-1.7-3.3-3.3-1.7 3.3-1.7L51 37z" fill="#67e8f9"/>
+</svg>`,
+description:"Design your dream smartphone in an interactive 3D studio. Customize phone colors, cameras, components and wallpapers, then rotate your creation to view it from every angle.",
+type:"3D Phone Design Simulator"
+},
+   
    {
 name:"Cloud Hop",
 file:"cloud-hop.html",
