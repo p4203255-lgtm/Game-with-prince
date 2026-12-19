@@ -475,6 +475,120 @@ allowfullscreen></iframe>
 ========================================= */
 
 const GAMES = [
+
+   {
+name:"Last Day Survival",
+file:"last-day-survival.html",
+category:"Adventure",
+icon:`<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="lds-g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#4ade80"/>
+<stop offset="100%" stop-color="#ff7043"/>
+</linearGradient>
+</defs>
+<rect x="4" y="4" width="56" height="56" rx="16" fill="#0d2218" stroke="url(#lds-g)" stroke-width="2.5"/>
+<circle cx="46" cy="17" r="5" fill="#fde68a"/>
+<path d="M12 46l9-20 9 20H12z" fill="#2d6a4f"/>
+<path d="M35 46l7-16 8 16H35z" fill="#1b4332"/>
+<rect x="19" y="45" width="26" height="4.5" rx="2.2" fill="#8d5b3e"/>
+<path d="M24 45c0-9 8-19 8-19s8 10 8 19H24z" fill="#ff7043"/>
+<path d="M27.5 45c0-5.5 4.5-11 4.5-11s4.5 5.5 4.5 11h-9z" fill="#ffd54f"/>
+</svg>`,
+description:"Gather resources, craft tools, build a shelter and survive zombies across 4 maps and 120 missions.",
+type:"Survival Adventure"
+},
+
+{
+name:"Extreme Stunt Racing",
+file:"extreme-stunt-racing.html",
+category:"Racing",
+icon:`<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="esr-g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#ffd54f"/>
+<stop offset="50%" stop-color="#ff7043"/>
+<stop offset="100%" stop-color="#a855f7"/>
+</linearGradient>
+</defs>
+<rect x="4" y="4" width="56" height="56" rx="16" fill="#171238" stroke="url(#esr-g)" stroke-width="2.5"/>
+<path d="M10 50l44-11v11H10z" fill="#312e81"/>
+<path d="M11 33l11-4-5 8-6-4z" fill="#38bdf8"/>
+<g transform="rotate(-14 34 32)">
+<path d="M17 34h32l-3.5-7.5-7.5-5.5H26l-5 5.5L17 34z" fill="#ffd54f"/>
+<path d="M25.5 26.5l3-3.5h8.5l3.5 3.5h-15z" fill="#1e1b4b"/>
+<circle cx="24" cy="36" r="5" fill="#111827" stroke="#e2e8f0" stroke-width="2"/>
+<circle cx="42" cy="36" r="5" fill="#111827" stroke="#e2e8f0" stroke-width="2"/>
+</g>
+</svg>`,
+description:"Pull off mid-air flips, drift for nitro and race across 120 stunt tracks in 6 worlds with upgradable cars.",
+type:"Stunt Car Racing"
+},
+
+{
+name:"Infinite Craft",
+file:"Infinite Craft - Game with Prince.html",
+category:"Creative",
+icon:`<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="ic-g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#38bdf8"/>
+<stop offset="50%" stop-color="#818cf8"/>
+<stop offset="100%" stop-color="#fb923c"/>
+</linearGradient>
+</defs>
+<rect x="4" y="4" width="56" height="56" rx="16" fill="#131c38" stroke="url(#ic-g)" stroke-width="2.5"/>
+<path d="M22 23c0 0-8 9-8 14a8 8 0 0 0 16 0c0-5-8-14-8-14z" fill="#38bdf8"/>
+<path d="M42 21c0 0-8 9-8 15a8 8 0 0 0 16 0c0-6-8-15-8-15z" fill="#fb923c"/>
+<path d="M42 30c0 0-4 4.5-4 7a4 4 0 0 0 8 0c0-2.5-4-7-4-7z" fill="#fde047"/>
+<path d="M32 10l2.2 6.3L40.5 18.5l-6.3 2.2L32 27l-2.2-6.3-6.3-2.2 6.3-2.2L32 10z" fill="#fde047"/>
+</svg>`,
+description:"Mix Water, Fire, Wind and Earth to craft hundreds of items and unlock rare First Discoveries.",
+type:"Element Crafting"
+},
+
+{
+name:"Internet Roadtrip",
+file:"Internet Roadtrip — Game with Prince.html",
+category:"Adventure",
+icon:`<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="ir-g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#38bdf8"/>
+<stop offset="100%" stop-color="#f59e0b"/>
+</linearGradient>
+</defs>
+<rect x="4" y="4" width="56" height="56" rx="16" fill="#0f172a" stroke="url(#ir-g)" stroke-width="2.5"/>
+<path d="M6 34h52v-14a14 14 0 0 0-14-14H20A14 14 0 0 0 6 20v14z" fill="#1e3a5f"/>
+<circle cx="32" cy="28" r="8.5" fill="#fde047"/>
+<path d="M25 34h14l12 24H13l12-24z" fill="#334155"/>
+<path d="M32 37v5M32 46v5M32 54v4" stroke="#facc15" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="48" cy="17" r="5" fill="#22c55e" stroke="#ffffff" stroke-width="2"/>
+</svg>`,
+description:"Hit the highway with live crowd voting, interactive car dashboard, radio stations and passenger chat.",
+type:"Roadtrip Simulator"
+},
+
+{
+name:"Perfect Shape",
+file:"Perfect Shape.html",
+category:"Arcade",
+icon:`<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="ps-g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#4ade80"/>
+<stop offset="100%" stop-color="#818cf8"/>
+</linearGradient>
+</defs>
+<rect x="4" y="4" width="56" height="56" rx="16" fill="#141629" stroke="url(#ps-g)" stroke-width="2.5"/>
+<circle cx="32" cy="32" r="18.5" stroke="#4ade80" stroke-width="3.8" stroke-dasharray="102 15" stroke-linecap="round"/>
+<polygon points="32,19 35.2,27.2 44,27.8 37.2,33.3 39.4,42 32,37.2 24.6,42 26.8,33.3 20,27.8 28.8,27.2" stroke="#818cf8" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="32" cy="32" r="2.5" fill="#fde047"/>
+</svg>`,
+description:"Draw a circle, square, triangle, line or star freehand and test how close you can get to 100% accuracy.",
+type:"Drawing Accuracy"
+},
+
 {
 name:"Ultimate Password Challenge",
 file:"ultimate-password-challenge.html",
