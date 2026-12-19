@@ -3,7 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#080d1c">
+<meta name="google-site-verification" content="LDLeEsji2awdQF32B9jLYTaa3A8196-_NSHYC939Ar8">
+
+<link rel="manifest" href="/Game-with-prince/manifest.json">
+
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GAME WITH PRINCE">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="google-site-verification" content="LDLeEsji2awdQF32B9jLYTaa3A8196-_NSHYC939Ar8">
 <title>GAME WITH PRINCE</title>
 
@@ -2027,6 +2035,27 @@ renderGames();
 
 </script>
 
+<!-- GAME WITH PRINCE PWA SETUP -->
+<script>
+(function () {
+    if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+            navigator.serviceWorker.register(
+                "/Game-with-prince/service-worker.js",
+                {
+                    scope: "/Game-with-prince/"
+                }
+            )
+            .then(function (registration) {
+                console.log("GAME WITH PRINCE PWA READY", registration.scope);
+            })
+            .catch(function (error) {
+                console.error("PWA Registration Failed:", error);
+            });
+        });
+    }
+})();
+</script>
+
 </body>
-   </html>
-   
+</html>
