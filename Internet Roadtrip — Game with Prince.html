@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Internet Roadtrip — Game with Prince</title>
+  <style>
+    /* ============================================================
+       DESIGN TOKENS & BASE STYLES
+       ============================================================ */
+    :root {
+      --bg-app: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-panel-2: #0b1120;
+      --bg-dash: #181c24;
+      --border: #334155;
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    /* ============================================================
+       APP SHELL LAYOUT
+       ============================================================ */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* TOP HEADER BAR */
+    .topbar {
+      height: 52px;
+      padding: 0 14px;
+      background: rgba(15, 23, 42, 0.95);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 50;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .brand-badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rider-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #86efac;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.3); }
+    }
+
+    .top-btn {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .top-btn:hover { background: #2d3b52; }
+    .top-btn:active { transform: scale(0.95); }
+
+    /* MAIN WORKSPACE (CAR + CHAT) */
+    .workspace {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* CAR COLUMN (WINDSHIELD + DASHBOARD) */
+    .car-column {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      position: relative;
+      background: #020617;
+    }
+
+    /* WINDSHIELD STAGE */
+    .windshield-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    #roadCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* FLOATING LOCATION + DISCOVERY BANNER */
+    .location-hud {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      pointer-events: none;
+    }
+
+    .loc-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 0.84rem;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .weather-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .discovery-toast {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      z-index: 30;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 800;
+      box-shadow: 0 10px 25px rgba(234, 88, 12, 0.45);
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .discovery-toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ============================================================
+       FLOATING LIVE CROWD VOTING OVERLAY
+       ============================================================ */
+    .vote-overlay {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(94%, 560px);
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 10px 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .vote-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .vote-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #e2e8f0;
+    }
+
+    .vote-timer-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rally-btn {
+      padding: 4px 9px;
+      border-radius: 7px;
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      background: rgba(245, 158, 11, 0.18);
+      color: #fde68a;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .rally-btn:hover:not(:disabled) { background: rgba(245, 158, 11, 0.35); }
+    .rally-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .vote-sec {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      min-width: 28px;
+      text-align: right;
+    }
+
+    .vote-progress-track {
+      height: 4px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .vote-progress-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      transition: width 0.1s linear;
+    }
+
+    .vote-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+    }
+
+    .vote-card {
+      position: relative;
+      overflow: hidden;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      background: rgba(30, 41, 59, 0.85);
+      color: #fff;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s;
+    }
+
+    .vote-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .vote-card.selected { border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35); }
+    .vote-card.winner { border-color: #22c55e; background: rgba(22, 163, 74, 0.3); }
+
+    .vote-bar-bg {
+      position: absolute;
+      inset: 0;
+      width: 0%;
+      background: rgba(56, 189, 248, 0.24);
+      transition: width 0.25s ease;
+      pointer-events: none;
+    }
+
+    .vote-card.winner .vote-bar-bg { background: rgba(34, 197, 94, 0.38); }
+
+    .vote-card-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .vote-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .vote-card-sub {
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ============================================================
+       INTERACTIVE CAR DASHBOARD
+       ============================================================ */
+    .dashboard {
+      background: linear-gradient(180deg, #1f2533 0%, #11151e 100%);
+      border-top: 2px solid #334155;
+      padding: 10px 14px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+      z-index: 25;
+    }
+
+    /* Steering Wheel */
+    .wheel-cluster {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .steering-wheel {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: 8px solid #0f172a;
+      box-shadow: inset 0 0 0 2px #475569, 0 4px 12px rgba(0, 0, 0, 0.5);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, #1e293b 35%, transparent 36%);
+      cursor: pointer;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .steering-wheel::before,
+    .steering-wheel::after {
+      content: "";
+      position: absolute;
+      background: #334155;
+    }
+
+    .steering-wheel::before { width: 100%; height: 7px; top: 50%; transform: translateY(-50%); }
+    .steering-wheel::after { width: 7px; height: 50%; bottom: 0; left: 50%; transform: translateX(-50%); }
+
+    .horn-pad {
+      position: relative;
+      z-index: 2;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #334155, #0f172a);
+      border: 2px solid #64748b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      color: #f8fafc;
+      transition: transform 0.08s;
+    }
+
+    .steering-wheel:active .horn-pad { transform: scale(0.88); }
+
+    /* Speedometer & Odometer */
+    .gauges {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: #090d16;
+      border: 1px solid #2d3748;
+      border-radius: 10px;
+      padding: 7px 11px;
+      min-width: 112px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .speed-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #38bdf8;
+      line-height: 1;
+    }
+
+    .speed-unit { font-size: 0.65rem; color: #94a3b8; margin-left: 2px; }
+    .odo-val { font-size: 0.72rem; color: #94a3b8; }
+
+    /* Car Radio */
+    .radio-unit {
+      background: #090d16;
+      border: 1px solid #2d3748;
+      border-radius: 11px;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .radio-lcd {
+      flex: 1;
+      min-width: 0;
+      background: #06281e;
+      border: 1px solid #0f5132;
+      border-radius: 7px;
+      padding: 5px 8px;
+      color: #4ade80;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .radio-freq {
+      font-size: 0.76rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .radio-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+      margin-top: 3px;
+    }
+
+    .r-bar {
+      width: 4px;
+      height: 3px;
+      background: #4ade80;
+      border-radius: 2px;
+      transition: height 0.1s;
+    }
+
+    .radio-btns {
+      display: flex;
+      gap: 4px;
+    }
+
+    .dash-btn {
+      height: 34px;
+      min-width: 34px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.12s;
+    }
+
+    .dash-btn:hover { background: #334155; }
+    .dash-btn:active { transform: scale(0.94); }
+    .dash-btn.on {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: #38bdf8;
+      color: #7dd3fc;
+    }
+
+    .dash-toggles {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    /* ============================================================
+       LIVE PASSENGER CHAT PANEL
+       ============================================================ */
+    .chat-panel {
+      width: 310px;
+      background: var(--bg-panel-2);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      z-index: 35;
+    }
+
+    .chat-head {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .chat-head-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .nick-input {
+      width: 112px;
+      height: 26px;
+      padding: 0 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      font-size: 0.72rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.8rem;
+    }
+
+    .chat-messages::-webkit-scrollbar { width: 5px; }
+    .chat-messages::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+
+    .chat-msg {
+      line-height: 1.35;
+      word-break: break-word;
+      animation: msgIn 0.2s ease;
+    }
+
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .chat-

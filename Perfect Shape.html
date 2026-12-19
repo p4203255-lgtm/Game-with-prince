@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Perfect Shape</title>
+<meta name="claude:search" content="Perfect Shape is a drawing accuracy game like Draw a Perfect Circle. You draw a circle, square, triangle, line, pentagon, hexagon or star with your finger or mouse and a live percentage in the middle shows how perfect it is. Slide the shape picker at the bottom to switch shapes. Dark, minimal look with background music and sound effects.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f5fb;--fg:#15182b;--mut:#6b7094;--card:#ffffff;--acc:#4f6df5;--ideal:rgba(21,24,43,.35);--grey:#9aa0c0;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101010;--fg:#f2f4ff;--mut:#8a90b4;--card:#1c1e30;--acc:#7b94ff;--ideal:rgba(242,244,255,.35);--grey:#5a5f80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101010;--fg:#f2f4ff;--mut:#8a90b4;--card:#1c1e30;--acc:#7b94ff;--ideal:rgba(242,244,255,.35);--grey:#5a5f80;color-scheme:dark}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+#stage{position:relative;height:100%}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:14px 16px;pointer-events:none;z-index:4}
+h1{margin:0;font-size:20px;letter-spacing:.3px}
+#best{font-size:13px;color:var(--mut);margin-top:3px}
+#btns{display:flex;gap:8px;pointer-events:auto}
+#btns button{width:42px;height:42px;border-radius:50%;border:1px solid var(--mut);background:var(--card);color:var(--fg);font-size:18px;cursor:pointer}
+#btns button.off{opacity:.4}
+#ctr{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;z-index:3;text-shadow:0 0 12px var(--bg),0 0 4px var(--bg)}
+#pct{font-size:clamp(44px,12vw,84px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+#msg{font-size:clamp(16px,4.2vw,24px);margin-top:6px;font-weight:600}
+#ctr.shake{animation:sh .4s}
+#ctr.pop #pct{animation:pop .5s}
+@keyframes sh{0%,100%{transform:translate(-50%,-50%)}25%{transform:translate(calc(-50% - 10px),-50%)}75%{transform:translate(calc(-50% + 10px),-50%)}}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+#bar{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:18px 0 12px;background:linear-gradient(transparent,var(--bg) 35%)}
+#rail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px calc(50% - 46px);scrollbar-width:none}
+#rail::-webkit-scrollbar{display:none}
+.chip{flex:none;width:92px;scroll-snap-align:center;background:var(--card);border:2px solid transparent;border-radius:16px;padding:10px 4px;text-align:center;cursor:pointer;transition:transform .2s,border-color .2s;color:var(--mut);font-size:13px}
+.chip svg{display:block;margin:0 auto 4px}
+.chip.on{border-color:var(--acc);transform:scale(1.1);color:var(--fg)}
+#hint{text-align:center;color:var(--mut);font-size:12px;margin-top:4px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv"></canvas>
+  <div id="top"><div><h1>Perfect Shape</h1><div id="best"></div></div>
+    <div id="btns"><button id="bm" title="Music">🎵</button><button id="bs" title="Sound effects">🔊</button></div></div>
+  <div id="ctr"><div id="pct"></div><div id="msg"></div></div>
+  <div id="bar"><div id="rail"></div><div id="hint">← slide to change shape →</div></div>
+</div>
+<script>
+const TAU=Math.PI*2,$=s=>document.querySelector(s);
+const cv=$('#cv'),ctx=cv.getContext('2d'),rail=$('#rail'),ctr=$('#ctr'),pctEl=$('#pct'),msgEl=$('#msg');
+const SHAPES=[
+ {id:'circle',name:'Circle',k:330},
+ {id:'square',name:'Square',n:4,k:300},
+ {id:'triangle',name:'Triangle',n:3,k:300},
+ {id:'line',name:'Line',k:380},
+ {id:'pentagon',name:'Pentagon',n:5,k:300},
+ {id:'hexagon',name:'Hexagon',n:6,k:300},
+ {id:'star',name:'Star',n:5,star:true,k:300}
+];
+let cur=0,W=0,H=0,dpr=1,pts=[],drawing=false,done=false,res=null,failed=false,t0=0,lastLive=0,liveScore=0;
+const bests={};
+SHAPES.forEach(s=>{try{bests[s.id]=parseFloat(localStorage.getItem('ps_best_'+s.id))||0}catch(e){bests[s.id]=0}});
+
+/* ---------- geometry ---------- */
+function verts(sh,cx,cy,R,rot){const o=[],m=sh.star?sh.n*2:sh.n;for(let i=0;i<m;i++){const a=rot+i*TAU/m,r=sh.star&&i%2?R*.45:R;o.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}return o}
+function dseg(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1];let t=((px-a[0])*dx+(py-a[1])*dy)/(dx*dx+dy*dy||1);t=t<0?0:t>1?1:t;return Math.hypot(a[0]+t*dx-px,a[1]+t*dy-py)}
+function dpoly(px,py,v){let m=1e9;for(let i=0;i<v.length;i++){const d=dseg(px,py,v[i],v[(i+1)%v.length]);if(d<m)m=d}return m}
+function idist(id,x,y){return id.t==='circle'?Math.abs(Math.hypot(x-id.cx,y-id.cy)-id.r):id.t==='poly'?dpoly(x,y,id.v):dseg(x,y,id.a,id.b)}
+function resample(p,n){const L=[0];for(let i=1;i<p.length;i++)L.push(L[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));const tot=L[L.length-1];if(tot<1)return null;const o=[];let j=1;for(let k=0;k<n;k++){const d=tot*k/(n-1);while(j<L.length-1&&L[j]<d)j++;const s=L[j]-L[j-1]||1,t=(d-L[j-1])/s;o.push([p[j-1][0]+(p[j][0]-p[j-1][0])*t,p[j-1][1]+(p[j][1]-p[j-1][1])*t])}return {P:o}}
+function fit(pts,sh,fine){
+  const rs=resample(pts,fine?140:80);if(!rs)return null;const P=rs.P,N=P.length;
+  let cx=0,cy=0;P.forEach(p=>{cx+=p[0];cy+=p[1]});cx/=N;cy/=N;
+  if(sh.id==='line'){
+    let sxx=0,sxy=0,syy=0;P.forEach(p=>{const x=p[0]-cx,y=p[1]-cy;sxx+=x*x;sxy+=x*y;syy+=y*y});
+    const th=.5*Math.atan2(2*sxy,sxx-syy),ux=Math.cos(th),uy=Math.sin(th);
+    let mn=1e9,mx=-1e9,e=0;P.forEach(p=>{const x=p[0]-cx,y=p[1]-cy,a=x*ux+y*uy;mn=Math.min(mn,a);mx=Math.max(mx,a);e+=Math.abs(-x*uy+y*ux)});
+    const len=mx-mn||1;
+    return {P,cx,cy,size:len,err:e/N/len,ideal:{t:'line',a:[cx+ux*mn,cy+uy*mn],b:[cx+ux*mx,cy+uy*mx]}};
+  }
+  let R0=0;P.forEach(p=>{R0+=Math.hypot(p[0]-cx,p[1]-cy)});R0/=N;
+  if(sh.id==='circle'){let e=0;P.forEach(p=>{e+=Math.abs(Math.hypot(p[0]-cx,p[1]-cy)-R0)});return {P,cx,cy,size:R0,err:e/N/R0,ideal:{t:'circle',cx,cy,r:R0}}}
+  const per=TAU/sh.n,steps=fine?48:20,dm=fine?.04:.07;let best=1e18,bv=null;
+  for(let ri=0;ri<steps;ri++){const rot=ri*per/steps;
+    for(let m=.9;m<=1.7001;m+=dm){const v=verts(sh,cx,cy,R0*m,rot);let s=0;for(let i=0;i<N;i++)s+=dpoly(P[i][0],P[i][1],v);if(s<best){best=s;bv=v}}}
+  return {P,cx,cy,size:R0,err:best/N/R0,ideal:{t:'poly',v:bv}};
+}
+function sweep(P,cx,cy){let t=0,pa=Math.atan2(P[0][1]-cy,P[0][0]-cx);for(let i=1;i<P.length;i++){const a=Math.atan2(P[i][1]-cy,P[i][0]-cx);let d=a-pa;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;t+=d;pa=a}return Math.abs(t)}
+
+/* ---------- audio ---------- */
+let ac,mg,sg,musicOn=true,sfxOn=true,hum=null,nextBar=0,chordI=0;
+const CH=[[220,261.63,329.63],[174.61,220,261.63],[261.63,329.63,392],[196,246.94,293.66]],PL=[440,523.25,587.33,659.25,783.99,880];
+function initAudio(){if(ac)return;try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+  mg=ac.createGain();mg.gain.value=musicOn?.5:0;mg.connect(ac.destination);
+  sg=ac.createGain();sg.gain.value=sfxOn?.8:0;sg.connect(ac.destination);
+  nextBar=ac.currentTime+.1;sched();setInterval(sched,400)}
+function note(f,t,d,type,v,dest,att,slide){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+(att||.01));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(dest);o.start(t);o.stop(t+d+.05)}
+function sched(){if(!ac||ac.state!=='running')return;if(nextBar<ac.currentTime)nextBar=ac.currentTime+.1;
+  while(nextBar<ac.currentTime+1){const c=CH[chordI++%4];c.forEach(f=>{note(f,nextBar,4.2,'triangle',.09,mg,1.2);note(f/2,nextBar,4.2,'sine',.08,mg,1.2)});
+    for(let i=0;i<8;i++)if(Math.random()<.55)note(PL[Math.floor(Math.random()*PL.length)],nextBar+i*.5,.9,'sine',.07,mg,.01);nextBar+=4}}
+function tick(f){if(ac)note(f||520,ac.currentTime,.12,'sine',.22,sg,.005)}
+function startHum(){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=220;g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(.05,ac.currentTime+.1);o.connect(g);g.connect(sg);o.start();hum={o,g}}
+function humTo(s){if(hum)hum.o.frequency.setTargetAtTime(180+s*5,ac.currentTime,.05)}
+function stopHum(){if(hum&&ac){const{o,g}=hum;g.gain.setTargetAtTime(0,ac.currentTime,.03);o.stop(ac.currentTime+.25);hum=null}}
+function chime(list){if(!ac)return;list.forEach((f,i)=>note(f,ac.currentTime+i*.09,.6,'sine',.25,sg,.01))}
+function buzz(){if(!ac)return;const t=ac.currentTime;note(140,t,.35,'sawtooth',.18,sg,.01,90);note(90,t+.18,.45,'sawtooth',.16,sg,.01,60)}
+function resultSound(s,nb){if(!ac)return;
+  if(s>=98)chime([784,988,1175,1568]);else if(s>=90)chime([659,784,988]);else if(s>=70)chime([523,659]);else if(s>=50)chime([440,392]);else chime([330,262,196]);
+  if(nb)setTimeout(()=>chime([1047,1319,1568,2093]),420)}
+$('#bm').onclick=()=>{initAudio();musicOn=!musicOn;$('#bm').classList.toggle('off',!musicOn);if(mg)mg.gain.setTargetAtTime(musicOn?.5:0,ac.currentTime,.1);if(ac&&ac.state==='suspended')ac.resume()};
+$('#bs').onclick=()=>{initAudio();sfxOn=!sfxOn;$('#bs').classList.toggle('off',!sfxOn);if(sg)sg.gain.setTargetAtTime(sfxOn?.8:0,ac.currentTime,.05);if(ac&&ac.state==='suspended')ac.resume();tick(660)};
+document.addEventListener('visibilitychange',()=>{if(!ac)return;document.hidden?ac.suspend():ac.resume()});
+
+/* ---------- UI ---------- */
+function icon(sh){let d;if(sh.id==='circle')d='<circle cx="16" cy="16" r="12" />';else if(sh.id==='line')d='<line x1="4" y1="26" x2="28" y2="6" />';else{d='<polygon points="'+verts(sh,16,16,13,-Math.PI/2).map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')+'" stroke-linejoin="round"/>'}
+  return '<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">'+d+'</svg>'}
+SHAPES.forEach((s,i)=>{const c=document.createElement('div');c.className='chip';c.innerHTML=icon(s)+s.name;c.onclick=()=>{initAudio();select(i);c.scrollIntoView({inline:'center',behavior:'smooth',block:'nearest'})};rail.appendChild(c)});
+const chips=[...rail.children];
+function select(i){if(i===cur&&chips[i].classList.contains('on'))return;cur=i;chips.forEach((c,j)=>c.classList.toggle('on',j===i));reset();tick(440+i*60)}
+rail.addEventListener('scroll',()=>{const r=rail.getBoundingClientRect(),mid=r.left+r.width/2;let b=0,bd=1e9;chips.forEach((c,i)=>{const q=c.getBoundingClientRect(),d=Math.abs(q.left+q.width/2-mid);if(d<bd){bd=d;b=i}});if(b!==cur)select(b)});
+rail.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){rail.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&cur<SHAPES.length-1){select(cur+1);chips[cur].scrollIntoView({inline:'center',behavior:'smooth',block:'nearest'})}if(e.key==='ArrowLeft'&&cur>0){select(cur-1);chips[cur].scrollIntoView({inline:'center',behavior:'smooth',block:'nearest'})}});
+
+function hueOf(s){return Math.max(0,Math.min(120,(s-40)*2.2))}
+function setCtr(x,y,pct,msg,hue){ctr.style.left=x+'px';ctr.style.top=y+'px';pctEl.textContent=pct||'';pctEl.style.color=pct?'hsl('+hue+',85%,55%)':'';msgEl.textContent=msg||'';pctEl.style.display=pct?'block':'none'}
+function bestLabel(){const b=bests[SHAPES[cur].id];$('#best').textContent='Best: '+(b?b.toFixed(1)+'%':'—')}
+function prompt(){const s=SHAPES[cur];return s.id==='line'?'Draw a straight line':'Draw a '+s.name.toLowerCase()}
+function reset(){drawing=false;done=false;failed=false;res=null;pts=[];stopHum();ctr.className='';setCtr(W/2,H*.42,'',prompt(),0);bestLabel();redraw()}
+
+/* ---------- game flow ---------- */
+function fail(msg){done=true;failed=true;res=null;const c=pts.reduce((a,p)=>[a[0]+p[0]/pts.length,a[1]+p[1]/pts.length],[0,0]);setCtr(c[0],c[1],'',msg,0);ctr.className='';void ctr.offsetWidth;ctr.className='shake';buzz();redraw()}
+function msgFor(s){return s>=99?'Perfect! 🏆':s>=97?'Incredible!':s>=93?'Wow!':s>=85?'Great job':s>=70?'Good job':s>=50?'Not bad':'Keep trying'}
+function finish(){
+  stopHum();const sh=SHAPES[cur];
+  if(pts.length<8){reset();return}
+  const r=fit(pts,sh,true);
+  if(!r||r.size<(sh.id==='line'?120:35))return fail(sh.id==='line'?'Draw a longer line':'Too small, draw bigger');
+  let s=100-r.err*sh.k;
+  if(sh.id!=='line'){
+    if(sweep(r.P,r.cx,r.cy)<TAU*.8)return fail('Draw the full shape');
+    const gap=Math.hypot(r.P[0][0]-r.P[r.P.length-1][0],r.P[0][1]-r.P[r.P.length-1][1])/r.size;
+    if(gap>.7)return fail('Close the shape!');
+    s-=Math.max(0,gap-.12)*50;
+  }
+  s=Math.max(0,Math.min(100,s));res=r;done=true;failed=false;
+  const nb=s>bests[sh.id]+.05;let m=msgFor(s);
+  if(nb){bests[sh.id]=s;try{localStorage.setItem('ps_best_'+sh.id,String(s))}catch(e){}m+=' · New best!'}
+  setCtr(r.cx,sh.id==='line'?r.cy-50:r.cy,s.toFixed(1)+'%',m,hueOf(s));
+  ctr.className='';void ctr.offsetWidth;if(s>=90)ctr.className='pop';
+  bestLabel();resultSound(s,nb);redraw();
+}
+function pos(e){const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+cv.addEventListener('pointerdown',e=>{initAudio();if(ac&&ac.state==='suspended')ac.resume();cv.setPointerCapture(e.pointerId);
+  drawing=true;done=false;failed=false;res=null;pts=[pos(e)];t0=performance.now();lastLive=0;liveScore=0;ctr.className='';
+  setCtr(W/2,H*.42,'','',0);stopHum();startHum();tick(600)});
+cv.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos(e),l=pts[pts.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])>2)pts.push(p)});
+const up=()=>{if(drawing){drawing=false;finish()}};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+
+function strokeSeg(a,b,col){ctx.strokeStyle=col;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}
+function redraw(){
+  ctx.clearRect(0,0,W,H);ctx.lineCap='round';ctx.lineJoin='round';
+  const cs=getComputedStyle(document.documentElement);
+  if(done&&res){const id=res.ideal;ctx.save();ctx.setLineDash([6,8]);ctx.lineWidth=2;ctx.strokeStyle=cs.getPropertyValue('--ideal').trim();ctx.beginPath();
+    if(id.t==='circle')ctx.arc(id.cx,id.cy,id.r,0,TAU);else if(id.t==='poly'){id.v.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath()}else{ctx.moveTo(id.a[0],id.a[1]);ctx.lineTo(id.b[0],id.b[1])}
+    ctx.stroke();ctx.restore()}
+  ctx.lineWidth=5;
+  if(done&&res){const P=res.P;for(let i=1;i<P.length;i++){const m=[(P[i][0]+P[i-1][0])/2,(P[i][1]+P[i-1][1])/2],e=idist(res.ideal,m[0],m[1])/res.size;strokeSeg(P[i-1],P[i],'hsl('+(120*(1-Math.min(1,e/.12)))+',85%,55%)')}}
+  else if(pts.length>1){const col=failed?cs.getPropertyValue('--grey').trim():'hsl('+hueOf(liveScore||60)+',85%,55%)';ctx.strokeStyle=col;ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.stroke()}
+}
+function loop(now){
+  if(drawing){
+    if(now-t0>8000){drawing=false;stopHum();fail('Too slow!')}
+    else if(now-lastLive>110&&pts.length>12){lastLive=now;const sh=SHAPES[cur],r=fit(pts,sh,false);
+      if(r&&r.size>20){liveScore=Math.max(0,Math.min(100,100-r.err*sh.k));setCtr(r.cx,sh.id==='line'?r.cy-50:r.cy,liveScore.toFixed(1)+'%','',hueOf(liveScore));humTo(liveScore)}}
+    redraw();
+  }
+  requestAnimationFrame(loop);
+}
+function resize(){dpr=Math.min(devicePixelRatio||1,2);const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);if(!drawing&&!done)setCtr(W/2,H*.42,'',prompt(),0);redraw()}
+addEventListener('resize',resize);
+resize();chips[0].classList.add('on');reset();requestAnimationFrame(loop);
+</script>
+</body>
+</html>

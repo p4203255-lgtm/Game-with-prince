@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Infinite Craft — Game with Prince</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================
+       DESIGN TOKENS & THEMING (LIGHT / DARK)
+       ========================================= */
+    :root {
+      --bg-canvas: #ffffff;
+      --bg-dot: #e2e8f0;
+      --bg-sidebar: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f1f5f9;
+      --bg-input: #ffffff;
+      --border-color: #cbd5e1;
+      --border-subtle: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --gold: #d97706;
+      --gold-bg: #fef3c7;
+      --gold-border: #f59e0b;
+      --danger: #ef4444;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 16px rgba(15, 23, 42, 0.1);
+      --shadow-drag: 0 14px 28px rgba(15, 23, 42, 0.18);
+      --toolbar-bg: rgba(255, 255, 255, 0.9);
+      --modal-backdrop: rgba(15, 23, 42, 0.45);
+    }
+
+    body.dark {
+      --bg-canvas: #0b1120;
+      --bg-dot: #1e293b;
+      --bg-sidebar: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-hover: #334155;
+      --bg-input: #1e293b;
+      --border-color: #334155;
+      --border-subtle: #1e293b;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #64748b;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.2);
+      --gold: #fbbf24;
+      --gold-bg: rgba(245, 158, 11, 0.15);
+      --gold-border: #d97706;
+      --danger: #f87171;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.45);
+      --shadow-drag: 0 16px 32px rgba(0, 0, 0, 0.6);
+      --toolbar-bg: rgba(15, 23, 42, 0.88);
+      --modal-backdrop: rgba(0, 0, 0, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* =========================================
+       LAYOUT (DESKTOP SIDE-BY-SIDE, MOBILE STACKED)
+       ========================================= */
+    .app-container {
+      display: flex;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* Main Workspace Canvas */
+    .workspace {
+      position: relative;
+      flex: 1;
+      height: 100%;
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(var(--bg-dot) 1.5px, transparent 1.5px);
+      background-size: 26px 26px;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    /* Branding Header */
+    .brand-header {
+      position: absolute;
+      top: 16px;
+      left: 18px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .brand-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+    }
+
+    .brand-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #ffffff;
+      letter-spacing: 0.02em;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
+    }
+
+    /* Empty Workspace Helper Hint */
+    .workspace-empty-hint {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      pointer-events: none;
+      color: var(--text-muted);
+      transition: opacity 0.3s ease;
+      padding: 0 20px;
+    }
+
+    .workspace-empty-hint h2 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-secondary);
+    }
+
+    .workspace-empty-hint p {
+      font-size: 0.85rem;
+    }
+
+    /* Floating Bottom-Left Toolbar */
+    .toolbar {
+      position: absolute;
+      bottom: 18px;
+      left: 18px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px;
+      border-radius: 14px;
+      background: var(--toolbar-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-md);
+    }
+
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      min-width: 38px;
+      padding: 0 11px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .tool-btn:hover {
+      background: var(--bg-card-hover);
+      color: var(--text-primary);
+    }
+
+    .tool-btn:active {
+      transform: scale(0.94);
+    }
+
+    .tool-btn.danger:hover {
+      background: rgba(239, 68, 68, 0.12);
+      color: var(--danger);
+    }
+
+    .tool-btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    /* =========================================
+       SIDEBAR (DISCOVERIES PANEL)
+       ========================================= */
+    .sidebar {
+      width: 340px;
+      height: 100%;
+      background: var(--bg-sidebar);
+      border-left: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      z-index: 40;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .sidebar.delete-hover {
+      background: rgba(239, 68, 68, 0.08);
+      border-left-color: var(--danger);
+    }
+
+    .sidebar-header {
+      padding: 14px 14px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stats-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .stats-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .stats-pill.gold {
+      background: var(--gold-bg);
+      border-color: var(--gold-border);
+      color: var(--gold);
+    }
+
+    .search-box {
+      position: relative;
+      width: 100%;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 32px 0 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      user-select: text;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 2px 5px;
+      display: none;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .filter-btn {
+      flex: 1;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--border-color);
+      color: var(--text-primary);
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .sidebar-items {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 8px;
+      overscroll-behavior: contain;
+    }
+
+    .sidebar-items::-webkit-scrollbar {
+      width: 6px;
+    }
+    .sidebar-items::-webkit-scrollbar-thumb {
+      background: var(--border-color);
+      border-radius: 999px;
+    }
+
+    /* =========================================
+       ELEMENT PILLS (SIDEBAR & CANVAS)
+       ========================================= */
+    .item-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      font-size: 0.92rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+      cursor: grab;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+      white-space: nowrap;
+      touch-action: none;
+    }
+
+    .item-pill:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--accent);
+      background: var(--bg-card-hover);
+    }
+
+    .item-pill.first-discovery {
+      border-color: var(--gold-border);
+      background: linear-gradient(135deg, var(--bg-card), var(--gold-bg));
+    }
+
+    .item-pill .emoji {
+      font-size: 1.12rem;
+      line-height: 1;
+    }
+
+    .item-pill .fd-star {
+      font-size: 0.72rem;
+      color: var(--gold);
+      margin-left: -2px;
+    }
+
+    /* Canvas-Specific Placed Pill */
+    .canvas-item {
+      position: absolute;
+      z-index: 10;
+      padding: 9px 15px;
+      font-size: 0.96rem;
+      user-select: none;
+      will-change: transform, left, top;
+    }
+
+    .canvas-item.dragging {
+      cursor: grabbing;
+      z-index: 1000 !important;
+      transform: scale(1.07);
+      box-shadow: var(--shadow-drag);
+      border-color: var(--accent);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .canvas-item.combine-target {
+      transform: scale(1.09);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft), var(--shadow-md);
+    }
+
+    .canvas-item.pop-in {
+      animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.4); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* =========================================
+       PARTICLES & TOAST NOTIFICATIONS
+       ========================================= */
+    .sparkle-particle {
+      position: absolute;
+      pointer-events: none;
+      z-index: 900;
+      font-size: 1rem;
+      animation: particleBurst 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes particleBurst {
+      0% {
+        transform: translate(-50%, -50%) scale(0.6);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.25) rotate(var(--rot));
+        opacity: 0;
+      }
+    }
+
+    .toast-container {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+      width: max-content;
+      max-width: 92vw;
+    }
+
+    .toast {
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: toastIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .toast.gold {
+      background: linear-gradient(135deg, #fffbeb, #fef3c7);
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    body.dark .toast.gold {
+      background: linear-gradient(135deg, #451a03, #78350f);
+      border-color: #f59e0b;
+      color: #fde68a;
+    }
+
+    .toast.fade-out {
+      animation: toastOut 0.25s ease forwards;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(-14px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes toastOut {
+      from { opacity: 1; transform: translateY(0) scale(1); }
+      to { opacity: 0; transform: translateY(-10px) scale(0.95); }
+    }
+
+    /* =========================================
+       CUSTOM CONFIRMATION MODAL
+       ========================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 3000;
+      background: var(--modal-backdrop);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: var(--shadow-drag);
+      animation: popIn 0.2s ease;
+    }
+
+    .modal-card h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .modal-card p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      background: var(--bg-sidebar);
+      color: var(--text-primary);
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover {
+      opacity: 0.9;
+      background: var(--danger);
+    }
+
+    /* =========================================
+       MOBILE RESPONSIVE LAYOUT (BOTTOM DRAWER)
+       ========================================= */
+    @media (max-width: 768px) {
+      .app-container {
+        flex-direction: column;
+      }
+
+      .workspace {
+        flex: 1;
+        min-height: 52%;
+      }
+
+      .brand-header {
+        top: 12px;
+        left: 12px;
+      }
+
+      .brand-title {
+        font-size: 1.12rem;
+      }
+
+      .toolbar {
+        bottom: 12px;
+        left: 12px;
+        gap: 4px;
+        padding: 5px;
+      }
+
+      .tool-btn {
+        height: 36px;
+        min-width: 36px;
+        padding: 0 8px;
+      }
+
+      .tool-btn .btn-label {
+        display: none;
+      }
+
+      .sidebar {
+        width: 100%;
+        height: 44%;
+        min-height: 230px;
+        border-left: none;
+        border-top: 1px solid var(--border-color);
+        box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.08);
+      }
+
+      .sidebar-header {
+        padding: 10px 12px 8px;
+        gap: 8px;
+      }
+
+      .sidebar-items {
+        padding: 10px;
+        gap: 7px;
+      }
+
+      .item-pill {
+        padding: 7px 11px;
+        font-size: 0.86rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- MAIN CRAFTING WORKSPACE -->
+    <main class="workspace" id="workspace">
+      <div class="brand-header">
+        <span class="brand-title">Infinite Craft</span>
+        <span class="brand-badge">Game with Prince</span>
+      </div>
+
+      <div class="workspace-empty-hint" id="emptyHint">
+        <h2>Drag &amp; Drop elements to craft!</h2>
+        <p>Combine two items together • Double-tap to duplicate • Drag to sidebar to remove</p>
+      </div>
+
+      <!-- FLOATING TOOLBAR -->
+      <div class="toolbar" aria-label="Workspace Controls">
+        <button class="tool-btn" id="btnClear" title="Clear Canvas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          <span class="btn-label">Clear</span>
+        </button>
+
+        <button class="tool-btn" id="btnHint" title="Get a Crafting Hint">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+          <span class="btn-label">Hint</span>
+        </button>
+
+        <button class="tool-btn" id="btnSound" title="Toggle Sound">
+          <svg id="iconSoundOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg id="iconSoundOff" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+
+        <button class="tool-btn" id="btnTheme" title="Toggle Dark Mode">
+          <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="iconSun" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+
+        <button class="tool-btn danger" id="btnReset" title="Reset All Progress">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+      </div>
+    </main>
+
+    <!-- SIDEBAR / DISCOVERY TRAY -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="stats-row">
+          <span class="stats-pill" id="statTotal">🧩 4 Discovered</span>
+          <span class="stats-pill gold" id="statFirst">✨ 0 First</span>
+        </div>
+
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" class="search-input" id="searchInput" placeholder="Search elements..." autocomplete="off" />
+          <button class="search-clear" id="searchClear" title="Clear search">&times;</button>
+        </div>
+
+        <div class="filter-row">
+          <button class="filter-btn active" data-sort="newest">Newest</button>
+          <button class="filter-btn" data-sort="az">A – Z</button>
+          <button class="filter-btn" data-sort="first">✨ First</button>
+        </div>
+      </div>
+
+      <div class="sidebar-items" id="sidebarItems"></div>
+    </aside>
+  </div>
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- RESET CONFIRMATION MODAL -->
+  <div class="modal-overlay" id="resetModal">
+    <div class="modal-card">
+      <h3>Reset All Progress?</h3>
+      <p>This will clear the canvas and reset your discoveries back to the 4 starting elements (Water, Fire, Wind, Earth).</p>
+      <div class="modal-actions">
+        <button class="btn" id="btnCancelReset">Cancel</button>
+        <button class="btn btn-danger" id="btnConfirmReset">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================
+       INFINITE CRAFT — GAME WITH PRINCE
+       Complete Offline-Ready Crafting Engine + Procedural Fusion
+       ============================================================ */
+    (function () {
+      'use strict';
+
+      // ---------- 1. STARTING ELEMENTS ----------
+      const STARTER_ELEMENTS = [
+        { name: 'Water', emoji: '💧', firstDiscovery: false, order: 1 },
+        { name: 'Fire',  emoji: '🔥', firstDiscovery: false, order: 2 },
+        { name: 'Wind',  emoji: '💨', firstDiscovery: false, order: 3 },
+        { name: 'Earth', emoji: '🌍', firstDiscovery: false, order: 4 }
+      ];
+
+      // ---------- 2. COMPREHENSIVE RECIPE DICTIONARY (190+ COMBOS) ----------
+      // Format: [ItemA, ItemB, ResultName, ResultEmoji]
+      const RAW_RECIPES = [
+        // Core Nature & Elements
+        ['Water', 'Fire', 'Steam', '💨'],
+        ['Water', 'Earth', 'Plant', '🌱'],
+        ['Fire', 'Earth', 'Lava', '🌋'],
+        ['Wind', 'Earth', 'Dust', '🌫️'],
+        ['Water', 'Wind', 'Wave', '🌊'],
+        ['Fire', 'Wind', 'Smoke', '💨'],
+        ['Water', 'Water', 'Lake', '🏞️'],
+        ['Lake', 'Lake', 'Ocean', '🌊'],
+        ['Fire', 'Fire', 'Volcano', '🌋'],
+        ['Earth', 'Earth', 'Mountain', '⛰️'],
+        ['Wind', 'Wind', 'Tornado', '🌪️'],
+        ['Lava', 'Water', 'Stone', '🪨'],
+        ['Lava', 'Wind', 'Obsidian', '🖤'],
+        ['Stone', 'Wind', 'Sand', '🏖️'],
+        ['Stone', 'Water', 'Pebble', '🪨'],
+        ['Fire', 'Sand', 'Glass', '🪟'],
+        ['Water', 'Dust', 'Mud', '🟤'],
+        ['Mud', 'Fire', 'Brick', '🧱'],
+        ['Brick', 'Brick', 'Wall', '🧱'],
+        ['Wall', 'Wall', 'House', '🏠'],
+        ['House', 'House', 'Village', '🏘️'],
+        ['Village', 'Village', 'City', '🏙️'],
+        ['City', 'City', 'Country', '🗺️'],
+        ['Plant', 'Plant', 'Tree', '🌳'],
+        ['Tree', 'Tree', 'Forest', '🌲'],
+        ['Tree', 'Fire', 'Charcoal', '🪨'],
+        ['Plant', 'Fire', 'Ash', '🌫️'],
+        ['Plant', 'Water', 'Swamp', '🐊'],
+        ['Plant', 'Wind', 'Dandelion', '🌼'],
+        ['Plant', 'Earth', 'Flower', '🌸'],
+        ['Flower', 'Water', 'Lotus', '🪷'],
+        ['Steam', 'Wind', 'Cloud', '☁️'],
+        ['Cloud', 'Water', 'Rain', '🌧️'],
+        ['Cloud', 'Fire', 'Lightning', '⚡'],
+        ['Rain', 'Fire', 'Rainbow', '🌈'],
+        ['Rain', 'Wind', 'Storm', '⛈️'],
+        ['Water', 'Cloud', 'Snow', '❄️'],
+        ['Snow', 'Snow', 'Ice', '🧊'],
+        ['Ice', 'Mountain', 'Glacier', '🏔️'],
+        ['Ice', 'Fire', 'Water', '💧'],
+        ['Mountain', 'Fire', 'Volcano', '🌋'],
+        ['Ocean', 'Wind', 'Tsunami', '🌊'],
+        ['Sand', 'Sand', 'Desert', '🏜️'],
+        ['Desert', 'Plant', 'Cactus', '🌵'],
+        ['Desert', 'Water', 'Oasis', '🌴'],
+        ['Earth', 'Lightning', 'Life', '🧬'],
+        ['Swamp', 'Lightning', 'Life', '🧬'],
+        ['Life', 'Earth', 'Human', '🧑'],
+        ['Life', 'Water', 'Fish', '🐟'],
+        ['Life', 'Wind', 'Bird', '🐦'],
+        ['Life', 'Plant', 'Animal', '🐾'],
+        ['Life', 'Fire', 'Phoenix', '🐦‍🔥'],
+        ['Life', 'Stone', 'Golem', '🗿'],
+
+        // Materials, Tools & Civilization
+        ['Stone', 'Fire', 'Metal', '⚙️'],
+        ['Metal', 'Fire', 'Sword', '⚔️'],
+        ['Metal', 'Wind', 'Airplane', '✈️'],
+        ['Metal', 'Water', 'Rust', '🟠'],
+        ['Metal', 'Lightning', 'Electricity', '⚡'],
+        ['Metal', 'Human', 'Robot', '🤖'],
+        ['Metal', 'Earth', 'Gold', '🪙'],
+        ['Gold', 'Human', 'King', '👑'],
+        ['King', 'House', 'Castle', '🏰'],
+        ['King', 'Human', 'Prince', '🤴'],
+        ['Stone', 'Human', 'Statue', '🗽'],
+        ['Tree', 'Human', 'Wood', '🪵'],
+        ['Wood', 'Fire', 'Campfire', '🔥'],
+        ['Wood', 'Water', 'Boat', '⛵'],
+        ['Boat', 'Metal', 'Ship', '🚢'],
+        ['Wood', 'Stone', 'Tool', '🛠️'],
+        ['Wood', 'Plant', 'Paper', '📄'],
+        ['Paper', 'Paper', 'Book', '📖'],
+        ['Book', 'Human', 'Wizard', '🧙'],
+        ['Book', 'House', 'Library', '📚'],
+        ['Glass', 'Sand', 'Hourglass', '⏳'],
+        ['Glass', 'Lightning', 'Lightbulb', '💡'],
+        ['Glass', 'Human', 'Glasses', '👓'],
+        ['Glass', 'Water', 'Aquarium', '🐠'],
+        ['Stone', 'Lightning', 'Battery', '🔋'],
+        ['Sand', 'Electricity', 'Silicon', '💾'],
+        ['Silicon', 'Electricity', 'Computer', '💻'],
+        ['Computer', 'Human', 'Gamer', '🎮'],
+        ['Computer', 'Computer', 'Internet', '🌐'],
+        ['Internet', 'Gamer', 'Game', '🕹️'],
+        ['Game', 'Prince', 'Game with Prince', '👑'],
+        ['Computer', 'Robot', 'AI', '🧠'],
+        ['AI', 'Game', 'Infinite Craft', '✨'],
+        ['Electricity', 'Glass', 'Phone', '📱'],
+        ['Phone', 'Internet', 'Smartphone', '📱'],
+        ['Smartphone', 'Game', 'Mobile Game', '🎮'],
+        ['Metal', 'Wheel', 'Car', '🚗'],
+        ['Wood', 'Wind', 'Wheel', '🛞'],
+        ['Car', 'Electricity', 'Tesla', '⚡'],
+        ['Car', 'Fire', 'Rocket', '🚀'],
+        ['Rocket', 'Human', 'Astronaut', '👨‍🚀'],
+
+        // Space & Cosmos
+        ['Fire', 'Cloud', 'Sun', '☀️'],
+        ['Sun', 'Water', 'Rainbow', '🌈'],
+        ['Sun', 'Earth', 'Day', '🌞'],
+        ['Stone', 'Cloud', 'Moon', '🌙'],
+        ['Moon', 'Earth', 'Night', '🌃'],
+        ['Night', 'Fire', 'Star', '⭐'],
+        ['Star', 'Star', 'Galaxy', '🌌'],
+        ['Galaxy', 'Galaxy', 'Universe', '🪐'],
+        ['Star', 'Gravity', 'Black Hole', '🕳️'],
+        ['Earth', 'Moon', 'Gravity', '🍎'],
+        ['Star', 'Fire', 'Supernova', '💥'],
+        ['Rocket', 'Moon', 'Moon Landing', '🚩'],
+        ['Planet', 'Life', 'Alien', '👽'],
+        ['Earth', 'Star', 'Planet', '🪐'],
+        ['Sun', 'Flower', 'Sunflower', '🌻'],
+
+        // Fantasy & Pop Culture
+        ['Fire', 'Bird', 'Phoenix', '🐦‍🔥'],
+        ['Fire', 'Animal', 'Dragon', '🐉'],
+        ['Dragon', 'Human', 'Dragon Slayer', '⚔️'],
+        ['Wizard', 'Fire', 'Fireball', '☄️'],
+        ['Wizard', 'Castle', 'Hogwarts', '🏰'],
+        ['Human', 'Bat', 'Batman', '🦇'],
+        ['Animal', 'Night', 'Bat', '🦇'],
+        ['Human', 'Spider', 'Spider-Man', '🕷️'],
+        ['Animal', 'Wall', 'Spider', '🕷️'],
+        ['Human', 'Lightning', 'Flash', '⚡'],
+        ['Human', 'Metal', 'Iron Man', '🦾'],
+        ['Human', 'Ice', 'Snowman', '⛄'],
+        ['Human', 'Water', 'Mermaid', '🧜‍♀️'],
+        ['Human', 'Death', 'Ghost', '👻'],
+        ['Human', 'Time', 'Old Man', '👴'],
+        ['Hourglass', 'Human', 'Time', '⏰'],
+        ['Life', 'Time', 'Death', '💀'],
+        ['Ghost', 'House', 'Haunted House', '🏚️'],
+        ['Dragon', 'Ice', 'Ice Dragon', '❄️'],
+        ['Robot', 'Dragon', 'Mecha Dragon', '🤖'],
+        ['Cat', 'Internet', 'Meme', '😂'],
+        ['Animal', 'House', 'Cat', '🐱'],
+        ['Animal', 'Human', 'Dog', '🐶'],
+        ['Dog', 'Fire', 'Hot Dog', '🌭'],
+        ['Fish', 'Human', 'Sushi', '🍣'],
+
+        // Food & Drinks
+        ['Plant', 'Sun', 'Wheat', '🌾'],
+        ['Wheat', 'Stone', 'Flour', '🥣'],
+        ['Flour', 'Water', 'Dough', '🥟'],
+        ['Dough', 'Fire', 'Bread', '🍞'],
+        ['Bread', 'Fire', 'Toast', '🍞'],
+        ['Animal', 'Plant', 'Cow', '🐄'],
+        ['Cow', 'Human', 'Milk', '🥛'],
+        ['Milk', 'Time', 'Cheese', '🧀'],
+        ['Dough', 'Cheese', 'Pizza', '🍕'],
+        ['Bread', 'Cheese', 'Sandwich', '🥪'],
+        ['Milk', 'Ice', 'Ice Cream', '🍦'],
+        ['Plant', 'Water', 'Tea', '🍵'],
+        ['Tea', 'Milk', 'Chai', '☕'],
+        ['Tea', 'Steam', 'Chai', '☕'],
+        ['Chai', 'Rain', 'Pakora', '🧆'],
+        ['Dough', 'Potato', 'Samosa', '🥟'],
+        ['Earth', 'Plant', 'Potato', '🥔'],
+        ['Potato', 'Fire', 'French Fries', '🍟'],
+        ['Potato', 'Knife', 'Chips', '🥔'],
+        ['Fire', 'Water', 'Coffee', '☕'],
+        ['Coffee', 'Milk', 'Latte', '🥛'],
+        ['Fruit', 'Water', 'Juice', '🧃'],
+        ['Tree', 'Sun', 'Fruit', '🍎'],
+        ['Fruit', 'Sugar', 'Jam', '🍓'],
+        ['Plant', 'Fire', 'Sugar', '🍬'],
+        ['Sugar', 'Milk', 'Chocolate', '🍫'],
+        ['Chocolate', 'Bread', 'Cake', '🎂'],
+        ['Flour', 'Sugar', 'Cookie', '🍪'],
+
+        // Indian Culture & Special Combos
+        ['Country', 'Lotus', 'India', '🇮🇳'],
+        ['Country', 'Chai', 'India', '🇮🇳'],
+        ['India', 'Castle', 'Taj Mahal', '🕌'],
+        ['India', 'Love', 'Taj Mahal', '🕌'],
+        ['Human', 'Human', 'Love', '❤️'],
+        ['India', 'Game', 'Cricket', '🏏'],
+        ['Wood', 'Ball', 'Cricket', '🏏'],
+        ['Rubber', 'Wind', 'Ball', '⚽'],
+        ['Tree', 'Mud', 'Rubber', '🛞'],
+        ['Cricket', 'King', 'Virat Kohli', '🏏'],
+        ['Cricket', 'Star', 'MS Dhoni', '🏏'],
+        ['India', 'Movie', 'Bollywood', '🎬'],
+        ['Human', 'Camera', 'Movie', '🎬'],
+        ['Glass', 'Lightbulb', 'Camera', '📷'],
+        ['India', 'Fire', 'Diwali', '🪔'],
+        ['India', 'Rainbow', 'Holi', '🎨'],
+        ['India', 'Food', 'Biryani', '🍛'],
+        ['India', 'Bread', 'Naan', '🫓'],
+        ['India', 'Samosa', 'Street Food', '🥟'],
+        ['India', 'Music', 'Tabla', '🥁'],
+        ['Wind', 'Human', 'Music', '🎵'],
+        ['Music', 'Fire', 'Rock', '🎸'],
+        ['Music', 'Computer', 'EDM', '🎧'],
+        ['India', 'Mountain', 'Himalayas', '🏔️'],
+        ['India', 'River', 'Ganga', '🌊'],
+        ['Lake', 'Mountain', 'River', '🏞️'],
+        ['India', 'Astronaut', 'ISRO', '🚀'],
+        ['ISRO', 'Moon', 'Chandrayaan', '🛰️']
+      ];
+
+      // Build fast order-independent lookup map
+      const RECIPE_MAP = new Map();
+      function makeKey(a, b) {
+        return [a.toLowerCase(), b.toLowerCase()].sort().join('|');
+      }
+      for (const [a, b, res, emoji] of RAW_RECIPES) {
+        RECIPE_MAP.set(makeKey(a, b), { name: res, emoji });
+      }
+
+      // ---------- 3. DETERMINISTIC PROCEDURAL FALLBACK ENGINE ----------
+      // Ensures ANY two items can combine into something creative & fun!
+      const ELEMENT_MODIFIERS = {
+        'Fire': { prefix: 'Blazing', emoji: '🔥' },
+        'Water': { prefix: 'Aqua', emoji: '💧' },
+        'Ice': { prefix: 'Frozen', emoji: '❄️' },
+        'Wind': { prefix: 'Aero', emoji: '💨' },
+        'Earth': { prefix: 'Terra', emoji: '🌍' },
+        'Lightning': { prefix: 'Volt', emoji: '⚡' },
+        'Gold': { prefix: 'Golden', emoji: '✨' },
+        'Metal': { prefix: 'Iron', emoji: '⚙️' },
+        'Lava': { prefix: 'Magma', emoji: '🌋' },
+        'Shadow': { prefix: 'Shadow', emoji: '🌑' },
+        'Night': { prefix: 'Dark', emoji: '🌙' },
+        'Sun': { prefix: 'Solar', emoji: '☀️' },
+        'Moon': { prefix: 'Lunar', emoji: '🌙' },
+        'Star': { prefix: 'Cosmic', emoji: '⭐' },
+        'Galaxy': { prefix: 'Galactic', emoji: '🌌' },
+        'Robot': { prefix: 'Cyber', emoji: '🤖' },
+        'Computer': { prefix: 'Digital', emoji: '💻' },
+        'AI': { prefix: 'Smart', emoji: '🧠' },
+        'Ghost': { prefix: 'Phantom', emoji: '👻' },
+        'Dragon': { prefix: 'Draco', emoji: '🐉' },
+        'King': { prefix: 'Royal', emoji: '👑' },
+        'Prince': { prefix: 'Princely', emoji: '🤴' },
+        'Wizard': { prefix: 'Magic', emoji: '🧙' },
+        'Rainbow': { prefix: 'Neon', emoji: '🌈' },
+        'Time': { prefix: 'Ancient', emoji: '⏳' },
+        'Love': { prefix: 'Lovely', emoji: '❤️' },
+        'India': { prefix: 'Desi', emoji: '🇮🇳' },
+        'Chai': { prefix: 'Masala', emoji: '☕' },
+        'Game': { prefix: 'Pixel', emoji: '🎮' }
+      };
+
+      const FALLBACK_EMOJIS = ['✨', '🌀', '🔮', '🌟', '⚡', '🧩', '🧪', '🎭', '🛸', '💎', '🔥', '🌊', '🌈', '🎯'];
+
+      function hashString(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return Math.abs(h);
+      }
+
+      function generateProceduralCombo(itemA, itemB) {
+        // Same item + Same item -> Mega / Super / Ultra
+        if (itemA.name === itemB.name) {
+          const base = itemA.name;
+          if (base.startsWith('Mega ')) return { name: 'Ultra ' + base.slice(5), emoji: itemA.emoji, procedural: true };
+          if (base.startsWith('Ultra ')) return { name: 'Infinity ' + base.slice(6), emoji: '♾️', procedural: true };
+          if (base.startsWith('Infinity ')) return { name: 'Omega ' + base.slice(9), emoji: '🌌', procedural: true };
+          return { name: 'Mega ' + base, emoji: itemA.emoji, procedural: true };
+        }
+
+        // Check if either item is a known thematic modifier
+        if (ELEMENT_MODIFIERS[itemA.name] && !itemB.name.includes(ELEMENT_MODIFIERS[itemA.name].prefix)) {
+          const mod = ELEMENT_MODIFIERS[itemA.name];
+          const cleanB = itemB.name.split(' ').slice(-2).join(' ');
+          return { name: `${mod.prefix} ${cleanB}`, emoji: itemB.emoji || mod.emoji, procedural: true };
+        }
+        if (ELEMENT_MODIFIERS[itemB.name] && !itemA.name.includes(ELEMENT_MODIFIERS[itemB.name].prefix)) {
+          const mod = ELEMENT_MODIFIERS[itemB.name];
+          const cleanA = itemA.name.split(' ').slice(-2).join(' ');
+          return { name: `${mod.prefix} ${cleanA}`, emoji: itemA.emoji || mod.emoji, procedural: true };
+        }
+
+        // Smart compound naming (keep names concise, max 2-3 words)
+        const sorted = [itemA, itemB].sort((x, y) => x.name.localeCompare(y.name));
+        const wordA = sorted[0].name.split(' ')[0];
+        const wordB = sorted[1].name.split(' ').slice(-1)[0];
+        const h = hashString(sorted[0].name + '|' + sorted[1].name);
+
+        let name;
+        if (wordA.toLowerCase() === wordB.toLowerCase()) {
+          name = `Super ${wordA}`;
+        } else if (h % 3 === 0) {
+          name = `${wordA} ${wordB}`;
+        } else if (h % 3 === 1) {
+          name = `${wordB} ${wordA}`;
+        } else {
+          // Fun portmanteau for short words
+          if (wordA.length >= 4 && wordB.length >= 4) {
+            const partA = wordA.slice(0, Math.ceil(wordA.length / 2));
+            const partB = wordB.slice(Math.floor(wordB.length / 2)).toLowerCase();
+            name = partA + partB;
+          } else {
+            name = `${wordA}-${wordB}`;
+          }
+        }
+
+        const emoji = (h % 2 === 0 ? sorted[0].emoji : sorted[1].emoji) || FALLBACK_EMOJIS[h % FALLBACK_EMOJIS.length];
+        return { name, emoji, procedural: true };
+      }
+
+      // ---------- 4. WEB AUDIO API SOUND ENGINE ----------
+      let audioCtx = null;
+      function getAudioContext() {
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) audioCtx = new AudioContext();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      }
+
+      function playSound(type) {
+        if (!state.soundEnabled) return;
+        const ctx = getAudioContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+
+        if (type === 'pop') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(580, now + 0.08);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        } else if (type === 'combine') {
+          [440, 554.37, 659.25].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.04);
+            gain.gain.setValueAtTime(0.1, now + i * 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.04 + 0.22);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.04);
+            osc.stop(now + i * 0.04 + 0.23);
+          });
+        } else if (type === 'firstDiscovery') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.065);
+            gain.gain.setValueAtTime(0.13, now + i * 0.065);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.065 + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.065);
+            osc.stop(now + i * 0.065 + 0.36);
+          });
+        } else if (type === 'delete') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(260, now);
+          osc.frequency.exponentialRampToValueAtTime(120, now + 0.1);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.11);
+        }
+      }
+
+      // ---------- 5. STATE & PERSISTENCE ----------
+      const STORAGE_KEY = 'infinite_craft_gwp_v1';
+
+      const state = {
+        discovered: [],      // Array of { name, emoji, firstDiscovery, order }
+        canvasItems: [],     // Array of { id, name, emoji, firstDiscovery, x, y, el }
+        nextCanvasId: 1,
+        zIndexCounter: 10,
+        sortMode: 'newest',  // 'newest' | 'az' | 'first'
+        searchQuery: '',
+        soundEnabled: true,
+        darkMode: false
+      };
+
+      function loadState() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          if (saved && Array.isArray(saved.discovered) && saved.discovered.length >= 4) {
+            state.discovered = saved.discovered;
+            state.soundEnabled = saved.soundEnabled !== undefined ? saved.soundEnabled : true;
+            state.darkMode = !!saved.darkMode;
+          } else {
+            state.discovered = STARTER_ELEMENTS.map(e => ({ ...e }));
+          }
+        } catch (err) {
+          state.discovered = STARTER_ELEMENTS.map(e => ({ ...e }));
+        }
+        applyTheme();
+        updateSoundIcon();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            discovered: state.discovered,
+            soundEnabled: state.soundEnabled,
+            darkMode: state.darkMode
+          }));
+        } catch (err) {
+          // Ignore storage quota errors
+        }
+      }
+
+      // ---------- 6. DOM REFERENCES ----------
+      const workspaceEl = document.getElementById('workspace');
+      const emptyHintEl = document.getElementById('emptyHint');
+      const sidebarEl = document.getElementById('sidebar');
+      const sidebarItemsEl = document.getElementById('sidebarItems');
+      const searchInputEl = document.getElementById('searchInput');
+      const searchClearEl = document.getElementById('searchClear');
+      const statTotalEl = document.getElementById('statTotal');
+      const statFirstEl = document.getElementById('statFirst');
+      const toastContainerEl = document.getElementById('toastContainer');
+      const resetModalEl = document.getElementById('resetModal');
+
+      // ---------- 7. UI HELPERS (TOASTS, PARTICLES, THEME) ----------
+      function showToast(message, isGold = false) {
+        const toast = document.createElement('div');
+        toast.className = 'toast' + (isGold ? ' gold' : '');
+        toast.textContent = message;
+        toastContainerEl.appendChild(toast);
+
+        setTimeout(() => {
+          toast.classList.add('fade-out');
+          setTimeout(() => toast.remove(), 260);
+        }, 2400);
+      }
+
+      function spawnParticles(x, y, isGold = false) {
+        const symbols = isGold ? ['✨', '⭐', '🌟', '💫', '👑'] : ['✨', '💫', '⭐', '⚡'];
+        const count = isGold ? 12 : 7;
+        for (let i = 0; i < count; i++) {
+          const p = document.createElement('span');
+          p.className = 'sparkle-particle';
+          p.textContent = symbols[i % symbols.length];
+          const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.4 - 0.2);
+          const dist = (isGold ? 55 : 38) + Math.random() * 35;
+          p.style.left = x + 'px';
+          p.style.top = y + 'px';
+          p.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+          p.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+          p.style.setProperty('--rot', (Math.random() * 180 - 90) + 'deg');
+          workspaceEl.appendChild(p);
+          setTimeout(() => p.remove(), 680);
+        }
+      }
+
+      function applyTheme() {
+        document.body.classList.toggle('dark', state.darkMode);
+        document.getElementById('iconMoon').style.display = state.darkMode ? 'none' : 'block';
+        document.getElementById('iconSun').style.display = state.darkMode ? 'block' : 'none';
+      }
+
+      function updateSoundIcon() {
+        document.getElementById('iconSoundOn').style.display = state.soundEnabled ? 'block' : 'none';
+        document.getElementById('iconSoundOff').style.display = state.soundEnabled ? 'none' : 'block';
+      }
+
+      function updateEmptyHint() {
+        emptyHintEl.style.opacity = state.canvasItems.length === 0 ? '1' : '0';
+      }
+
+      // ---------- 8. SIDEBAR RENDERING ----------
+      function renderSidebar() {
+        const total = state.discovered.length;
+        const firstCount = state.discovered.filter(d => d.firstDiscovery).length;
+        statTotalEl.textContent = `🧩 ${total} Discovered`;
+        statFirstEl.textContent = `✨ ${firstCount} First`;
+
+        const q = state.searchQuery.trim().toLowerCase();
+        let list = state.discovered.filter(item => {
+          if (state.sortMode === 'first' && !item.firstDiscovery) return false;
+          if (q && !item.name.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        if (state.sortMode === 'az') {
+          list.sort((a, b) => a.name.localeCompare(b.name));
+        } else {
+          // Newest first (highest order first)
+          list.sort((a, b) => b.order - a.order);
+        }
+
+        sidebarItemsEl.innerHTML = '';
+
+        if (list.length === 0) {
+          const empty = document.createElement('div');
+          empty.style.cssText = 'width:100%;text-align:center;padding:24px 10px;color:var(--text-muted);font-size:0.85rem;';
+          empty.textContent = state.sortMode === 'first'
+            ? 'No First Discoveries yet. Try weird combinations!'
+            : 'No matching elements found.';
+          sidebarItemsEl.appendChild(empty);
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        for (const item of list) {
+          const pill = document.createElement('div');
+          pill.className = 'item-pill' + (item.firstDiscovery ? ' first-discovery' : '');
+          pill.innerHTML = `<span class="emoji">${item.emoji}</span><span>${item.name}</span>${item.firstDiscovery ? '<span class="fd-star">✨</span>' : ''}`;
+
+          // Pointer down: supports both quick click-to-spawn AND drag-from-sidebar
+          pill.addEventListener('pointerdown', (e) => handleSidebarPointerDown(e, item));
+          frag.appendChild(pill);
+        }
+        sidebarItemsEl.appendChild(frag);
+      }
+
+      // ---------- 9. CANVAS ITEM MANAGEMENT ----------
+      function spawnCanvasItem(itemData, x, y, animate = true) {
+        const id = state.nextCanvasId++;
+        const el = document.createElement('div');
+        el.className = 'item-pill canvas-item' + (itemData.firstDiscovery ? ' first-discovery' : '') + (animate ? ' pop-in' : '');
+        el.innerHTML = `<span class="emoji">${itemData.emoji}</span><span>${itemData.name}</span>${itemData.firstDiscovery ? '<span class="fd-star">✨</span>' : ''}`;
+        el.style.zIndex = ++state.zIndexCounter;
+        workspaceEl.appendChild(el);
+
+        // Clamp within workspace bounds
+        const wsRect = workspaceEl.getBoundingClientRect();
+        const elRect = el.getBoundingClientRect();
+        const clampedX = Math.max(10, Math.min(x - elRect.width / 2, wsRect.width - elRect.width - 10));
+        const clampedY = Math.max(54, Math.min(y - elRect.height / 2, wsRect.height - elRect.height - 64));
+
+        el.style.left = clampedX + 'px';
+        el.style.top = clampedY + 'px';
+
+        const obj = {
+          id,
+          name: itemData.name,
+          emoji: itemData.emoji,
+          firstDiscovery: !!itemData.firstDiscovery,
+          x: clampedX,
+          y: clampedY,
+          el,
+          lastTapTime: 0
+        };
+
+        state.canvasItems.push(obj);
+        updateEmptyHint();
+
+        // Pointer drag & double-tap
+        el.addEventListener('pointerdown', (e) => handleCanvasItemPointerDown(e, obj));
+        // Right-click to remove
+        el.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          removeCanvasItem(obj.id);
+          playSound('delete');
+        });
+
+        return obj;
+      }
+
+      function removeCanvasItem(id) {
+        const idx = state.canvasItems.findIndex(c => c.id === id);
+        if (idx !== -1) {
+          state.canvasItems[idx].el.remove();
+          state.canvasItems.splice(idx, 1);
+          updateEmptyHint();
+        }
+      }
+
+      function clearCanvas() {
+        for (const item of state.canvasItems) {
+          item.el.remove();
+        }
+        state.canvasItems = [];
+        updateEmptyHint();
+        playSound('delete');
+      }
+
+      // ---------- 10. DRAG & DROP ENGINE (MOUSE + TOUCH) ----------
+      let dragState = null;
+
+      function handleSidebarPointerDown(e, itemData) {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        const startX = e.clientX;
+        const startY = e.clientY;
+        let hasDragged = false;
+        let spawnedObj = null;
+
+        function onMove(ev) {
+          const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
+          if (!hasDragged && dist > 6) {
+            hasDragged = true;
+            const wsRect = workspaceEl.getBoundingClientRect();
+            spawnedObj = spawnCanvasItem(itemData, ev.clientX - wsRect.left, ev.clientY - wsRect.top, false);
+            playSound('pop');
+            startDraggingCanvasObj(spawnedObj, ev.clientX, ev.clientY);
+          }
+          if (hasDragged && dragState) {
+            updateDragPosition(ev.clientX, ev.clientY);
+          }
+        }
+
+        function onUp(ev) {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+
+          if (!hasDragged) {
+            // Quick click/tap on sidebar spawns neatly near center of workspace
+            const wsRect = workspaceEl.getBoundingClientRect();
+            const jitterX = (Math.random() - 0.5) * Math.min(180, wsRect.width * 0.45);
+            const jitterY = (Math.random() - 0.5) * Math.min(140, wsRect.height * 0.35);
+            spawnCanvasItem(itemData, wsRect.width / 2 + jitterX, wsRect.height / 2 + jitterY, true);
+            playSound('pop');
+          } else if (dragState) {
+            finishDrag(ev.clientX, ev.clientY);
+          }
+        }
+
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+      }
+
+      function handleCanvasItemPointerDown(e, obj) {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        e.stopPropagation();
+
+        // Double-click / Double-tap detection for duplication
+        const now = Date.now();
+        if (now - obj.lastTapTime < 300) {
+          obj.lastTapTime = 0;
+          const rect = obj.el.getBoundingClientRect();
+          const wsRect = workspaceEl.getBoundingClientRect();
+          spawnCanvasItem(
+            obj,
+            (rect.left - wsRect.left) + rect.width / 2 + 28,
+            (rect.top - wsRect.top) + rect.height / 2 + 28,
+            true
+          );
+          playSound('pop');
+          return;
+        }
+        obj.lastTapTime = now;
+
+        startDraggingCanvasObj(obj, e.clientX, e.clientY);
+
+        function onMove(ev) {
+          if (dragState) updateDragPosition(ev.clientX, ev.clientY);
+        }
+
+        function onUp(ev) {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          if (dragState) finishDrag(ev.clientX, ev.clientY);
+        }
+
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+      }
+
+      function startDraggingCanvasObj(obj, clientX, clientY) {
+        const rect = obj.el.getBoundingClientRect();
+        obj.el.style.zIndex = ++state.zIndexCounter;
+        obj.el.classList.add('dragging');
+        obj.el.classList.remove('pop-in');
+
+        dragState = {
+          obj,
+          offsetX: clientX - rect.left,
+          offsetY: clientY - rect.top,
+          hoveredTarget: null
+        };
+      }
+
+      function updateDragPosition(clientX, clientY) {
+        if (!dragState) return;
+        const { obj, offsetX, offsetY } = dragState;
+        const wsRect = workspaceEl.getBoundingClientRect();
+
+        const newX = clientX - wsRect.left - offsetX;
+        const newY = clientY - wsRect.top - offsetY;
+        obj.x = newX;
+        obj.y = newY;
+        obj.el.style.left = newX + 'px';
+        obj.el.style.top = newY + 'px';
+
+        // Check if hovering over sidebar (delete zone)
+        const sbRect = sidebarEl.getBoundingClientRect();
+        const overSidebar = clientX >= sbRect.left && clientX <= sbRect.right &&
+                            clientY >= sbRect.top && clientY <= sbRect.bottom;
+        sidebarEl.classList.toggle('delete-hover', overSidebar);
+
+        // Find overlapping target item on canvas
+        const target = overSidebar ? null : findOverlapTarget(obj);
+        if (dragState.hoveredTarget && dragState.hoveredTarget !== target) {
+          dragState.hoveredTarget.el.classList.remove('combine-target');
+        }
+        if (target) {
+          target.el.classList.add('combine-target');
+        }
+        dragState.hoveredTarget = target;
+      }
+
+      function finishDrag(clientX, clientY) {
+        if (!dragState) return;
+        const { obj, hoveredTarget } = dragState;
+        obj.el.classList.remove('dragging');
+        sidebarEl.classList.remove('delete-hover');
+
+        if (hoveredTarget) {
+          hoveredTarget.el.classList.remove('combine-target');
+        }
+
+        const sbRect = sidebarEl.getBoundingClientRect();
+        const overSidebar = clientX >= sbRect.left && clientX <= sbRect.right &&
+                            clientY >= sbRect.top && clientY <= sbRect.bottom;
+
+        dragState = null;
+
+        if (overSidebar) {
+          removeCanvasItem(obj.id);
+          playSound('delete');
+          return;
+        }
+
+        if (hoveredTarget) {
+          combineCanvasItems(obj, hoveredTarget);
+        }
+      }
+
+      function findOverlapTarget(draggedObj) {
+        const r1 = draggedObj.el.getBoundingClientRect();
+        const cx1 = r1.left + r1.width / 2;
+        const cy1 = r1.top + r1.height / 2;
+
+        let best = null;
+        let bestDist = Infinity;
+
+        for (const other of state.canvasItems) {
+          if (other.id === draggedObj.id) continue;
+          const r2 = other.el.getBoundingClientRect();
+
+          // Bounding box overlap check with slight generous padding
+          const pad = 4;
+          const overlaps = !(
+            r1.right + pad < r2.left ||
+            r1.left - pad > r2.right ||
+            r1.bottom + pad < r2.top ||
+            r1.top - pad > r2.bottom
+          );
+
+          if (overlaps) {
+            const cx2 = r2.left + r2.width / 2;
+            const cy2 = r2.top + r2.height / 2;
+            const d = Math.hypot(cx1 - cx2, cy1 - cy2);
+            if (d < bestDist) {
+              bestDist = d;
+              best = other;
+            }
+          }
+        }
+        return best;
+      }
+
+      // ---------- 11. COMBINATION LOGIC ----------
+      function combineCanvasItems(itemA, itemB) {
+        const wsRect = workspaceEl.getBoundingClientRect();
+        const rB = itemB.el.getBoundingClientRect();
+        const spawnX = (rB.left - wsRect.left) + rB.width / 2;
+        const spawnY = (rB.top - wsRect.top) + rB.height / 2;
+
+        // Look up recipe or generate procedural fusion
+        const key = makeKey(itemA.name, itemB.name);
+        let result = RECIPE_MAP.get(key);
+        let isProcedural = false;
+
+        if (!result) {
+          result = generateProceduralCombo(itemA, itemB);
+          isProcedural = true;
+        }
+
+        // Check if already discovered
+        let existing = state.discovered.find(d => d.name.toLowerCase() === result.name.toLowerCase());
+        let isNewDiscovery = false;
+        let isFirstDiscovery = false;
+
+        if (!existing) {
+          isNewDiscovery = true;
+          // Procedural fusions & special easter eggs earn the golden "First Discovery" badge!
+          isFirstDiscovery = isProcedural || result.name === 'Game with Prince' || result.name === 'Infinite Craft';
+          existing = {
+            name: result.name,
+            emoji: result.emoji,
+            firstDiscovery: isFirstDiscovery,
+            order: state.discovered.length + 1
+          };
+          state.discovered.push(existing);
+          saveState();
+          renderSidebar();
+        }
+
+        // Remove the two combined items and spawn the new one
+        removeCanvasItem(itemA.id);
+        removeCanvasItem(itemB.id);
+        spawnCanvasItem(existing, spawnX, spawnY, true);
+
+        // Feedback: particles, sound, toast
+        spawnParticles(spawnX, spawnY, isFirstDiscovery || existing.firstDiscovery);
+
+        if (isFirstDiscovery) {
+          playSound('firstDiscovery');
+          showToast(`✨ First Discovery! ${existing.emoji} ${existing.name}`, true);
+        } else if (isNewDiscovery) {
+          playSound('combine');
+          showToast(`New Discovery: ${existing.emoji} ${existing.name}`);
+        } else {
+          playSound('combine');
+        }
+      }
+
+      // ---------- 12. HINT SYSTEM ----------
+      function showHint() {
+        const unlockedNames = new Set(state.discovered.map(d => d.name.toLowerCase()));
+        const possibleHints = [];
+
+        for (const [a, b, res] of RAW_RECIPES) {
+          if (
+            unlockedNames.has(a.toLowerCase()) &&
+            unlockedNames.has(b.toLowerCase()) &&
+            !unlockedNames.has(res.toLowerCase())
+          ) {
+            possibleHints.push({ a, b, res });
+          }
+        }
+
+        if (possibleHints.length === 0) {
+          showToast('💡 Try mixing any two items to invent a First Discovery!');
+          return;
+        }
+
+        const pick = possibleHints[Math.floor(Math.random() * possibleHints.length)];
+        showToast(`💡 Hint: Try combining ${pick.a} + ${pick.b}`);
+        playSound('pop');
+      }
+
+      // ---------- 13. EVENT LISTENERS (CONTROLS & FILTERS) ----------
+      document.getElementById('btnClear').addEventListener('click', clearCanvas);
+      document.getElementById('btnHint').addEventListener('click', showHint);
+
+      document.getElementById('btnSound').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        updateSoundIcon();
+        saveState();
+        if (state.soundEnabled) playSound('pop');
+      });
+
+      document.getElementById('btnTheme').addEventListener('click', () => {
+        state.darkMode = !state.darkMode;
+        applyTheme();
+        saveState();
+      });
+
+      // Reset Modal
+      document.getElementById('btnReset').addEventListener('click', () => {
+        resetModalEl.classList.add('open');
+      });
+      document.getElementById('btnCancelReset').addEventListener('click', () => {
+        resetModalEl.classList.remove('open');
+      });
+      resetModalEl.addEventListener('click', (e) => {
+        if (e.target === resetModalEl) resetModalEl.classList.remove('open');
+      });
+      document.getElementById('btnConfirmReset').addEventListener('click', () => {
+        resetModalEl.classList.remove('open');
+        clearCanvas();
+        state.discovered = STARTER_ELEMENTS.map(e => ({ ...e }));
+        state.searchQuery = '';
+        searchInputEl.value = '';
+        searchClearEl.style.display = 'none';
+        saveState();
+        renderSidebar();
+        showToast('Progress reset to starting elements.');
+      });
+
+      // Search Input
+      searchInputEl.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        searchClearEl.style.display = state.searchQuery ? 'block' : 'none';
+        renderSidebar();
+      });
+
+      searchClearEl.addEventListener('click', () => {
+        state.searchQuery = '';
+        searchInputEl.value = '';
+        searchClearEl.style.display = 'none';
+        renderSidebar();
+        searchInputEl.focus();
+      });
+
+      // Sort / Filter Buttons
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.sortMode = btn.dataset.sort;
+          renderSidebar();
+        });
+      });
+
+      // ---------- 14. INITIALIZE APP ----------
+      loadState();
+      renderSidebar();
+      updateEmptyHint();
+    })();
+  </script>
+</body>
+</html>
