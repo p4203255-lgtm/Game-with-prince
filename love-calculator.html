@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOVE CALCULATOR ❤️</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+ min-height:100vh;font-family:Arial,sans-serif;
+ color:white;display:flex;justify-content:center;
+ align-items:center;padding:20px;overflow-x:hidden;
+ background:radial-gradient(circle at top,#85225f,#310e49 55%,#09091b);
+}
+#hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.float{position:absolute;bottom:-50px;color:#ff65ba;opacity:.6;animation:floatUp linear infinite}
+@keyframes floatUp{to{transform:translateY(-110vh) rotate(360deg);opacity:0}}
+.container{
+ width:100%;max-width:440px;padding:28px 22px;
+ border:1px solid #ff8bd766;border-radius:28px;
+ background:linear-gradient(145deg,#ffffff18,#ffffff08);
+ backdrop-filter:blur(16px);
+ box-shadow:0 0 45px #ff2e9b35;text-align:center;
+ position:relative;
+}
+.logo{font-size:58px;animation:beat 1.2s infinite;filter:drop-shadow(0 0 15px #ff36a8)}
+@keyframes beat{50%{transform:scale(1.18)}}
+h1{font-size:29px;letter-spacing:2px;color:#ffb0df;text-shadow:0 0 15px #ff3ca9;margin:8px 0}
+.subtitle{color:#f7cce9;font-size:13px;margin-bottom:24px}
+.input-group{text-align:left;margin:15px 0}
+label{font-size:13px;color:#ffc8e7}
+input{
+ width:100%;padding:16px;margin-top:8px;border-radius:14px;
+ border:1px solid #ff80c5;background:#230f39;color:white;
+ font-size:16px;outline:none;
+}
+input:focus{box-shadow:0 0 15px #ff39a5}
+input::placeholder{color:#bd91b5}
+.love-icon{font-size:32px;margin:7px}
+button{
+ border:0;cursor:pointer;font-size:15px;font-weight:bold;
+ border-radius:30px;padding:15px 18px;transition:.25s;
+}
+button:active{transform:scale(.95)}
+button:hover{filter:brightness(1.15)}
+.calculate{
+ width:100%;margin-top:18px;color:white;
+ background:linear-gradient(90deg,#ff248f,#9b42ff);
+ box-shadow:0 5px 22px #ff249a66;
+}
+#result{display:none;margin-top:25px}
+.names{font-size:14px;color:#ffc5e6;margin-bottom:12px}
+.circle{
+ width:175px;height:175px;border-radius:50%;
+ margin:15px auto;display:grid;place-items:center;
+ background:conic-gradient(#ff43ad 0deg,#ffffff18 0deg);
+ box-shadow:0 0 30px #ff39a977;position:relative;
+}
+.circle::before{
+ content:"";position:absolute;width:145px;height:145px;
+ border-radius:50%;background:#241035;
+}
+.percent{z-index:1;font-size:38px;font-weight:bold;color:#ff9cda}
+.percent small{font-size:16px}
+.result-heart{font-size:52px;animation:beat .8s infinite}
+.message{font-size:19px;font-weight:bold;color:#ffb3df;margin:12px 0}
+.description{font-size:13px;color:#f6d6ed;line-height:1.6}
+.actions{display:flex;gap:10px;margin-top:20px;flex-direction:column}
+.share{
+ width:100%;color:white;font-size:16px;
+ background:linear-gradient(90deg,#16b85c,#087cba);
+ box-shadow:0 5px 20px #16c76a55;
+}
+.again{width:100%;background:#ffffff20;color:white;border:1px solid #ff9ed4}
+.disclaimer{font-size:10px;color:#cbaacb;margin-top:22px}
+.sparkle{font-size:22px;position:absolute;animation:spin 3s infinite linear}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="hearts"></div>
+
+<main class="container">
+ <div class="sparkle" style="top:20px;left:20px">✨</div>
+ <div class="sparkle" style="top:30px;right:20px">💗</div>
+
+ <div class="logo">💖</div>
+ <h1>LOVE CALCULATOR</h1>
+ <p class="subtitle">Discover Your Love Connection!</p>
+
+ <div class="input-group">
+  <label>💗 YOUR NAME</label>
+  <input id="name1" placeholder="Enter your name..." maxlength="30">
+ </div>
+
+ <div class="love-icon">💕</div>
+
+ <div class="input-group">
+  <label>💘 YOUR PARTNER'S NAME</label>
+  <input id="name2" placeholder="Enter partner's name..." maxlength="30">
+ </div>
+
+ <button class="calculate" onclick="calculateLove()">
+  ❤️ CALCULATE LOVE ❤️
+ </button>
+
+ <section id="result">
+  <div class="names" id="couple"></div>
+  <div class="result-heart">💞</div>
+  <div class="circle" id="circle">
+   <div class="percent"><span id="number">0</span><small>%</small></div>
+  </div>
+  <div class="message" id="message"></div>
+  <p class="description" id="description"></p>
+
+  <div class="actions">
+   <button class="share" onclick="shareResult()">
+    💌 SHARE LOVE RESULT
+   </button>
+   <button class="again" onclick="resetGame()">
+    🔄 TRY AGAIN
+   </button>
+  </div>
+ </section>
+
+ <p class="disclaimer">
+  ❤️ Made with Love | Just for Fun — Not a scientific love test.
+ </p>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+
+function createHearts(){
+ const box=$("hearts");
+ const symbols=["💗","💕","💖","❤️","✨"];
+ for(let i=0;i<24;i++){
+  let h=document.createElement("span");
+  h.className="float";
+  h.textContent=symbols[i%symbols.length];
+  h.style.left=Math.random()*100+"%";
+  h.style.animationDuration=(7+Math.random()*9)+"s";
+  h.style.animationDelay=(-Math.random()*12)+"s";
+  h.style.fontSize=(14+Math.random()*22)+"px";
+  box.appendChild(h);
+ }
+}
+createHearts();
+
+function playSound(){
+ try{
+  const ctx=new(window.AudioContext||window.webkitAudioContext)();
+  [523,659,784].forEach((freq,i)=>{
+   let osc=ctx.createOscillator();
+   let gain=ctx.createGain();
+   osc.frequency.value=freq;
+   gain.gain.setValueAtTime(.08,ctx.currentTime+i*.15);
+   gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.15+.35);
+   osc.connect(gain);gain.connect(ctx.destination);
+   osc.start(ctx.currentTime+i*.15);
+   osc.stop(ctx.currentTime+i*.15+.4);
+  });
+ }catch(e){}
+}
+
+function getScore(a,b){
+ let combined=[a.toLowerCase(),b.toLowerCase()].sort().join("|");
+ let hash=0;
+ for(let i=0;i<combined.length;i++){
+  hash=((hash<<5)-hash)+combined.charCodeAt(i);
+  hash|=0;
+ }
+ return 40+(Math.abs(hash)%61);
+}
+
+function calculateLove(){
+ let a=$("name1").value.trim();
+ let b=$("name2").value.trim();
+
+ if(!a||!b){
+  alert("Please enter both names first! ❤️");
+  return;
+ }
+ if(a.toLowerCase()===b.toLowerCase()){
+  alert("Enter two different names! 💕");
+  return;
+ }
+
+ playSound();
+ let score=getScore(a,b);
+
+ $("result").style.display="block";
+ $("couple").textContent=a+" ❤️ "+b;
+
+ $("message").textContent=
+ score>=90?"💍 Made for Each Other!":
+ score>=75?"💖 Beautiful Love Connection!":
+ score>=60?"💕 Sweet Connection!":
+ "💗 A Special Friendship!";
+
+ $("description").textContent=
+ score>=90?"Wow! What a magical match! Keep spreading love and happiness. ✨":
+ score>=75?"Your combination looks wonderful. Keep smiling together!":
+ score>=60?"A sweet bond deserves care, respect and understanding.":
+ "Every connection is special. Friendship and respect matter too!";
+
+ $("circle").style.background=
+ `conic-gradient(#ff43ad ${score*3.6}deg,#ffffff18 0deg)`;
+
+ let n=0;
+ $("number").textContent="0";
+ let timer=setInterval(()=>{
+  n++;
+  $("number").textContent=n;
+  if(n>=score)clearInterval(timer);
+ },20);
+
+ $("result").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+// SHARE RESULT TO WHATSAPP, INSTAGRAM, TELEGRAM & OTHER APPS
+async function shareResult(){
+ let a=$("name1").value.trim();
+ let b=$("name2").value.trim();
+
+ if(!a||!b){
+  alert("Calculate your love result first! ❤️");
+  return;
+ }
+
+ let score=getScore(a,b);
+ let msg=`💖 LOVE CALCULATOR 💖
+
+💕 ${a} ❤️ ${b}
+
+😍 LOVE PERCENTAGE: ${score}%
+
+✨ What is your Love Score?
+Try your own love match!
+
+❤️ Made with Love`;
+
+ if(navigator.share){
+  try{
+   await navigator.share({
+    title:"❤️ Love Calculator Result",
+    text:msg
+   });
+  }catch(e){
+   if(e.name!=="AbortError"){
+    copyResult(msg);
+   }
+  }
+ }else{
+  copyResult(msg);
+ }
+}
+
+function copyResult(msg){
+ if(navigator.clipboard){
+  navigator.clipboard.writeText(msg)
+  .then(()=>alert("❤️ Result copied! Now paste it on WhatsApp or Instagram."))
+  .catch(()=>alert(msg));
+ }else{
+  alert(msg);
+ }
+}
+
+function resetGame(){
+ $("name1").value="";
+ $("name2").value="";
+ $("result").style.display="none";
+ $("number").textContent="0";
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+</script>
+</body>
+</html>
+
+
+
+
+
+
+Iska index.html me add karne ke liye aisa hi animation wala code do
