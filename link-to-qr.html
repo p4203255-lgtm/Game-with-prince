@@ -1,0 +1,273 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LINK to QR - Free QR Generator</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ font-family:Arial,sans-serif;
+ min-height:100vh;color:white;
+ background:
+ radial-gradient(ellipse at 15% 5%,#173c70 0%,transparent 40%),
+ radial-gradient(ellipse at 90% 70%,#34205f 0%,transparent 38%),
+ #070b16;
+ padding:20px 15px;
+ overflow-x:hidden
+}
+.container{max-width:490px;margin:auto}
+.top{text-align:center;padding:30px 0 28px}
+.brand{
+ display:inline-flex;align-items:center;gap:10px;
+ padding:10px 19px;border:1px solid #ffffff20;
+ border-radius:50px;background:#ffffff0c;
+ box-shadow:0 0 30px #00d9ff15;
+ font-size:12px;letter-spacing:3px;color:#a9dfff
+}
+.brand-icon{
+ width:34px;height:34px;border-radius:11px;
+ display:grid;place-items:center;
+ background:linear-gradient(135deg,#00d9ff,#8254ff);
+ color:white;font-size:20px
+}
+h1{font-size:42px;letter-spacing:-2px;margin:23px 0 9px}
+h1 span{background:linear-gradient(90deg,#00eaff,#a58bff);
+ -webkit-background-clip:text;color:transparent}
+.subtitle{font-size:14px;color:#aab8d0;line-height:1.6}
+.tag{
+ display:inline-block;margin-top:15px;
+ padding:7px 13px;border-radius:30px;
+ background:#00e5a012;color:#00e5a0;
+ font-size:11px;letter-spacing:1px
+}
+.card{
+ background:linear-gradient(145deg,#17243bdb,#10172ae8);
+ border:1px solid #ffffff18;border-radius:25px;
+ padding:24px;box-shadow:0 25px 70px #0007;
+ backdrop-filter:blur(20px)
+}
+.section-title{font-size:16px;font-weight:bold;margin-bottom:7px}
+.hint{font-size:12px;color:#91a3bd;margin-bottom:19px}
+.urlbox{
+ position:relative;border-radius:15px;padding:2px;
+ background:linear-gradient(110deg,#00d9ff,#8057ff,#00e5a0);
+ box-shadow:0 0 25px #00d9ff20
+}
+.urlbox input{
+ width:100%;height:57px;border:0;outline:0;
+ background:#0b1425;color:white;border-radius:13px;
+ padding:0 15px;font-size:14px
+}
+.urlbox input::placeholder{color:#8292ac}
+.example{font-size:11px;color:#899bb6;margin:10px 2px 20px}
+.example span{color:#00d9ff}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.field label{display:block;font-size:11px;color:#aabbd1;margin-bottom:9px}
+.field select{
+ width:100%;padding:13px 10px;
+ background:#0b1425;border:1px solid #ffffff1c;
+ border-radius:12px;color:white;outline:none
+}
+.generate{
+ width:100%;height:55px;margin-top:23px;
+ border:0;border-radius:14px;
+ background:linear-gradient(100deg,#00d9ff,#7462ff);
+ color:white;font-weight:bold;font-size:14px;
+ letter-spacing:1px;cursor:pointer;
+ box-shadow:0 8px 28px #416cff35;
+ transition:.2s
+}
+.generate:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.generate:active{transform:scale(.98)}
+.status{text-align:center;font-size:12px;color:#a5b6ce;margin-top:14px}
+.result{
+ display:none;margin-top:23px;padding:20px;
+ background:linear-gradient(145deg,#fff,#edf2ff);
+ color:#172238;border-radius:20px;text-align:center;
+ animation:appear .35s ease
+}
+@keyframes appear{from{opacity:0;transform:translateY(12px)}
+to{opacity:1;transform:translateY(0)}}
+.success{
+ display:inline-block;background:#d9fff0;color:#07875b;
+ padding:7px 13px;border-radius:30px;
+ font-size:11px;font-weight:bold;margin-bottom:12px
+}
+.result h2{font-size:19px;margin-bottom:5px}
+.result .desc{font-size:12px;color:#64748b;margin-bottom:14px}
+#qrcode{
+ display:flex;justify-content:center;align-items:center;
+ background:white;border-radius:14px;padding:12px;
+ width:max-content;max-width:100%;margin:auto;
+ box-shadow:0 5px 25px #17223815
+}
+#qrcode img,#qrcode canvas{max-width:100%;height:auto}
+#shownUrl{
+ margin:14px 0 5px;font-size:11px;
+ color:#53647b;overflow-wrap:anywhere
+}
+.download,.new{
+ width:100%;padding:14px;border:0;border-radius:12px;
+ margin-top:10px;font-weight:bold;cursor:pointer
+}
+.download{background:linear-gradient(90deg,#087dff,#7359ff);color:white}
+.new{background:#e9eff8;color:#263b5b}
+footer{text-align:center;padding:25px 0;color:#7788a2;font-size:11px}
+footer span{color:#00d9ff}
+@media(max-width:380px){h1{font-size:35px}.card{padding:18px}}
+</style>
+</head>
+<body>
+<div class="container">
+ <header class="top">
+  <div class="brand">
+   <div class="brand-icon">▦</div>
+   LINK TO QR
+  </div>
+  <h1>LINK <span>to QR</span></h1>
+  <p class="subtitle">Turn your links into QR codes.<br>
+  Scan. Connect. Share.</p>
+  <div class="tag">✦ FREE QR CODE GENERATOR</div>
+ </header>
+
+ <main class="card">
+  <div class="section-title">Create Your QR Code</div>
+  <p class="hint">Paste any website link below to get started.</p>
+
+  <div class="urlbox">
+   <input id="url" type="url"
+   placeholder="Paste your URL here...">
+  </div>
+  <p class="example">Example: <span>https://www.google.com</span></p>
+
+  <div class="options">
+   <div class="field">
+    <label>QR CODE SIZE</label>
+    <select id="size">
+     <option value="180">Small</option>
+     <option value="240" selected>Medium</option>
+     <option value="320">Large</option>
+     <option value="400">Extra Large</option>
+    </select>
+   </div>
+   <div class="field">
+    <label>QR COLOR</label>
+    <select id="color">
+     <option value="#000000">Classic Black</option>
+     <option value="#0755ff">Ocean Blue</option>
+     <option value="#7c3aed">Royal Purple</option>
+     <option value="#008b55">Emerald Green</option>
+     <option value="#e11d48">Ruby Red</option>
+    </select>
+   </div>
+  </div>
+
+  <button class="generate" onclick="generateQR()">
+   ✦ GENERATE QR CODE →
+  </button>
+  <div class="status" id="status">Your QR code will appear here.</div>
+
+  <div class="result" id="result">
+   <div class="success">✓ QR CODE CREATED SUCCESSFULLY</div>
+   <h2>Your QR Code is Ready!</h2>
+   <p class="desc">Scan this code to open your website.</p>
+   <div id="qrcode"></div>
+   <p id="shownUrl"></p>
+   <button class="download" onclick="downloadQR()">↓ DOWNLOAD QR CODE PNG</button>
+   <button class="new" onclick="clearQR()">＋ CREATE NEW QR CODE</button>
+  </div>
+ </main>
+
+ <footer>Made for everyone, everywhere.<br><br>
+  <span>LINK to QR</span> · Free & Easy to Use
+ </footer>
+</div>
+
+<script>
+let generated=false;
+
+function generateQR(){
+ const url=document.getElementById("url").value.trim();
+ const status=document.getElementById("status");
+
+ if(!url){
+  status.textContent="Please paste your URL first!";
+  return;
+ }
+
+ let parsed;
+ try{
+  parsed=new URL(url);
+  if(!["http:","https:"].includes(parsed.protocol))throw Error();
+ }catch(e){
+  status.textContent="Enter a valid URL starting with https://";
+  return;
+ }
+
+ if(typeof QRCode==="undefined"){
+  status.textContent="Internet connection required to load QR generator.";
+  return;
+ }
+
+ const size=Number(document.getElementById("size").value);
+ const color=document.getElementById("color").value;
+ const box=document.getElementById("qrcode");
+
+ box.innerHTML="";
+ document.getElementById("result").style.display="block";
+ document.getElementById("shownUrl").textContent=url;
+
+ new QRCode(box,{
+  text:url,width:size,height:size,
+  colorDark:color,colorLight:"#ffffff",
+  correctLevel:QRCode.CorrectLevel.H
+ });
+
+ generated=true;
+ status.textContent="Your QR code is ready!";
+ document.getElementById("result").scrollIntoView({
+  behavior:"smooth",block:"nearest"
+ });
+}
+
+function downloadQR(){
+ if(!generated)return;
+ const box=document.getElementById("qrcode");
+ const canvas=box.querySelector("canvas");
+ const img=box.querySelector("img");
+ let link=document.createElement("a");
+
+ if(canvas){
+  link.href=canvas.toDataURL("image/png");
+ }else if(img && img.complete){
+  const c=document.createElement("canvas");
+  c.width=img.naturalWidth;
+  c.height=img.naturalHeight;
+  c.getContext("2d").drawImage(img,0,0);
+  link.href=c.toDataURL("image/png");
+ }else{
+  alert("QR code is not ready yet.");
+  return;
+ }
+ link.download="LINK-TO-QR.png";
+ link.click();
+}
+
+function clearQR(){
+ document.getElementById("url").value="";
+ document.getElementById("qrcode").innerHTML="";
+ document.getElementById("result").style.display="none";
+ document.getElementById("status").textContent="Your QR code will appear here.";
+ generated=false;
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+document.getElementById("url").addEventListener("keydown",e=>{
+ if(e.key==="Enter")generateQR();
+});
+</script>
+</body>
+</html>
