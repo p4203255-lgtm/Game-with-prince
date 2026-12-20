@@ -1,285 +1,249 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LOVE CALCULATOR ❤️</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10051e">
+<title>ULTIMATE LOVE CALCULATOR</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
+*{box-sizing:border-box;margin:0;padding:0}
 body{
- min-height:100vh;font-family:Arial,sans-serif;
- color:white;display:flex;justify-content:center;
- align-items:center;padding:20px;overflow-x:hidden;
- background:radial-gradient(circle at top,#85225f,#310e49 55%,#09091b);
+ background:radial-gradient(ellipse at 50% 0%,#57205f,#170c2d 48%,#080713);
+ color:white;font-family:Arial,sans-serif;min-height:100vh;
+ overflow-x:hidden;
 }
-#hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden}
-.float{position:absolute;bottom:-50px;color:#ff65ba;opacity:.6;animation:floatUp linear infinite}
-@keyframes floatUp{to{transform:translateY(-110vh) rotate(360deg);opacity:0}}
-.container{
- width:100%;max-width:440px;padding:28px 22px;
- border:1px solid #ff8bd766;border-radius:28px;
- background:linear-gradient(145deg,#ffffff18,#ffffff08);
- backdrop-filter:blur(16px);
- box-shadow:0 0 45px #ff2e9b35;text-align:center;
- position:relative;
-}
-.logo{font-size:58px;animation:beat 1.2s infinite;filter:drop-shadow(0 0 15px #ff36a8)}
-@keyframes beat{50%{transform:scale(1.18)}}
-h1{font-size:29px;letter-spacing:2px;color:#ffb0df;text-shadow:0 0 15px #ff3ca9;margin:8px 0}
-.subtitle{color:#f7cce9;font-size:13px;margin-bottom:24px}
-.input-group{text-align:left;margin:15px 0}
-label{font-size:13px;color:#ffc8e7}
-input{
- width:100%;padding:16px;margin-top:8px;border-radius:14px;
- border:1px solid #ff80c5;background:#230f39;color:white;
- font-size:16px;outline:none;
-}
-input:focus{box-shadow:0 0 15px #ff39a5}
-input::placeholder{color:#bd91b5}
-.love-icon{font-size:32px;margin:7px}
-button{
- border:0;cursor:pointer;font-size:15px;font-weight:bold;
- border-radius:30px;padding:15px 18px;transition:.25s;
-}
-button:active{transform:scale(.95)}
-button:hover{filter:brightness(1.15)}
-.calculate{
- width:100%;margin-top:18px;color:white;
- background:linear-gradient(90deg,#ff248f,#9b42ff);
- box-shadow:0 5px 22px #ff249a66;
-}
-#result{display:none;margin-top:25px}
-.names{font-size:14px;color:#ffc5e6;margin-bottom:12px}
-.circle{
- width:175px;height:175px;border-radius:50%;
- margin:15px auto;display:grid;place-items:center;
- background:conic-gradient(#ff43ad 0deg,#ffffff18 0deg);
- box-shadow:0 0 30px #ff39a977;position:relative;
-}
-.circle::before{
- content:"";position:absolute;width:145px;height:145px;
- border-radius:50%;background:#241035;
-}
-.percent{z-index:1;font-size:38px;font-weight:bold;color:#ff9cda}
-.percent small{font-size:16px}
-.result-heart{font-size:52px;animation:beat .8s infinite}
-.message{font-size:19px;font-weight:bold;color:#ffb3df;margin:12px 0}
-.description{font-size:13px;color:#f6d6ed;line-height:1.6}
-.actions{display:flex;gap:10px;margin-top:20px;flex-direction:column}
-.share{
- width:100%;color:white;font-size:16px;
- background:linear-gradient(90deg,#16b85c,#087cba);
- box-shadow:0 5px 20px #16c76a55;
-}
-.again{width:100%;background:#ffffff20;color:white;border:1px solid #ff9ed4}
-.disclaimer{font-size:10px;color:#cbaacb;margin-top:22px}
-.sparkle{font-size:22px;position:absolute;animation:spin 3s infinite linear}
-@keyframes spin{to{transform:rotate(360deg)}}
+#particles{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.particle{position:absolute;bottom:-40px;animation:rise linear infinite;opacity:.65}
+@keyframes rise{to{transform:translateY(-115vh) rotate(600deg);opacity:0}}
+.page{width:100%;max-width:500px;margin:auto;padding:20px 16px 45px;position:relative}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.brand{font-size:12px;letter-spacing:2px;color:#ff9bdf;font-weight:bold}
+.live{font-size:10px;color:#83ffc9}
+.hero{text-align:center;padding:18px 0 25px}
+.hero-icon{width:145px;height:145px;margin:0 auto 18px;display:grid;place-items:center;position:relative}
+.hero-icon:before,.hero-icon:after{content:"";position:absolute;border:1px solid #ff4bc8;border-radius:50%;inset:5px;animation:orbit 7s linear infinite}
+.hero-icon:after{inset:-8px;border-color:#a75dff;animation-direction:reverse}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.bigheart{font-size:90px;filter:drop-shadow(0 0 15px #ff39b9);animation:heartbeat 1.15s infinite}
+@keyframes heartbeat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}45%{transform:scale(1.12)}}
+h1{font-size:32px;letter-spacing:2px;background:linear-gradient(90deg,#fff,#ff72cf,#b98aff);-webkit-background-clip:text;color:transparent}
+.sub{color:#d5b6e9;font-size:12px;margin-top:9px;letter-spacing:1px}
+.panel{background:linear-gradient(145deg,#ffffff15,#ffffff05);border:1px solid #e77bff45;border-radius:25px;padding:23px 19px;box-shadow:0 12px 45px #0008,0 0 25px #c32a9a15;backdrop-filter:blur(15px)}
+.label{display:block;font-size:12px;color:#ffb3e5;letter-spacing:1px;margin:5px 0 9px}
+.inputbox{position:relative;margin-bottom:17px}
+.inputbox .ico{position:absolute;left:15px;top:50%;transform:translateY(-50%);font-size:20px}
+input{width:100%;height:55px;border-radius:14px;background:#160b28;border:1px solid #b34eaa;padding:0 15px 0 48px;color:white;font-size:15px;outline:none;transition:.3s}
+input:focus{border-color:#ff68d0;box-shadow:0 0 18px #ed43bb55}
+input::placeholder{color:#a88eaf}
+.heartdivider{text-align:center;font-size:27px;margin:-5px 0 15px}
+.calculate{width:100%;height:58px;border-radius:16px;border:0;color:white;font-size:16px;font-weight:900;letter-spacing:1px;background:linear-gradient(100deg,#ed279d,#a52aff,#6836ed);box-shadow:0 7px 25px #c42ce777;cursor:pointer}
+.calculate:active{transform:scale(.96)}
+.result{display:none;text-align:center;margin-top:25px}
+.result.show{display:block;animation:appear .7s}
+@keyframes appear{from{opacity:0;transform:translateY(25px) scale(.9)}to{opacity:1;transform:none}}
+.names{font-size:17px;color:#ffd4ef;font-weight:bold;margin-bottom:18px}
+.meter{width:190px;height:190px;margin:10px auto 18px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#ff3fae 0deg,#ffffff15 0deg);box-shadow:0 0 35px #ff35ae66;position:relative}
+.meter:before{content:"";position:absolute;inset:12px;border-radius:50%;background:#1b0c30;border:1px solid #ffffff20}
+.score{z-index:1;font-size:49px;font-weight:900;color:#ffafe0}
+.score small{font-size:19px}
+.result-heart{font-size:54px;animation:heartbeat .8s infinite}
+.message{font-size:22px;color:#ff9cda;font-weight:bold;margin:12px}
+.description{font-size:13px;color:#e4c7ec;line-height:1.7}
+.actions{display:grid;gap:12px;margin-top:23px}
+.download,.again{width:100%;padding:16px;border-radius:15px;font-size:14px;font-weight:bold;cursor:pointer}
+.download{background:linear-gradient(90deg,#16bc70,#087fbb);color:white;box-shadow:0 5px 20px #00ca7766;border:0}
+.again{background:#ffffff12;border:1px solid #e58ae9;color:white}
+.footer{text-align:center;font-size:10px;color:#a88bad;margin-top:25px;line-height:1.8}
+.burst{position:fixed;pointer-events:none;z-index:5;font-size:23px;animation:burst 1.5s forwards}
+@keyframes burst{from{opacity:1;transform:translate(0,0) scale(.3)}to{opacity:0;transform:translate(var(--x),var(--y)) scale(1.8) rotate(300deg)}}
 </style>
 </head>
 <body>
-<div id="hearts"></div>
-
-<main class="container">
- <div class="sparkle" style="top:20px;left:20px">✨</div>
- <div class="sparkle" style="top:30px;right:20px">💗</div>
-
- <div class="logo">💖</div>
- <h1>LOVE CALCULATOR</h1>
- <p class="subtitle">Discover Your Love Connection!</p>
-
- <div class="input-group">
-  <label>💗 YOUR NAME</label>
-  <input id="name1" placeholder="Enter your name..." maxlength="30">
+<div id="particles"></div>
+<main class="page">
+ <div class="topbar">
+  <span class="brand">✦ LOVE UNIVERSE</span>
+  <span class="live">● ONLINE EXPERIENCE</span>
  </div>
+ <header class="hero">
+  <div class="hero-icon"><div class="bigheart">💖</div></div>
+  <h1>LOVE CALCULATOR</h1>
+  <p class="sub">TWO NAMES. ONE LOVE STORY. ✨</p>
+ </header>
 
- <div class="love-icon">💕</div>
+ <section class="panel">
+  <label class="label">✦ FIRST PERSON</label>
+  <div class="inputbox"><span class="ico">👑</span><input id="one" maxlength="30" placeholder="Enter first name"></div>
+  <div class="heartdivider">💞</div>
+  <label class="label">✦ SECOND PERSON</label>
+  <div class="inputbox"><span class="ico">🌹</span><input id="two" maxlength="30" placeholder="Enter second name"></div>
 
- <div class="input-group">
-  <label>💘 YOUR PARTNER'S NAME</label>
-  <input id="name2" placeholder="Enter partner's name..." maxlength="30">
- </div>
+  <button class="calculate" onclick="calculate()">💘 REVEAL OUR LOVE</button>
 
- <button class="calculate" onclick="calculateLove()">
-  ❤️ CALCULATE LOVE ❤️
- </button>
+  <section class="result" id="result">
+   <div id="resultCard">
+    <div class="names" id="names"></div>
+    <div class="result-heart">💗</div>
+    <div class="meter" id="meter"><div class="score"><span id="score">0</span><small>%</small></div></div>
+    <div class="message" id="message"></div>
+    <p class="description" id="description"></p>
+   </div>
 
- <section id="result">
-  <div class="names" id="couple"></div>
-  <div class="result-heart">💞</div>
-  <div class="circle" id="circle">
-   <div class="percent"><span id="number">0</span><small>%</small></div>
-  </div>
-  <div class="message" id="message"></div>
-  <p class="description" id="description"></p>
-
-  <div class="actions">
-   <button class="share" onclick="shareResult()">
-    💌 SHARE LOVE RESULT
-   </button>
-   <button class="again" onclick="resetGame()">
-    🔄 TRY AGAIN
-   </button>
-  </div>
+   <div class="actions">
+    <button class="download" onclick="downloadResult()">⬇ DOWNLOAD LOVE RESULT</button>
+    <button class="again" onclick="reset()">🔄 TRY ANOTHER MATCH</button>
+   </div>
+  </section>
  </section>
 
- <p class="disclaimer">
-  ❤️ Made with Love | Just for Fun — Not a scientific love test.
- </p>
+ <footer class="footer">
+  ✨ CREATED WITH LOVE ✨<br>
+  For entertainment only. Love is more than a number. ❤️
+ </footer>
 </main>
 
 <script>
 const $=id=>document.getElementById(id);
 
-function createHearts(){
- const box=$("hearts");
- const symbols=["💗","💕","💖","❤️","✨"];
- for(let i=0;i<24;i++){
-  let h=document.createElement("span");
-  h.className="float";
-  h.textContent=symbols[i%symbols.length];
-  h.style.left=Math.random()*100+"%";
-  h.style.animationDuration=(7+Math.random()*9)+"s";
-  h.style.animationDelay=(-Math.random()*12)+"s";
-  h.style.fontSize=(14+Math.random()*22)+"px";
-  box.appendChild(h);
+function particles(){
+ let box=$("particles");
+ let icons=["💗","✨","💕","💫","🌸"];
+ for(let i=0;i<35;i++){
+  let p=document.createElement("span");
+  p.className="particle";p.textContent=icons[i%icons.length];
+  p.style.left=Math.random()*100+"%";
+  p.style.fontSize=(12+Math.random()*22)+"px";
+  p.style.animationDuration=(8+Math.random()*12)+"s";
+  p.style.animationDelay=(-Math.random()*15)+"s";
+  box.appendChild(p);
  }
 }
-createHearts();
+particles();
 
-function playSound(){
- try{
-  const ctx=new(window.AudioContext||window.webkitAudioContext)();
-  [523,659,784].forEach((freq,i)=>{
-   let osc=ctx.createOscillator();
-   let gain=ctx.createGain();
-   osc.frequency.value=freq;
-   gain.gain.setValueAtTime(.08,ctx.currentTime+i*.15);
-   gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.15+.35);
-   osc.connect(gain);gain.connect(ctx.destination);
-   osc.start(ctx.currentTime+i*.15);
-   osc.stop(ctx.currentTime+i*.15+.4);
-  });
- }catch(e){}
-}
-
-function getScore(a,b){
- let combined=[a.toLowerCase(),b.toLowerCase()].sort().join("|");
+function scoreFor(a,b){
+ let key=[a.toLowerCase(),b.toLowerCase()].sort().join("|");
  let hash=0;
- for(let i=0;i<combined.length;i++){
-  hash=((hash<<5)-hash)+combined.charCodeAt(i);
-  hash|=0;
- }
+ for(let c of key)hash=(hash*31+c.charCodeAt(0))|0;
  return 40+(Math.abs(hash)%61);
 }
 
-function calculateLove(){
- let a=$("name1").value.trim();
- let b=$("name2").value.trim();
-
- if(!a||!b){
-  alert("Please enter both names first! ❤️");
-  return;
+function burst(){
+ for(let i=0;i<35;i++){
+  let e=document.createElement("span");
+  e.className="burst";e.textContent=["💖","💕","✨","💗","🌹"][i%5];
+  e.style.left="50%";e.style.top="48%";
+  e.style.setProperty("--x",(Math.random()-.5)*window.innerWidth+"px");
+  e.style.setProperty("--y",(Math.random()-.5)*window.innerHeight+"px");
+  document.body.appendChild(e);
+  setTimeout(()=>e.remove(),1600);
  }
- if(a.toLowerCase()===b.toLowerCase()){
-  alert("Enter two different names! 💕");
-  return;
- }
+}
 
- playSound();
- let score=getScore(a,b);
-
- $("result").style.display="block";
- $("couple").textContent=a+" ❤️ "+b;
-
- $("message").textContent=
- score>=90?"💍 Made for Each Other!":
- score>=75?"💖 Beautiful Love Connection!":
- score>=60?"💕 Sweet Connection!":
- "💗 A Special Friendship!";
-
- $("description").textContent=
- score>=90?"Wow! What a magical match! Keep spreading love and happiness. ✨":
- score>=75?"Your combination looks wonderful. Keep smiling together!":
- score>=60?"A sweet bond deserves care, respect and understanding.":
- "Every connection is special. Friendship and respect matter too!";
-
- $("circle").style.background=
- `conic-gradient(#ff43ad ${score*3.6}deg,#ffffff18 0deg)`;
-
+function calculate(){
+ let a=$("one").value.trim(),b=$("two").value.trim();
+ if(!a||!b){alert("Please enter both names! ❤️");return}
+ if(a.toLowerCase()===b.toLowerCase()){alert("Please enter two different names! 💕");return}
+ let score=scoreFor(a,b);
+ $("result").classList.add("show");
+ $("names").textContent=a+" ❤️ "+b;
+ $("message").textContent=score>=90?"💍 PERFECT LOVE MATCH!":score>=75?"💖 BEAUTIFUL CONNECTION!":score>=60?"💕 SWEET LOVE VIBES!":"💗 SPECIAL CONNECTION!";
+ $("description").textContent=score>=90?"A magical match! Keep spreading happiness and love. ✨":score>=75?"A beautiful combination. Respect and care make love stronger.":score>=60?"A sweet connection! Keep smiling and creating memories.":"Every bond is unique. Friendship and kindness are beautiful too!";
+ $("score").textContent="0";
+ $("meter").style.background="conic-gradient(#ff3fae 0deg,#ffffff15 0deg)";
  let n=0;
- $("number").textContent="0";
  let timer=setInterval(()=>{
   n++;
-  $("number").textContent=n;
+  $("score").textContent=n;
+  $("meter").style.background=`conic-gradient(#ff3fae ${n*3.6}deg,#ffffff15 ${n*3.6}deg)`;
   if(n>=score)clearInterval(timer);
- },20);
-
+ },25);
  $("result").scrollIntoView({behavior:"smooth",block:"nearest"});
+ burst();
 }
 
-// SHARE RESULT TO WHATSAPP, INSTAGRAM, TELEGRAM & OTHER APPS
-async function shareResult(){
- let a=$("name1").value.trim();
- let b=$("name2").value.trim();
+// Download a beautiful standalone result image
+function downloadResult(){
+ let a=$("one").value.trim(),b=$("two").value.trim();
+ if(!a||!b){alert("Calculate your result first!");return}
+ let score=scoreFor(a,b);
+ let title=score>=90?"PERFECT LOVE MATCH!":score>=75?"BEAUTIFUL CONNECTION!":score>=60?"SWEET LOVE VIBES!":"SPECIAL CONNECTION!";
 
- if(!a||!b){
-  alert("Calculate your love result first! ❤️");
-  return;
+ let canvas=document.createElement("canvas");
+ canvas.width=1080;canvas.height=1350;
+ let ctx=canvas.getContext("2d");
+
+ let bg=ctx.createLinearGradient(0,0,1080,1350);
+ bg.addColorStop(0,"#260b45");
+ bg.addColorStop(.5,"#71145e");
+ bg.addColorStop(1,"#100c32");
+ ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1350);
+
+ // Glowing background circles
+ for(let i=0;i<12;i++){
+  ctx.beginPath();
+  ctx.arc((i*197)%1080,(i*251)%1350,100+i*9,0,Math.PI*2);
+  ctx.fillStyle="rgba(255,90,205,.035)";
+  ctx.fill();
  }
 
- let score=getScore(a,b);
- let msg=`💖 LOVE CALCULATOR 💖
+ ctx.textAlign="center";
+ ctx.shadowColor="#ff45bb";ctx.shadowBlur=35;
+ ctx.font="bold 70px Arial";
+ ctx.fillStyle="#ffb2e4";
+ ctx.fillText("LOVE CALCULATOR",540,165);
 
-💕 ${a} ❤️ ${b}
+ ctx.font="105px Arial";
+ ctx.fillText("💖",540,350);
+ ctx.shadowBlur=0;
 
-😍 LOVE PERCENTAGE: ${score}%
+ ctx.font="bold 43px Arial";
+ ctx.fillStyle="#ffffff";
+ ctx.fillText(a,540,470);
+ ctx.font="48px Arial";
+ ctx.fillText("❤️",540,550);
+ ctx.font="bold 43px Arial";
+ ctx.fillText(b,540,630);
 
-✨ What is your Love Score?
-Try your own love match!
+ // Percentage ring
+ ctx.beginPath();
+ ctx.arc(540,860,155,0,Math.PI*2);
+ ctx.strokeStyle="rgba(255,255,255,.18)";
+ ctx.lineWidth=25;ctx.stroke();
 
-❤️ Made with Love`;
+ ctx.beginPath();
+ ctx.arc(540,860,155,-Math.PI/2,-Math.PI/2+(Math.PI*2*score/100));
+ ctx.strokeStyle="#ff5cbd";
+ ctx.lineWidth=25;ctx.lineCap="round";ctx.stroke();
 
- if(navigator.share){
-  try{
-   await navigator.share({
-    title:"❤️ Love Calculator Result",
-    text:msg
-   });
-  }catch(e){
-   if(e.name!=="AbortError"){
-    copyResult(msg);
-   }
-  }
- }else{
-  copyResult(msg);
- }
+ ctx.font="bold 115px Arial";
+ ctx.fillStyle="#ffc0e8";
+ ctx.fillText(score+"%",540,900);
+
+ ctx.font="bold 37px Arial";
+ ctx.fillStyle="#ffb5e4";
+ ctx.fillText(title,540,1110);
+
+ ctx.font="26px Arial";
+ ctx.fillStyle="#ffffff";
+ ctx.fillText("Made with Love ❤️ | Just for Fun",540,1210);
+
+ ctx.font="22px Arial";
+ ctx.fillStyle="#e7c4ed";
+ ctx.fillText("Love is more than a number.",540,1270);
+
+ let link=document.createElement("a");
+ link.download="Love-Result.png";
+ link.href=canvas.toDataURL("image/png");
+ link.click();
 }
 
-function copyResult(msg){
- if(navigator.clipboard){
-  navigator.clipboard.writeText(msg)
-  .then(()=>alert("❤️ Result copied! Now paste it on WhatsApp or Instagram."))
-  .catch(()=>alert(msg));
- }else{
-  alert(msg);
- }
-}
-
-function resetGame(){
- $("name1").value="";
- $("name2").value="";
- $("result").style.display="none";
- $("number").textContent="0";
+function reset(){
+ $("one").value="";$("two").value="";
+ $("result").classList.remove("show");
+ $("score").textContent="0";
  window.scrollTo({top:0,behavior:"smooth"});
 }
 </script>
 </body>
 </html>
-
-
-
-
-
-
-Iska index.html me add karne ke liye aisa hi animation wala code do
