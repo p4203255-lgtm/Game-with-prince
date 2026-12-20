@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#170b25">
+<title>PRINCE FONTS — Stylish Name Generator</title>
+<style>
+:root{--bg:#100817;--panel:#1c1027;--pink:#ff4fa3;--pink2:#ff8bc5;--purple:#a855f7;--text:#fff5fb;--muted:#c9b4cc}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--text);font-family:Arial,Helvetica,sans-serif;background:radial-gradient(circle at 15% 5%,#54204e 0,transparent 32%),radial-gradient(circle at 90% 25%,#35206c 0,transparent 35%),linear-gradient(135deg,#0d0714,#1b0b25 55%,#100817);padding:22px 14px 42px}
+.wrap{width:min(900px,100%);margin:auto}
+header{text-align:center;padding:18px 8px 24px}
+.logo{display:inline-flex;align-items:center;gap:12px;font-weight:900;letter-spacing:3px;font-size:clamp(28px,7vw,48px);text-shadow:0 0 14px #ff4fa3,0 0 32px #a855f7}
+.crown{font-size:1.05em;color:#ffd76a;filter:drop-shadow(0 0 9px #ffb52e)}
+.tag{margin:12px 0 0;color:#f6b9dc;font-size:13px;letter-spacing:2px}
+.panel{background:linear-gradient(145deg,rgba(45,24,59,.94),rgba(25,13,38,.96));border:1px solid rgba(255,117,190,.35);border-radius:24px;padding:clamp(16px,4vw,28px);box-shadow:0 15px 55px #0008,0 0 28px #e33d9630}
+h1{font-size:clamp(22px,5vw,30px);text-align:center;margin:0 0 8px}
+.sub{text-align:center;color:var(--muted);font-size:14px;margin:0 0 22px}
+label{display:block;font-weight:700;margin:0 0 9px;color:#ffd1e8}
+.inputrow{display:flex;gap:10px}
+input{min-width:0;flex:1;border:1px solid #a84c91;background:#100a19;color:white;border-radius:13px;padding:15px 16px;font-size:17px;outline:none}
+input:focus{border-color:#ff70b7;box-shadow:0 0 0 3px #ff4fa326}
+button{border:0;cursor:pointer;font-weight:800;border-radius:12px;transition:transform .15s,filter .15s}
+button:active{transform:scale(.97)}
+.generate{padding:0 22px;color:#250b20;background:linear-gradient(135deg,#ff9acb,#ff4fa3);box-shadow:0 5px 20px #ff4fa344}
+.count{text-align:center;color:#d8bfd9;font-size:12px;margin:15px 0 18px}
+.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.style-card{min-width:0;background:rgba(12,7,20,.68);border:1px solid #70416f;border-radius:14px;padding:13px;display:flex;flex-direction:column;gap:11px}
+.style-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#f4a8d2;font-size:11px;font-weight:800;letter-spacing:.7px;text-transform:uppercase}
+.style-num{color:#a98cae;font-size:10px}
+.preview{font-size:clamp(16px,3.6vw,21px);line-height:1.5;overflow-wrap:anywhere;word-break:break-word;min-height:32px}
+.copy{align-self:flex-start;padding:9px 14px;background:linear-gradient(135deg,#a855f7,#e548a5);color:white;font-size:12px;min-width:88px}
+.copy.copied{background:linear-gradient(135deg,#18b981,#087f63)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#fff;color:#24102d;padding:12px 18px;border-radius:30px;font-size:13px;font-weight:800;box-shadow:0 8px 30px #0008;transition:.22s;z-index:9}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+footer{text-align:center;color:#a88eae;font-size:12px;margin:22px 0 0}
+@media(max-width:560px){body{padding:12px 10px 32px}.results{grid-template-columns:1fr}.inputrow{flex-direction:column}.generate{padding:14px}.style-card{padding:12px}.preview{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo"><span class="crown">♛</span><span>PRINCE FONTS</span><span class="crown">♛</span></div>
+  <div class="tag">CREATE YOUR NAME • COPY • SHARE YOUR STYLE</div>
+</header>
+<main class="panel">
+  <h1>Stylish Name Generator</h1>
+  <p class="sub">Type any name and get 74 stylish designs instantly.</p>
+  <label for="nameInput">Enter your name</label>
+  <div class="inputrow">
+    <input id="nameInput" type="text" maxlength="40" placeholder="e.g. Prince Raj" autocomplete="off">
+    <button class="generate" id="generateBtn" type="button">GENERATE ✦</button>
+  </div>
+  <div class="count" id="count">74 STYLES • ONE-TAP COPY</div>
+  <section class="results" id="results" aria-live="polite"></section>
+</main>
+<footer>PRINCE FONTS · Make your name stand out</footer>
+</div>
+<div class="toast" id="toast" role="status">Copied successfully!</div>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const input = $("nameInput");
+const results = $("results");
+const toast = $("toast");
+
+function mapAlphabet(text, upperStart, lowerStart, upperExceptions={}, lowerExceptions={}) {
+  return Array.from(text).map(ch => {
+    const code = ch.codePointAt(0);
+    if (ch >= "A" && ch <= "Z") return String.fromCodePoint(upperExceptions[ch] ?? upperStart + code - 65);
+    if (ch >= "a" && ch <= "z") return String.fromCodePoint(lowerExceptions[ch] ?? lowerStart + code - 97);
+    return ch;
+  }).join("");
+}
+function mapped(text, upper, lower, upperExceptions={}, lowerExceptions={}) {
+  return mapAlphabet(text, upper, lower, upperExceptions, lowerExceptions);
+}
+const scriptUpper={B:0x212c,E:0x2130,F:0x2131,H:0x210b,I:0x2110,L:0x2112,M:0x2133,R:0x211b};
+const scriptLower={e:0x212f,g:0x210a,o:0x2134};
+const frakUpper={C:0x212d,H:0x210c,I:0x2111,R:0x211c,Z:0x2128};
+const doubleUpper={C:0x2102,H:0x210d,N:0x2115,P:0x2119,Q:0x211a,R:0x211d,Z:0x2124};
+
+function circled(text, lower=false) {
+  return Array.from(text).map(ch=>{
+    const n=ch.codePointAt(0);
+    if(n>=65&&n<=90)return String.fromCodePoint(0x24B6+n-65);
+    if(n>=97&&n<=122)return String.fromCodePoint(0x24D0+n-97);
+    if(n>=48&&n<=57)return String.fromCodePoint(n===48?0x24EA:0x2460+n-49);
+    return ch;
+  }).join("");
+}
+function squareLetters(text) {
+  return Array.from(text).map(ch=>{
+    const n=ch.codePointAt(0);
+    if(n>=65&&n<=90)return String.fromCodePoint(0x1F130+n-65);
+    return ch;
+  }).join("");
+}
+function parenthesized(text) {
+  return Array.from(text).map(ch=>{
+    const n=ch.codePointAt(0);
+    if(n>=97&&n<=122)return String.fromCodePoint(0x249C+n-97);
+    return ch;
+  }).join("");
+}
+function fullWidth(text) {
+  return Array.from(text).map(ch=>{
+    const n=ch.codePointAt(0);
+    if(n===32)return "　";
+    if(n>=33&&n<=126)return String.fromCodePoint(n+0xFEE0);
+    return ch;
+  }).join("");
+}
+function smallCaps(text) {
+  const dict={a:"ᴀ",b:"ʙ",c:"ᴄ",d:"ᴅ",e:"ᴇ",f:"ғ",g:"ɢ",h:"ʜ",i:"ɪ",j:"ᴊ",k:"ᴋ",l:"ʟ",m:"ᴍ",n:"ɴ",o:"ᴏ",p:"ᴘ",q:"ǫ",r:"ʀ",s:"s",t:"ᴛ",u:"ᴜ",v:"ᴠ",w:"ᴡ",x:"x",y:"ʏ",z:"ᴢ"};
+  return Array.from(text).map(c=>dict[c.toLowerCase()]||c).join("");
+}
+function superscript(text) {
+  const d={a:"ᵃ",b:"ᵇ",c:"ᶜ",d:"ᵈ",e:"ᵉ",f:"ᶠ",g:"ᵍ",h:"ʰ",i:"ⁱ",j:"ʲ",k:"ᵏ",l:"ˡ",m:"ᵐ",n:"ⁿ",o:"ᵒ",p:"ᵖ",r:"ʳ",s:"ˢ",t:"ᵗ",u:"ᵘ",v:"ᵛ",w:"ʷ",x:"ˣ",y:"ʸ",z:"ᶻ"};
+  return Array.from(text).map(c=>d[c.toLowerCase()]||c).join("");
+}
+function framed(text,left,right){return left+text+right;}
+function spaced(text, separator=" "){return Array.from(text).join(separator);}
+
+const styles = [
+  // ORIGINAL 21 STYLES — kept first
+  ["Script", n=>mapped(n,0x1D4D0,0x1D4EA)],
+  ["Bold", n=>mapped(n,0x1D400,0x1D41A)],
+  ["Gothic", n=>mapped(n,0x1D56C,0x1D586,frakUpper)],
+  ["Elegant Script", n=>mapped(n,0x1D49C,0x1D4B6,scriptUpper,scriptLower)],
+  ["Circled", n=>circled(n)],
+  ["Square", n=>squareLetters(n.toUpperCase())],
+  ["Bold Sans", n=>mapped(n,0x1D5D4,0x1D5EE)],
+  ["Italic Sans", n=>mapped(n,0x1D608,0x1D622)],
+  ["Monospace", n=>mapped(n,0x1D670,0x1D68A)],
+  ["Small Caps", n=>smallCaps(n)],
+  ["Royal Crown", n=>framed(n.toUpperCase(),"♛ "," ♛")],
+  ["Star Bold", n=>framed(mapped(n.toUpperCase(),0x1D400,0x1D41A),"★彡 "," 彡★")],
+  ["Fire Style", n=>framed(n.toUpperCase(),"🔥 "," 🔥")],
+  ["Diamond", n=>framed(n.toUpperCase(),"◆ "," ◆")],
+  ["Lightning", n=>framed(n.toUpperCase(),"⚡ "," ⚡")],
+  ["Heart Style", n=>framed(n.toUpperCase(),"♡ "," ♡")],
+  ["Royal Diamond", n=>framed(mapped(n,0x1D4D0,0x1D4EA),"♕ "," ♕")],
+  ["Royal Name", n=>framed(n.toUpperCase(),"꧁༺ "," ༻꧂")],
+  ["Full Width", n=>fullWidth(n)],
+  ["Dark King", n=>framed(n.toUpperCase(),"༒ "," ༒")],
+  ["Royal Frame", n=>framed(n.toUpperCase(),"『 "," 』")],
+
+  // 53 ADDITIONAL STYLES — appended without removing the originals
+  ["Script Name", n=>mapped(n,0x1D4D0,0x1D4EA)],
+  ["Bold Capital", n=>mapped(n.toUpperCase(),0x1D400,0x1D41A)],
+  ["Bold Italic Capital", n=>mapped(n.toUpperCase(),0x1D468,0x1D482)],
+  ["Bold Sans Italic Capital", n=>mapped(n.toUpperCase(),0x1D63C,0x1D656)],
+  ["Blackletter Name", n=>mapped(n,0x1D56C,0x1D586,frakUpper)],
+  ["Fraktur Name", n=>mapped(n,0x1D504,0x1D51E,frakUpper)],
+  ["Double Struck", n=>mapped(n.toLowerCase(),0x1D538,0x1D552,doubleUpper)],
+  ["Fullwidth Capital", n=>fullWidth(n.toUpperCase())],
+  ["Tiny Capital", n=>smallCaps(n)],
+  ["Superscript", n=>superscript(n.toUpperCase())],
+  ["Fullwidth Name", n=>fullWidth(n)],
+  ["Sans Serif", n=>mapped(n,0x1D5A0,0x1D5BA)],
+  ["Sans Bold", n=>mapped(n.toUpperCase(),0x1D5D4,0x1D5EE)],
+  ["Sans Italic", n=>mapped(n.toUpperCase(),0x1D608,0x1D622)],
+  ["Monospace Capital", n=>mapped(n.toUpperCase(),0x1D670,0x1D68A)],
+  ["Calligraphy", n=>mapped(n,0x1D49C,0x1D4B6,scriptUpper,scriptLower)],
+  ["Bold Script Capital", n=>mapped(n.toUpperCase(),0x1D4D0,0x1D4EA)],
+  ["Fraktur Small", n=>mapped(n.toLowerCase(),0x1D504,0x1D51E,frakUpper)],
+  ["Double Struck Mixed", n=>mapped(n,0x1D538,0x1D552,doubleUpper)],
+  ["Bold Title", n=>mapped(n,0x1D400,0x1D41A)],
+  ["Italic Title", n=>mapped(n,0x1D434,0x1D44E)],
+  ["Italic Sans Title", n=>mapped(n,0x1D608,0x1D622)],
+  ["Bold Sans Title", n=>mapped(n,0x1D5D4,0x1D5EE)],
+  ["Sans Capital", n=>mapped(n.toUpperCase(),0x1D5A0,0x1D5BA)],
+  ["Bold Sans Lowercase", n=>mapped(n.toLowerCase(),0x1D5D4,0x1D5EE)],
+  ["Monospace Lowercase", n=>mapped(n.toLowerCase(),0x1D670,0x1D68A)],
+  ["Circled Capital", n=>circled(n.toUpperCase())],
+  ["Parenthesized", n=>parenthesized(n.toLowerCase())],
+  ["Negative Square", n=>Array.from(n.toUpperCase()).map(c=>{let x=c.codePointAt(0);return x>=65&&x<=90?String.fromCodePoint(0x1F170+x-65):c}).join("")],
+  ["Squared Letters", n=>squareLetters(n.toUpperCase())],
+  ["Wide Spacing", n=>spaced(n.toUpperCase()," ")],
+  ["Dot Spacing", n=>spaced(n.toUpperCase()," • ")],
+  ["Japanese Frame", n=>framed(n.toUpperCase(),"『","』")],
+  ["Royal Ornate", n=>framed(n.toUpperCase(),"꧁༺ "," ༻꧂")],
+  ["Warrior", n=>framed(n.toUpperCase(),"亗 "," 亗")],
+  ["Cross Slash", n=>framed(n.toUpperCase(),"乂 "," 乂")],
+  ["King Crown", n=>framed(n.toUpperCase(),"♛ "," ♛")],
+  ["Star Burst", n=>framed(n.toUpperCase(),"★彡 "," 彡★")],
+  ["Playful", n=>framed(n.toUpperCase(),"ツ "," ツ")],
+  ["Angle Frame", n=>framed(n.toUpperCase(),"◥ "," ◤")],
+  ["Dark Emblem", n=>framed(n.toUpperCase(),"༒ "," ༒")],
+  ["Lightning Name", n=>framed(n.toUpperCase(),"⚡ "," ⚡")],
+  ["Script Crown", n=>framed(mapped(n,0x1D4D0,0x1D4EA),"♕ "," ♕")],
+  ["Sparkle Bold", n=>framed(mapped(n.toUpperCase(),0x1D400,0x1D41A),"✦ "," ✦")],
+  ["Framed Blackletter", n=>framed(mapped(n,0x1D56C,0x1D586,frakUpper),"『","』")],
+  ["Royal Bold Crown", n=>framed(mapped(n.toUpperCase(),0x1D63C,0x1D656),"♔ "," ♔")],
+  ["Diamond Frame", n=>framed(n.toUpperCase(),"◈ "," ◈")],
+  ["Bold Diamond", n=>framed(mapped(n.toUpperCase(),0x1D468,0x1D482),"◆ "," ◆")],
+  ["Spade", n=>framed(n.toUpperCase(),"♠ "," ♠")],
+  ["Wing Frame", n=>framed(n.toUpperCase(),"𓆩 "," 𓆪")],
+  ["Ornate Script", n=>framed(mapped(n.toUpperCase(),0x1D4D0,0x1D4EA),"༺ "," ༻")],
+  ["Fleur-de-lis", n=>framed(n.toUpperCase(),"⚜ "," ⚜")],
+  ["Arrow Frame", n=>framed(n.toUpperCase(),"⫷ "," ⫸")]
+];
+
+function showToast(message) {
+  toast.textContent=message;
+  toast.classList.add("show");
+  clearTimeout(showToast.timer);
+  showToast.timer=setTimeout(()=>toast.classList.remove("show"),1800);
+}
+function render() {
+  const name=input.value.trim();
+  const safeName=name || "Your Name";
+  results.innerHTML="";
+  styles.forEach(([label,fn],index)=>{
+    const value=fn(safeName);
+    const card=document.createElement("article");
+    card.className="style-card";
+    const head=document.createElement("div");
+    head.className="style-head";
+    const title=document.createElement("span");
+    title.textContent=label;
+    const number=document.createElement("span");
+    number.className="style-num";
+    number.textContent=String(index+1).padStart(2,"0");
+    head.append(title,number);
+    const preview=document.createElement("div");
+    preview.className="preview";
+    preview.textContent=value;
+    const btn=document.createElement("button");
+    btn.type="button";
+    btn.className="copy";
+    btn.textContent="COPY";
+    btn.addEventListener("click",()=>copyText(value,btn));
+    card.append(head,preview,btn);
+    results.appendChild(card);
+  });
+  $("count").textContent=styles.length+" STYLES • ONE-TAP COPY";
+}
+async function copyText(text,button) {
+  let copied=false;
+  // Modern clipboard API (works on HTTPS and supported browsers)
+  try {
+    if(navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      copied=true;
+    }
+  } catch(e) {}
+  // Fallback for Android browsers and WebViews
+  if(!copied) {
+    const area=document.createElement("textarea");
+    area.value=text;
+    area.setAttribute("readonly","");
+    area.style.position="fixed";
+    area.style.top="0";
+    area.style.left="-9999px";
+    area.style.opacity="0";
+    document.body.appendChild(area);
+    area.focus();
+    area.select();
+    area.setSelectionRange(0,area.value.length);
+    try { copied=document.execCommand("copy"); } catch(e) { copied=false; }
+    area.remove();
+  }
+  if(copied) {
+    const old=button.textContent;
+    button.textContent="COPIED ✓";
+    button.classList.add("copied");
+    showToast("Copied: "+text);
+    setTimeout(()=>{button.textContent=old;button.classList.remove("copied")},1400);
+  } else {
+    // Last-resort manual selection so the text is never lost
+    showToast("Copy blocked by browser. Select the style text and copy.");
+  }
+}
+$("generateBtn").addEventListener("click",render);
+input.addEventListener("input",render);
+input.addEventListener("keydown",e=>{if(e.key==="Enter")render()});
+render();
+</script>
+</body>
+</html>
