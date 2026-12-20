@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d1c">
+<title>QR to LINK | GAME WITH PRINCE</title>
+<style>
+:root{--bg:#070b18;--panel:#101a31;--cyan:#22e6ff;--green:#00f5a0;--purple:#9b6bff;--muted:#a9b6d0}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#f5f8ff;font-family:Inter,system-ui,Arial,sans-serif;background:radial-gradient(circle at 15% 10%,#142b55 0,transparent 34%),radial-gradient(circle at 90% 80%,#28144b 0,transparent 35%),var(--bg);display:flex;justify-content:center;align-items:center;padding:22px;overflow-x:hidden}
+body:before,body:after{content:"";position:fixed;width:240px;height:240px;border:1px solid #22e6ff26;border-radius:50%;animation:float 9s ease-in-out infinite;pointer-events:none}
+body:before{top:-100px;right:-70px}body:after{bottom:-130px;left:-80px;animation-delay:-4s;border-color:#9b6bff30}
+@keyframes float{50%{transform:translate(18px,25px) scale(1.12);opacity:.4}}
+.wrap{width:min(100%,650px);position:relative;z-index:1}
+.brand{text-align:center;margin-bottom:22px}
+.logo{width:62px;height:62px;margin:0 auto 12px;border-radius:19px;display:grid;place-items:center;background:linear-gradient(135deg,#123b57,#26194f);border:1px solid #22e6ff88;box-shadow:0 0 30px #22e6ff28,inset 0 0 20px #9b6bff20}
+.logo svg{width:37px;height:37px}
+h1{font-size:clamp(28px,7vw,42px);letter-spacing:1px;margin:0;font-weight:900}
+h1 span{background:linear-gradient(90deg,var(--cyan),#b58cff,var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);margin:8px 0 0;font-size:14px}
+.card{background:linear-gradient(145deg,#111d36ed,#0d1429ed);border:1px solid #7c9dcb35;border-radius:25px;padding:clamp(18px,4vw,28px);box-shadow:0 24px 70px #0008;backdrop-filter:blur(14px)}
+.scanbox{height:245px;border:1px dashed #22e6ff88;border-radius:19px;background:radial-gradient(circle,#15294a99,#0a1225);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.scanbox:before{content:"";position:absolute;left:8%;right:8%;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),var(--green),transparent);box-shadow:0 0 18px var(--cyan);animation:scan 2.8s ease-in-out infinite;opacity:.85}
+@keyframes scan{0%,100%{top:18%;opacity:.35}50%{top:82%;opacity:1}}
+.scan-icon{width:94px;height:94px;opacity:.9;filter:drop-shadow(0 0 15px #22e6ff55)}
+.scan-hint{position:absolute;bottom:20px;color:#b9c9e5;font-size:13px;text-align:center;padding:0 12px}
+.scanbox video{width:100%;height:100%;object-fit:cover;display:none}
+.scanbox.active video{display:block}
+.scanbox.active .scan-icon,.scanbox.active .scan-hint{display:none}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:16px}
+button,.file-label{border:0;border-radius:13px;padding:14px 12px;font-size:14px;font-weight:800;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:8px}
+button:active,.file-label:active{transform:scale(.97)}
+.primary{color:#06101c;background:linear-gradient(100deg,var(--cyan),var(--green));box-shadow:0 8px 24px #00d9d933}
+.secondary,.file-label{color:#eaf2ff;background:#1a2947;border:1px solid #8ca8d344}
+button:hover,.file-label:hover{filter:brightness(1.13);transform:translateY(-2px)}
+#stopBtn{display:none;margin-top:10px;width:100%;background:#3a2037;color:#ffd9e9;border:1px solid #ff6ca766}
+#status{min-height:22px;text-align:center;color:#9fb3d5;font-size:13px;margin:13px 0 0}
+.result{display:none;margin-top:18px;padding:17px;border-radius:18px;background:#081326;border:1px solid #00f5a044;animation:pop .35s ease}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.result.show{display:block}
+.success{color:var(--green);font-size:13px;font-weight:800;letter-spacing:.5px;margin-bottom:10px}
+.linkrow{display:flex;gap:8px;align-items:stretch}
+#decodedLink{min-width:0;flex:1;padding:13px;border-radius:11px;background:#111f39;border:1px solid #536b91;color:#eaf6ff;overflow-wrap:anywhere;font-size:14px;line-height:1.45}
+.copy{background:linear-gradient(135deg,#8c68ff,#22cfff);color:white;white-space:nowrap;padding:0 16px}
+.openlink{display:inline-block;margin-top:12px;color:var(--cyan);font-size:13px;text-decoration:none}
+.openlink:hover{text-decoration:underline}
+.footer{text-align:center;color:#7184a7;font-size:11px;margin-top:17px}
+#fileInput{display:none}
+@media(max-width:440px){.actions{grid-template-columns:1fr}.linkrow{flex-direction:column}.copy{padding:13px}.scanbox{height:220px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 64 64" fill="none"><g stroke="#e9fbff" stroke-width="4"><path d="M8 8h18v18H8zM38 8h18v18H38zM8 38h18v18H8z"/><path d="M14 14h6v6h-6zM44 14h6v6h-6zM14 44h6v6h-6z" fill="#22e6ff" stroke="#22e6ff"/><path d="M38 38h7v7h-7zM49 38h7v7h-7zM38 49h7v7h-7zM51 51h5v5h-5z" fill="#00f5a0" stroke="#00f5a0"/></g></svg>
+    </div>
+    <h1>QR <span>to LINK</span></h1>
+    <p class="sub">Scan any QR code and extract its link instantly.</p>
+  </header>
+
+  <section class="card">
+    <div class="scanbox" id="scanBox">
+      <video id="video" playsinline muted></video>
+      <svg class="scan-icon" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+        <g stroke="#dffaff" stroke-width="5" stroke-linecap="round"><path d="M12 35V16a4 4 0 0 1 4-4h19M65 12h19a4 4 0 0 1 4 4v19M88 65v19a4 4 0 0 1-4 4H65M35 88H16a4 4 0 0 1-4-4V65"/></g>
+        <g fill="#22e6ff"><rect x="24" y="24" width="20" height="20" rx="3"/><rect x="56" y="24" width="20" height="20" rx="3"/><rect x="24" y="56" width="20" height="20" rx="3"/></g>
+        <g fill="#00f5a0"><rect x="30" y="30" width="8" height="8"/><rect x="62" y="30" width="8" height="8"/><rect x="30" y="62" width="8" height="8"/><rect x="56" y="56" width="8" height="8"/><rect x="70" y="56" width="7" height="7"/><rect x="56" y="70" width="8" height="8"/></g>
+      </svg>
+      <div class="scan-hint">Camera scanner will appear here<br>Place the QR code inside the frame</div>
+    </div>
+    <div class="actions">
+      <button class="primary" id="startBtn">▣ Start Camera Scan</button>
+      <label class="file-label" for="fileInput">▧ Upload QR Image</label>
+      <input id="fileInput" type="file" accept="image/*">
+    </div>
+    <button id="stopBtn">Stop Camera</button>
+    <p id="status" role="status">Choose camera scan or upload a QR image.</p>
+
+    <div class="result" id="result">
+      <div class="success">✓ QR CODE DECODED SUCCESSFULLY</div>
+      <div class="linkrow">
+        <div id="decodedLink"></div>
+        <button class="copy" id="copyBtn">Copy Link</button>
+      </div>
+      <a class="openlink" id="openLink" href="#" target="_blank" rel="noopener noreferrer">↗ Open detected link</a>
+    </div>
+  </section>
+  <div class="footer">A GAME WITH PRINCE tool · Camera access requires HTTPS</div>
+</main>
+
+<canvas id="canvas" hidden></canvas>
+<script>
+/* Load the QR decoder from more than one CDN. Native BarcodeDetector is used first when available. */
+(function loadQRDecoder() {
+  const sources = [
+    "https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js",
+    "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"
+  ];
+  let index = 0;
+  function next() {
+    if (window.jsQR || index >= sources.length) return;
+    const script = document.createElement("script");
+    script.src = sources[index++];
+    script.async = true;
+    script.onload = () => { window.__qrDecoderReady = !!window.jsQR; };
+    script.onerror = next;
+    document.head.appendChild(script);
+  }
+  next();
+})();
+</script>
+<script>
+(() => {
+  const video = document.getElementById('video');
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const scanBox = document.getElementById('scanBox');
+  const startBtn = document.getElementById('startBtn');
+  const stopBtn = document.getElementById('stopBtn');
+  const fileInput = document.getElementById('fileInput');
+  const status = document.getElementById('status');
+  const result = document.getElementById('result');
+  const decodedLink = document.getElementById('decodedLink');
+  const copyBtn = document.getElementById('copyBtn');
+  const openLink = document.getElementById('openLink');
+
+  let stream = null, raf = null, scanning = false, busy = false;
+  let lastValue = '', detector = null, lastFrameTime = 0;
+
+  function makeDetector() {
+    try {
+      if ('BarcodeDetector' in window) {
+        detector = new BarcodeDetector({ formats: ['qr_code'] });
+      }
+    } catch (_) {
+      detector = null;
+    }
+  }
+  makeDetector();
+
+  function showResult(value) {
+    const text = String(value || '').trim();
+    if (!text) return;
+    lastValue = text;
+    decodedLink.textContent = text;
+    result.classList.add('show');
+    if (/^https?:\/\//i.test(text)) {
+      openLink.href = text;
+      openLink.style.display = 'inline-block';
+    } else {
+      openLink.removeAttribute('href');
+      openLink.style.display = 'none';
+    }
+    copyBtn.textContent = 'Copy Link';
+    status.textContent = 'QR code read successfully!';
+    stopCamera();
+  }
+
+  function stopCamera() {
+    scanning = false;
+    busy = false;
+    if (raf) cancelAnimationFrame(raf);
+    raf = null;
+    if (stream) stream.getTracks().forEach(track => track.stop());
+    stream = null;
+    video.pause();
+    video.srcObject = null;
+    scanBox.classList.remove('active');
+    stopBtn.style.display = 'none';
+    startBtn.disabled = false;
+    startBtn.textContent = '▣ Start Camera Scan';
+  }
+
+  async function decodeVideoFrame() {
+    if (detector) {
+      try {
+        const codes = await detector.detect(video);
+        if (codes && codes.length && codes[0].rawValue) return codes[0].rawValue;
+      } catch (_) {
+        // Fall through to jsQR if the browser's native detector cannot read this frame.
+      }
+    }
+    if (window.jsQR && video.videoWidth && video.videoHeight) {
+      const maxSide = 1100;
+      const scale = Math.min(1, maxSide / Math.max(video.videoWidth, video.videoHeight));
+      const w = Math.max(1, Math.round(video.videoWidth * scale));
+      const h = Math.max(1, Math.round(video.videoHeight * scale));
+      canvas.width = w;
+      canvas.height = h;
+      ctx.drawImage(video, 0, 0, w, h);
+      const pixels = ctx.getImageData(0, 0, w, h);
+      const code = window.jsQR(pixels.data, w, h, { inversionAttempts: 'attemptBoth' });
+      if (code && code.data) return code.data;
+    }
+    return '';
+  }
+
+  async function tick(now) {
+    if (!scanning) return;
+    // Avoid decoding too many frames on low-memory/slow phones.
+    if (!busy && video.readyState >= 2 && (!lastFrameTime || now - lastFrameTime > 140)) {
+      busy = true;
+      lastFrameTime = now;
+      try {
+        const value = await decodeVideoFrame();
+        if (value) {
+          showResult(value);
+          return;
+        }
+      } catch (_) {}
+      busy = false;
+    }
+    if (scanning) raf = requestAnimationFrame(tick);
+  }
+
+  async function startCamera() {
+    result.classList.remove('show');
+    lastValue = '';
+    if (!window.isSecureContext) {
+      status.textContent = 'Camera needs a secure HTTPS website. Open your GitHub Pages link (https://), not a local file.';
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      status.textContent = 'This browser does not provide camera access. Try Chrome or upload a QR image.';
+      return;
+    }
+    if (!detector && !window.jsQR) {
+      status.textContent = 'QR scanner is loading. Check your internet connection and tap Scan again.';
+      return;
+    }
+    try {
+      status.textContent = 'Requesting camera permission…';
+      // Prefer the rear camera; retry with a general camera constraint if needed.
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
+        });
+      } catch (_) {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: true });
+      }
+      video.setAttribute('playsinline', '');
+      video.muted = true;
+      video.srcObject = stream;
+      await video.play();
+      scanning = true;
+      scanBox.classList.add('active');
+      stopBtn.style.display = 'block';
+      startBtn.disabled = true;
+      startBtn.textContent = 'Scanning…';
+      status.textContent = 'Hold the QR code steady inside the camera frame.';
+      lastFrameTime = 0;
+      raf = requestAnimationFrame(tick);
+    } catch (err) {
+      stopCamera();
+      if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
+        status.textContent = 'Camera permission blocked. Allow Camera access for this site in your browser settings, then reload.';
+      } else if (err && err.name === 'NotFoundError') {
+        status.textContent = 'No camera found on this device. Use Upload QR Image instead.';
+      } else {
+        status.textContent = 'Camera could not start. Close other apps using the camera, then try again.';
+      }
+    }
+  }
+
+  async function scanImage(file) {
+    if (!file || !file.type.startsWith('image/')) {
+      status.textContent = 'Please select a valid image file.';
+      return;
+    }
+    stopCamera();
+    result.classList.remove('show');
+    status.textContent = 'Reading QR image…';
+    try {
+      if (detector && 'createImageBitmap' in window) {
+        try {
+          const bitmap = await createImageBitmap(file);
+          const codes = await detector.detect(bitmap);
+          bitmap.close && bitmap.close();
+          if (codes && codes.length && codes[0].rawValue) {
+            showResult(codes[0].rawValue);
+            return;
+          }
+        } catch (_) {}
+      }
+      if (!window.jsQR) {
+        status.textContent = 'QR image decoder is unavailable. Check your internet connection and try again.';
+        return;
+      }
+      const url = URL.createObjectURL(file);
+      const image = new Image();
+      image.onload = () => {
+        const maxSide = 1800;
+        const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
+        canvas.width = Math.max(1, Math.round(image.width * scale));
+        canvas.height = Math.max(1, Math.round(image.height * scale));
+        ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const code = window.jsQR(pixels.data, pixels.width, pixels.height, { inversionAttempts: 'attemptBoth' });
+        if (code && code.data) showResult(code.data);
+        else status.textContent = 'No QR code found. Try a sharper, brighter QR image.';
+      };
+      image.onerror = () => {
+        URL.revokeObjectURL(url);
+        status.textContent = 'Could not read this image. Try another one.';
+      };
+      image.src = url;
+    } catch (_) {
+      status.textContent = 'Could not process this image. Please try another QR image.';
+    }
+  }
+
+  startBtn.addEventListener('click', startCamera);
+  stopBtn.addEventListener('click', () => {
+    stopCamera();
+    status.textContent = 'Camera stopped.';
+  });
+  fileInput.addEventListener('change', e => {
+    scanImage(e.target.files && e.target.files[0]);
+    e.target.value = '';
+  });
+  copyBtn.addEventListener('click', async () => {
+    if (!lastValue) return;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(lastValue);
+      } else {
+        const temp = document.createElement('textarea');
+        temp.value = lastValue;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        const ok = document.execCommand('copy');
+        temp.remove();
+        if (!ok) throw new Error('copy failed');
+      }
+      copyBtn.textContent = '✓ Copied!';
+      setTimeout(() => {
+        if (copyBtn.isConnected) copyBtn.textContent = 'Copy Link';
+      }, 1800);
+    } catch (_) {
+      status.textContent = 'Copy was blocked by your browser. Press and hold the link to copy it.';
+    }
+  });
+  window.addEventListener('pagehide', stopCamera);
+})();
+</script>
+</body>
+</html>
