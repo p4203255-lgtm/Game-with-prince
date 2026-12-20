@@ -731,6 +731,41 @@ description:"Turn any website link into a beautiful QR code instantly. Customize
 type:"Smart QR Generator"
 },
 
+ 
+{
+  name: "QR to LINK",
+  file: "qr-to-link.html",
+  category: "Tools",
+  icon: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="qrlg" x1="0" y1="0" x2="1" y2="1">
+        <stop stop-color="#22e6ff"/>
+        <stop offset="1" stop-color="#9b6bff"/>
+      </linearGradient>
+    </defs>
+    <rect x="4" y="4" width="56" height="56" rx="15" fill="#101b35" stroke="url(#qrlg)" stroke-width="2.5"/>
+    <g stroke="#eaffff" stroke-width="2.5">
+      <rect x="11" y="11" width="17" height="17" rx="2"/>
+      <rect x="36" y="11" width="17" height="17" rx="2"/>
+      <rect x="11" y="36" width="17" height="17" rx="2"/>
+    </g>
+    <g fill="#22e6ff">
+      <rect x="16" y="16" width="7" height="7"/>
+      <rect x="41" y="16" width="7" height="7"/>
+      <rect x="16" y="41" width="7" height="7"/>
+      <rect x="36" y="36" width="6" height="6"/>
+      <rect x="47" y="36" width="6" height="6"/>
+      <rect x="36" y="47" width="6" height="6"/>
+      <rect x="47" y="47" width="6" height="6"/>
+    </g>
+    <path d="M32 9V55" stroke="#00f5a0" stroke-width="1.5" stroke-dasharray="3 4">
+      <animate attributeName="opacity" values=".2;1;.2" dur="1.5s" repeatCount="indefinite"/>
+    </path>
+  </svg>`,
+  description: "Scan any QR code and instantly extract its hidden link. Copy, open and share the detected URL with one tap.",
+  type: "Smart QR Link Scanner"
+},
+  
    {
 name:"Planet Merge",
 file:"Planet Merge.html",
