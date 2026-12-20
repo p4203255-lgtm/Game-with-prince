@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Orbit Hopper</title>
+<meta name="claude:search" content="Orbit Hopper is a one-tap space arcade game. You circle a planet, tap at the right moment to fly off in a straight line and get caught by the next planet. Collect stars, build combos and beat your best score. Glowing neon look, similar to Orbia or Dot Hop style games.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1020;font-family:system-ui,Segoe UI,Roboto,sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(5,8,20,.5);gap:10px;padding:20px}
+h1{margin:0;font-size:46px;letter-spacing:2px;background:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+#ov p{margin:0;color:#cbd5e1}.big{font-size:56px;font-weight:800}.go{font-size:20px;font-weight:800;color:#fbbf24;animation:pl 1s infinite alternate}
+@keyframes pl{to{opacity:.35}}
+#sb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(15,23,42,.7);padding:0;z-index:3}
+#sb svg{width:24px;height:24px}
+.brand{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);width:100%;text-align:center;font-size:11px;color:#64748b;letter-spacing:2px;pointer-events:none}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="ov"></div>
+<button id="sb" aria-label="Sound"><svg viewBox="0 0 24 24" fill="#fff"><path d="M3 9v6h4l5 4V5L7 9z"/><path id="wv" d="M15 8a5 5 0 0 1 0 8M17.500 5.500a9 9 0 0 1 0 13" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+<div class="brand">GAME WITH PRINCE</div>
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d');
+let W,H,sc,Hs;function rs(){const d=Math.min(devicePixelRatio||1,2);cv.width=W=Math.round(innerWidth*d);cv.height=H=Math.round(innerHeight*d);sc=W/400;Hs=H/sc}
+addEventListener('resize',rs);rs();
+let best=0,snd=1;try{best=+localStorage.getItem('oh_best')||0;snd=localStorage.getItem('oh_snd')!=='0'?1:0}catch(e){}
+/* audio */
+let AC;function au(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state=='suspended')AC.resume()}
+function tn(f,d,ty,v,dl=0){if(!AC||!snd)return;const o=AC.createOscillator(),a=AC.createGain();o.type=ty;o.frequency.value=f;const t=AC.currentTime+dl;a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(a);a.connect(AC.destination);o.start(t);o.stop(t+d)}
+const sf={hop:c=>{tn(440+c*60,.12,'triangle',.12);tn(660+c*80,.16,'triangle',.1,.07)},star:()=>{tn(1200,.08,'square',.05);tn(1700,.12,'square',.05,.06)},rel:()=>tn(260,.1,'sawtooth',.05),die:()=>{tn(170,.4,'sawtooth',.12);tn(80,.6,'square',.1,.12)}};
+const NT=[262,294,330,392,440,392,330,294];let mi=0;setInterval(()=>{if(!AC||!snd)return;tn(NT[mi%8]*(mi%16<8?1:1.5),.45,'sine',.035);if(mi%4==0)tn(131,.6,'triangle',.05);mi++},300);
+function ic(){$('wv').style.display=snd?'':'none'}ic();
+$('sb').onpointerdown=e=>{e.stopPropagation();au();snd^=1;try{localStorage.setItem('oh_snd',snd)}catch(x){}ic()};
+/* state */
+let st='menu',pls,stars,pts,tr,p,cur,score,ss,combo,lastHop,cy,shake=0,T=0,overT=0,fb=0;
+const bg=Array.from({length:70},()=>({x:Math.random()*400,y:Math.random()*1400,s:.5+Math.random()*1.6,k:.1+Math.random()*.4}));
+function mk(x,y,r){return{x,y,r,R:r+30,h:Math.random()*360}}
+function gen(){const l=pls[pls.length-1],n=mk(55+Math.random()*290,l.y-(120+Math.random()*60),13+Math.random()*13);pls.push(n);const t=.3+Math.random()*.4;stars.push({x:l.x+(n.x-l.x)*t,y:l.y+(n.y-l.y)*t,on:1})}
+function reset(){pls=[mk(200,0,22)];stars=[];pts=[];tr=[];score=0;ss=0;combo=0;lastHop=0;cur=0;p={x:200,y:-52,a:-Math.PI/2,dir:1,orb:true,cd:0,vx:0,vy:0};cy=-Hs*.68;for(let i=0;i<6;i++)gen()}
+function ui(){const o=$('ov');if(st=='play'){o.style.display='none';return}o.style.display='flex';
+o.innerHTML=st=='menu'?`<h1>ORBIT HOPPER</h1><p>Tap to leave the orbit.<br>Get caught by the next planet.<br>Do not crash or drift away!</p><p>Best: <b>${best}</b></p><div class="go">TAP TO PLAY</div>`:`<p>GAME OVER</p><div class="big">${score+ss}</div><p>${score} hops · ${ss} stars</p><p>Best: <b>${best}</b>${score+ss>=best&&best>0?' — NEW RECORD!':''}</p><div class="go">TAP TO RETRY</div>`}
+function boom(x,y,n,c){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=30+Math.random()*90;pts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.7,c})}}
+function die(){st='over';overT=T;shake=.5;sf.die();boom(p.x,p.y,40,'#f472b6');const t=score+ss;if(t>best){best=t;try{localStorage.setItem('oh_best',best)}catch(e){}}ui()}
+function cap(i){const c=pls[i],cr=(p.x-c.x)*p.vy-(p.y-c.y)*p.vx;cur=i;p.dir=cr>=0?1:-1;p.a=Math.atan2(p.y-c.y,p.x-c.x);p.orb=true;p.x=c.x+Math.cos(p.a)*c.R;p.y=c.y+Math.sin(p.a)*c.R;
+const q=T-lastHop<2.6;combo=q?combo+1:1;lastHop=T;score+=Math.min(combo,5);fb=1;sf.hop(Math.min(combo,6));boom(p.x,p.y,14,`hsl(${c.h},90%,65%)`);while(pls[pls.length-1].y>cy-200)gen()}
+function rel(){p.orb=false;p.cd=.35;const v=235;p.vx=-Math.sin(p.a)*p.dir*v;p.vy=Math.cos(p.a)*p.dir*v;sf.rel()}
+function upd(dt){const w=Math.min(4.6,2.3+score*.025);
+if(p.orb){const c=pls[cur];p.a+=p.dir*w*dt;p.x=c.x+Math.cos(p.a)*c.R;p.y=c.y+Math.sin(p.a)*c.R}
+else{p.x+=p.vx*dt;p.y+=p.vy*dt;p.cd-=dt;for(let i=0;i<pls.length;i++){const c=pls[i];if(i==cur&&p.cd>0)continue;const d=Math.hypot(p.x-c.x,p.y-c.y);if(d<c.r+3){die();return}if(d<c.R+2){cap(i);break}}
+if(p.y>cy+Hs+30||p.x<-120||p.x>520||p.y<cy-350){die();return}}
+tr.push({x:p.x,y:p.y});if(tr.length>22)tr.shift();
+stars.forEach(s=>{if(s.on&&Math.hypot(p.x-s.x,p.y-s.y)<15){s.on=0;ss++;sf.star();boom(s.x,s.y,10,'#fde047')}});
+if(combo&&T-lastHop>2.6)combo=0;
+cy+=(pls[cur].y-Hs*.68-cy)*Math.min(1,dt*4)}
+/* draw */
+function X(x){return x*sc}function Y(y){return(y-cy)*sc}
+function draw(dt){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0b1020');gr.addColorStop(1,'#1e1b4b');g.fillStyle=gr;g.fillRect(0,0,W,H);
+const sx=shake>0?(Math.random()-.5)*shake*30:0;shake=Math.max(0,shake-dt);g.save();g.translate(sx,sx);
+g.fillStyle='#fff';bg.forEach(b=>{const y=((b.y-cy*b.k)%1400+1400)%1400;if(y/1400*Hs*1.2>Hs)return;g.globalAlpha=.3+b.s*.25;g.fillRect(X(b.x),y/1400*H*1.2,b.s*sc*.6,b.s*sc*.6)});g.globalAlpha=1;
+pls.forEach((c,i)=>{const y=Y(c.y);if(y<-90*sc||y>H+90*sc)return;
+g.strokeStyle=i==cur?'rgba(255,255,255,.55)':'rgba(255,255,255,.14)';g.lineWidth=sc*1.4;g.setLineDash([sc*4,sc*5]);g.beginPath();g.arc(X(c.x),y,c.R*sc,0,6.283);g.stroke();g.setLineDash([]);
+const rg=g.createRadialGradient(X(c.x)-c.r*sc*.3,y-c.r*sc*.3,c.r*sc*.1,X(c.x),y,c.r*sc);rg.addColorStop(0,`hsl(${c.h},90%,75%)`);rg.addColorStop(1,`hsl(${c.h},70%,38%)`);g.fillStyle=rg;g.beginPath();g.arc(X(c.x),y,c.r*sc,0,6.283);g.fill()});
+stars.forEach(s=>{if(!s.on)return;const y=Y(s.y);if(y<-20||y>H+20)return;g.fillStyle='#fde047';g.beginPath();for(let k=0;k<10;k++){const r=(k%2?4:9+Math.sin(T*4)*1.2)*sc,a=k*Math.PI/5-Math.PI/2;g.lineTo(X(s.x)+Math.cos(a)*r,y+Math.sin(a)*r)}g.closePath();g.fill()});
+tr.forEach((t,i)=>{g.globalAlpha=i/tr.length*.6;g.fillStyle='#67e8f9';g.beginPath();g.arc(X(t.x),Y(t.y),sc*(1+i/tr.length*2.2),0,6.283);g.fill()});g.globalAlpha=1;
+if(st!='over'){g.shadowColor='#22d3ee';g.shadowBlur=14;g.fillStyle='#fff';g.beginPath();g.arc(X(p.x),Y(p.y),sc*5.5,0,6.283);g.fill();g.shadowBlur=0}
+for(let i=pts.length-1;i>=0;i--){const q=pts[i];q.x+=q.vx*dt;q.y+=q.vy*dt;q.l-=dt;if(q.l<=0){pts.splice(i,1);continue}g.globalAlpha=q.l/.7;g.fillStyle=q.c;g.fillRect(X(q.x),Y(q.y),sc*2.4,sc*2.4)}g.globalAlpha=1;g.restore();
+if(st=='play'){g.textAlign='center';g.fillStyle='#fff';g.font=`800 ${40*sc}px system-ui`;g.fillText(score+ss,W/2,Math.max(70*sc*.6,innerHeight*.07*(W/innerWidth))+30*sc);
+g.font=`700 ${13*sc}px system-ui`;g.fillStyle='#fde047';g.fillText('★ '+ss+'   Best '+best,W/2,Math.max(70*sc*.6,innerHeight*.07*(W/innerWidth))+52*sc);
+if(combo>1){fb=Math.max(0,fb-dt*2);g.fillStyle='#f472b6';g.font=`800 ${(18+fb*8)*sc}px system-ui`;g.fillText('COMBO x'+Math.min(combo,5),W/2,Math.max(70*sc*.6,innerHeight*.07*(W/innerWidth))+78*sc)}}}
+/* loop + input */
+let last=performance.now();
+function loop(n){requestAnimationFrame(loop);const dt=Math.min(.033,(n-last)/1000);last=n;T+=dt;if(st=='play')upd(dt);else if(st=='menu'){p.a+=dt*2;const c=pls[0];p.x=c.x+Math.cos(p.a)*c.R;p.y=c.y+Math.sin(p.a)*c.R;tr.push({x:p.x,y:p.y});if(tr.length>22)tr.shift()}draw(dt)}
+addEventListener('pointerdown',e=>{au();if(e.target.id=='sb')return;if(st=='menu'||(st=='over'&&T-overT>.6)){reset();st='play';ui()}else if(st=='play'&&p.orb)rel()});
+addEventListener('keydown',e=>{if(e.key==' '){au();if(st=='play'&&p.orb)rel();else if(st=='menu'||(st=='over'&&T-overT>.6)){reset();st='play';ui()}}});
+reset();ui();requestAnimationFrame(loop);
+</script></body></html>
