@@ -783,6 +783,80 @@ type:"Stylish Name Generator"
 
    
 {
+name:"Future Partner Name",
+file:"future-partner-name.html",
+category:"Love & Fun",
+icon:`<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="fpn-bg" cx="50%" cy="20%" r="90%">
+<stop offset="0%" stop-color="#7c3aed"/>
+<stop offset="60%" stop-color="#3b0764"/>
+<stop offset="100%" stop-color="#190b2e"/>
+</radialGradient>
+<linearGradient id="fpn-border" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0%" stop-color="#f9a8d4"/>
+<stop offset="50%" stop-color="#c084fc"/>
+<stop offset="100%" stop-color="#60a5fa"/>
+</linearGradient>
+<linearGradient id="fpn-heart" x1="17" y1="16" x2="48" y2="48">
+<stop offset="0%" stop-color="#fff1f2"/>
+<stop offset="45%" stop-color="#fb7185"/>
+<stop offset="100%" stop-color="#db2777"/>
+</linearGradient>
+<linearGradient id="fpn-shine" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0%" stop-color="#fff" stop-opacity="0"/>
+<stop offset="50%" stop-color="#fff" stop-opacity=".3"/>
+<stop offset="100%" stop-color="#fff" stop-opacity="0"/>
+</linearGradient>
+<clipPath id="fpn-clip">
+<rect x="5" y="5" width="54" height="54" rx="15"/>
+</clipPath>
+</defs>
+
+<rect x="4" y="4" width="56" height="56" rx="16" fill="url(#fpn-bg)"/>
+
+<g clip-path="url(#fpn-clip)">
+<circle cx="32" cy="33" r="17" fill="#ec4899" opacity=".18">
+<animate attributeName="r" values="14;20;14" dur="2.5s" repeatCount="indefinite"/>
+<animate attributeName="opacity" values=".12;.35;.12" dur="2.5s" repeatCount="indefinite"/>
+</circle>
+
+<!-- Sparkles -->
+<path d="M12 16L13.5 20L17 21.5L13.5 23L12 27L10.5 23L7 21.5L10.5 20Z" fill="#fcd34d">
+<animateTransform attributeName="transform" type="rotate" from="0 12 21" to="360 12 21" dur="5s" repeatCount="indefinite"/>
+</path>
+<path d="M51 13L52 16L55 17L52 18L51 21L50 18L47 17L50 16Z" fill="#f9a8d4">
+<animate attributeName="opacity" values=".3;1;.3" dur="2s" repeatCount="indefinite"/>
+</path>
+<circle cx="51" cy="45" r="1.5" fill="#fcd34d">
+<animate attributeName="opacity" values=".2;1;.2" dur="1.8s" repeatCount="indefinite"/>
+</circle>
+
+<!-- Floating Heart -->
+<g>
+<animateTransform attributeName="transform" type="translate" values="0 1;0 -2;0 1" dur="2.5s" repeatCount="indefinite"/>
+<path d="M32 48S11 36 11 24C11 14 23 10 32 21C41 10 53 14 53 24C53 36 32 48 32 48Z" fill="url(#fpn-heart)" stroke="#fff1f2" stroke-width="1.3"/>
+<path d="M19 23C20 18 25 17 28 20" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".65"/>
+</g>
+
+<!-- Letter Initial -->
+<circle cx="32" cy="33" r="10" fill="#fff" fill-opacity=".95"/>
+<text x="32" y="38" text-anchor="middle" font-size="15" font-weight="900" fill="#be185d" font-family="Georgia,serif">A</text>
+
+<!-- Shine -->
+<g>
+<animateTransform attributeName="transform" type="translate" values="-60 0;70 0;70 0" dur="3.5s" repeatCount="indefinite"/>
+<rect x="0" y="0" width="15" height="64" transform="skewX(-20)" fill="url(#fpn-shine)"/>
+</g>
+</g>
+
+<rect x="4" y="4" width="56" height="56" rx="16" stroke="url(#fpn-border)" stroke-width="2.5"/>
+</svg>`,
+description:"Discover your future partner's name initial with birth date, romantic personality traits, compatibility score, lucky month and beautiful animations.",
+type:"Future Partner Name Generator"
+},
+
+{
 name:"LINK to QR",
 file:"link-to-qr.html",
 category:"Tools",
