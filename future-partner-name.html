@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#7c3aed">
+<title>Future Partner Name | GAME WITH PRINCE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1e1b4b;--muted:#625b7d;--line:rgba(124,58,237,.18);--surface:rgba(255,255,255,.9)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;font-family:Outfit,system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,#1d4ed8 0%,#7c3aed 42%,#ec4899 78%,#fb7185 100%);overflow-x:hidden}
+.bg-glow{position:fixed;inset:0;overflow:hidden;pointer-events:none}.glow{position:absolute;border-radius:50%;filter:blur(55px);opacity:.35}.g1{width:280px;height:280px;background:#7dd3fc;top:-90px;left:-90px}.g2{width:320px;height:320px;background:#f9a8d4;right:-100px;top:35%}.g3{width:280px;height:280px;background:#c4b5fd;bottom:-100px;left:25%}
+.floater{position:fixed;bottom:-40px;z-index:0;pointer-events:none;animation:floatUp 12s linear infinite;opacity:0}
+main{position:relative;z-index:1;width:min(100% - 28px,560px);margin:auto;padding:34px 0 24px}
+header{text-align:center;color:white;animation:fadeUp .6s ease both}.brand-icon{width:66px;height:66px;margin:auto auto 15px;border-radius:22px;background:#ffffff30;border:1px solid #ffffff70;display:grid;place-items:center;backdrop-filter:blur(12px);box-shadow:0 12px 28px #3b076455}.brand-icon svg{width:34px;fill:white;animation:pulse 1.6s ease-in-out infinite}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:.28em;color:#ffffffdc}.font-display{font-family:Fraunces,Georgia,serif}h1{font-family:Fraunces,Georgia,serif;font-size:clamp(2.3rem,9vw,3.5rem);line-height:1.02;margin:12px 0 0;text-shadow:0 3px 12px #312e8140}h1 em{color:#fce7f3}.intro{max-width:390px;margin:14px auto 0;color:#ffffffed;font-size:15px;line-height:1.6}
+.card{background:var(--surface);border:1px solid #ffffffa8;border-radius:28px;padding:22px;box-shadow:0 22px 55px #1e1b4b45;backdrop-filter:blur(16px);animation:fadeUp .65s .08s both;margin-top:27px}
+label,.field-title{font-size:13px;font-weight:800;letter-spacing:.04em;display:flex;align-items:center;gap:8px}.field-title{margin-top:23px}.field-icon{color:#db2777}
+input,select{width:100%;border:2px solid var(--line);border-radius:16px;background:#ffffffed;padding:14px 13px;font:600 15px Outfit,sans-serif;color:var(--ink);outline:none;transition:.2s}
+input{margin-top:9px;font-size:17px;padding:15px}input:focus,select:focus{border-color:#ec4899;box-shadow:0 0 0 4px #fbcfe866}
+.dob-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:9px}.dob-grid label{display:block;font-size:11px;color:var(--muted);margin:0 0 6px 3px}.dob-grid select{padding:13px 8px;font-size:14px}
+.primary,.secondary{width:100%;border:0;border-radius:16px;padding:15px 16px;font:800 16px Outfit,sans-serif;cursor:pointer;transition:transform .18s,box-shadow .2s}.primary{margin-top:23px;color:white;background:linear-gradient(90deg,#2563eb,#7c3aed,#ec4899,#2563eb);background-size:220% 220%;animation:shimmer 5s ease infinite;box-shadow:0 12px 24px #db277755}.primary:hover{box-shadow:0 15px 30px #db277777}.primary:active,.secondary:active{transform:scale(.98)}.hint{text-align:center;color:var(--muted);font-size:11px;margin:12px 0 0}.error{display:none;margin-top:14px;padding:12px 14px;border-radius:14px;background:#fff1f2;color:#be123c;font-size:13px;font-weight:700}
+.result{display:none;position:relative;overflow:hidden;margin-top:22px;background:#fffffff2;border:1px solid #ffffffb0;border-radius:28px;padding:23px;box-shadow:0 24px 55px #1e1b4b55;animation:pop .55s cubic-bezier(.22,1.4,.36,1) both}.result:before{content:"GAME WITH PRINCE";position:absolute;inset:0;display:grid;place-items:center;transform:rotate(-24deg);font-size:clamp(22px,7vw,40px);font-weight:800;letter-spacing:.15em;color:#7c3aed0d;white-space:nowrap;pointer-events:none}.result-inner{position:relative}.result-intro{text-align:center;font-size:14px;color:var(--muted);font-weight:600;line-height:1.5}.result-intro b{color:var(--ink)}
+.letter-wrap{height:154px;width:154px;margin:12px auto 4px;position:relative;display:grid;place-items:center}.letter-circle{height:126px;width:126px;border-radius:50%;display:grid;place-items:center;color:white;font:800 76px Fraunces,serif;background:linear-gradient(135deg,#2563eb,#7c3aed,#ec4899,#2563eb);background-size:220%;animation:shimmer 5s infinite,letterPop .8s both;box-shadow:0 12px 28px #ec489966,0 0 0 9px #fce7f3}.result-caption{text-align:center;font-weight:600;color:var(--muted);font-size:14px}.result-caption strong{color:#db2777}.traits{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px}.trait{border-radius:30px;padding:7px 13px;background:#f5f3ff;color:#6d28d9;border:1px solid #ddd6fe;font-size:12px;font-weight:800}
+.details{display:grid;grid-template-columns:112px 1fr;gap:16px;align-items:center;margin-top:23px;padding:15px;border-radius:23px;background:linear-gradient(135deg,#eff6ff,#fdf2f8);border:1px solid #ede9fe}.meter{width:112px;height:112px;position:relative}.meter svg{width:100%;height:100%;transform:rotate(-90deg)}.meter .track{fill:none;stroke:#e9e4fb;stroke-width:10}.meter .progress{fill:none;stroke:url(#grad);stroke-width:10;stroke-linecap:round;stroke-dasharray:326.73;stroke-dashoffset:326.73;transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)}.meter-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.pct{font-size:25px;font-weight:800}.pct-label{font-size:9px;font-weight:800;color:var(--muted);letter-spacing:.04em}.facts{list-style:none;margin:0;padding:0;display:grid;gap:12px;font-size:12px;line-height:1.45}.facts li{display:flex;gap:8px}.facts .ico{font-size:17px;flex-shrink:0}.facts b{color:var(--ink)}.facts span:last-child{color:var(--muted)}.secondary{margin-top:20px;background:white;color:#6d28d9;border:2px solid #ddd6fe;padding:13px}.secondary:hover{background:#f5f3ff}
+footer{text-align:center;color:#ffffffd9;font-size:11px;font-weight:800;letter-spacing:.25em;margin-top:28px;padding-bottom:8px}
+@keyframes floatUp{0%{transform:translateY(20px) rotate(-8deg);opacity:0}12%{opacity:.5}85%{opacity:.4}100%{transform:translateY(-110vh) rotate(14deg);opacity:0}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}@keyframes pop{0%{transform:scale(.82) translateY(18px);opacity:0}60%{transform:scale(1.03);opacity:1}100%{transform:scale(1);opacity:1}}@keyframes pulse{50%{transform:scale(1.18)}}@keyframes shimmer{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}@keyframes letterPop{0%{transform:scale(.3) rotate(-14deg);opacity:0}60%{transform:scale(1.15) rotate(4deg);opacity:1}100%{transform:scale(1)}}
+@media(max-width:390px){main{width:calc(100% - 22px);padding-top:25px}.card,.result{padding:18px}.details{grid-template-columns:94px 1fr;gap:10px;padding:11px}.meter{width:94px;height:94px}.facts{font-size:11px;gap:9px}.dob-grid{gap:7px}.dob-grid select{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"><i class="glow g1"></i><i class="glow g2"></i><i class="glow g3"></i></div>
+<main>
+<header>
+ <div class="brand-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg></div>
+ <div class="eyebrow">TOOL #2&nbsp; • &nbsp;GAME WITH PRINCE</div>
+ <h1>Future Partner<br><em>Name</em></h1>
+ <p class="intro">Whose name starts with the letter of your destiny? Enter your name and birth date to find out.</p>
+</header>
+<section class="card">
+ <label for="your-name"><span class="field-icon">♛</span> YOUR NAME</label>
+ <input id="your-name" maxlength="40" autocomplete="off" placeholder="e.g. Prince">
+ <div class="field-title"><span class="field-icon">♡</span> DATE OF BIRTH</div>
+ <div class="dob-grid">
+  <div><label for="dob-day">Day</label><select id="dob-day"><option value="">Day</option></select></div>
+  <div><label for="dob-month">Month</label><select id="dob-month"><option value="">Month</option></select></div>
+  <div><label for="dob-year">Year</label><select id="dob-year"><option value="">Year</option></select></div>
+ </div>
+ <div class="error" id="error" role="alert"></div>
+ <button class="primary" id="reveal">✧ &nbsp; Reveal My Future Partner</button>
+ <p class="hint">Just for fun — same name &amp; birth date always gives the same result.</p>
+</section>
+<section class="result" id="result" aria-live="polite">
+ <div class="result-inner">
+  <p class="result-intro"><b id="result-name"></b>, your future partner's name starts with…</p>
+  <div class="letter-wrap"><div class="letter-circle" id="letter">A</div></div>
+  <p class="result-caption">A name beginning with <strong id="letter-caption">“A”</strong> is written in your stars ✨</p>
+  <div class="traits" id="traits"></div>
+  <div class="details">
+   <div class="meter">
+    <svg viewBox="0 0 118 118" aria-hidden="true"><defs><linearGradient id="grad"><stop offset="0%" stop-color="#2563eb"/><stop offset="55%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs><circle class="track" cx="59" cy="59" r="52"/><circle class="progress" id="progress" cx="59" cy="59" r="52"/></svg>
+    <div class="meter-center"><span class="pct" id="pct">0%</span><span class="pct-label">COMPATIBILITY</span></div>
+   </div>
+   <ul class="facts">
+    <li><span class="ico">⌖</span><span><b>How you'll meet:</b> <span id="meeting"></span></span></li>
+    <li><span class="ico">♡</span><span><b>Lucky meeting month:</b> <span id="lucky-month"></span></span></li>
+    <li><span class="ico">◉</span><span><b>Lucky colour:</b> <span id="lucky-color"></span></span></li>
+   </ul>
+  </div>
+  <button class="secondary" id="again">↻ &nbsp; Play Again / Try Another Name</button>
+ </div>
+</section>
+<footer>♡ &nbsp; GAME WITH PRINCE &nbsp; ♡</footer>
+</main>
+<script>
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const TRAITS=[["Kind-hearted","Funny","Loyal"],["Calm","Caring","Smart"],["Cheerful","Honest","Romantic"],["Confident","Sweet","Supportive"],["Creative","Gentle","Joyful"],["Brave","Warm","Understanding"],["Playful","Patient","Trustworthy"],["Dreamy","Kind","Hard-working"],["Friendly","Thoughtful","Positive"],["Shy at first","Very caring","Faithful"],["Energetic","Loving","Fun to talk to"],["Peaceful","Wise","Always smiling"]];
+const MEETINGS=["At a friend's celebration — a small hello will turn into a long talk.","While travelling — the same road, the same day, a sweet surprise.","At a café or tea stall — one smile will start your story.","Through a mutual friend — someone will happily introduce you.","At work or while studying — respect will slowly become love.","At a wedding or family function — eyes will meet more than once.","In your own neighbourhood — they were closer than you thought.","During a festival or fair — colours, lights, and a new beginning.","Online first, then in real life — a simple message changes everything.","While helping someone — your kindness will catch their heart.","At a park on a calm evening — a walk you will never forget.","On a rainy day — one umbrella, two hearts."];
+const COLORS=[{name:"Rose Pink",hex:"#ec4899"},{name:"Royal Blue",hex:"#2563eb"},{name:"Lavender",hex:"#a78bfa"},{name:"Peach",hex:"#fb923c"},{name:"Mint Green",hex:"#34d399"},{name:"Golden Yellow",hex:"#f59e0b"},{name:"Sky Blue",hex:"#38bdf8"},{name:"Deep Red",hex:"#e11d48"},{name:"Violet",hex:"#7c3aed"},{name:"Coral",hex:"#fb7185"}];
+const day=document.getElementById("dob-day"),month=document.getElementById("dob-month"),year=document.getElementById("dob-year");
+for(let i=1;i<=31;i++)day.add(new Option(i,i));
+MONTHS.forEach((m,i)=>month.add(new Option(m,i+1)));
+for(let y=2026;y>=1950;y--)year.add(new Option(y,y));
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return Math.abs(h)}
+function pick(arr,seed,salt){return arr[(seed>>salt)%arr.length]??arr[0]}
+function showError(msg){const el=document.getElementById("error");el.textContent=msg;el.style.display="block"}
+function reveal(){
+ const name=document.getElementById("your-name").value.trim(),d=Number(day.value),m=Number(month.value),y=Number(year.value);
+ document.getElementById("error").style.display="none";
+ if(!name){showError("Please write your name first. 💌");return}
+ if(!day.value||!month.value||!year.value){showError("Please select your full Date of Birth — Day, Month and Year. 🎂");return}
+ const dt=new Date(y,m-1,d);
+ if(dt.getFullYear()!==y||dt.getMonth()!==m-1||dt.getDate()!==d){showError(`Oops! ${d} ${MONTHS[m-1]} ${y} is not a real date. Please check your Date of Birth.`);return}
+ const seed=hashStr(`${name.toLowerCase()}|${y}-${m}-${d}`),letter=String.fromCharCode(65+(seed%26)),traits=pick(TRAITS,seed,3),meeting=pick(MEETINGS,seed,7),lucky=pick(MONTHS,seed,11),pct=72+(seed%28),color=pick(COLORS,seed,15);
+ document.getElementById("result-name").textContent=name;
+ document.getElementById("letter").textContent=letter;
+ document.getElementById("letter-caption").textContent=`“${letter}”`;
+ document.getElementById("traits").replaceChildren(...traits.map(t=>{const s=document.createElement("span");s.className="trait";s.textContent="✧ "+t;return s}));
+ document.getElementById("meeting").textContent=meeting;
+ document.getElementById("lucky-month").textContent=lucky;
+ const colorEl=document.getElementById("lucky-color");colorEl.textContent="● "+color.name;colorEl.style.color=color.hex;colorEl.style.fontWeight="800";
+ document.getElementById("pct").textContent=pct+"%";
+ document.getElementById("progress").style.strokeDashoffset=326.73-(326.73*pct/100);
+ const result=document.getElementById("result");result.style.display="block";
+ document.getElementById("letter").style.animation="none";void document.getElementById("letter").offsetWidth;document.getElementById("letter").style.animation="";
+ setTimeout(()=>result.scrollIntoView({behavior:"smooth",block:"start"}),80);
+}
+document.getElementById("reveal").addEventListener("click",reveal);
+document.getElementById("again").addEventListener("click",()=>{document.getElementById("result").style.display="none";document.getElementById("error").style.display="none";document.getElementById("your-name").value="";day.value="";month.value="";year.value="";window.scrollTo({top:0,behavior:"smooth"})});
+["your-name",day,month,year].forEach(el=>el.addEventListener("input",()=>document.getElementById("error").style.display="none"));
+for(let i=0;i<9;i++){const h=document.createElement("div");h.className="floater";h.textContent="♥";h.style.left=(4+i*11)+"%";h.style.fontSize=(14+(i%4)*5)+"px";h.style.color=["#f9a8d4","#93c5fd","#f472b6","#c4b5fd"][i%4];h.style.animationDelay=(i*1.3)+"s";h.style.animationDuration=(10+i%4)+"s";document.body.appendChild(h)}
+</script>
+</body>
+</html>
