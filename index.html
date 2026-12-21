@@ -665,6 +665,105 @@ icon:`<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
 description:"Type any name and instantly generate 74 stylish Unicode fonts, royal frames and symbols with one-tap copy.",
 type:"Stylish Name Generator"
 },
+   
+{
+    name: "Personality Test",
+    file: "Personality-Test-Game-With-Prince.html",
+    category: "Fun",
+
+    icon: `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <linearGradient id="pt-bg" x1="0" y1="0" x2="1" y2="1">
+            <stop stop-color="#32105f"/>
+            <stop offset="1" stop-color="#090d28"/>
+        </linearGradient>
+        <linearGradient id="pt-brain" x1="15" y1="10" x2="51" y2="54">
+            <stop stop-color="#f0abfc"/>
+            <stop offset=".5" stop-color="#a855f7"/>
+            <stop offset="1" stop-color="#6366f1"/>
+        </linearGradient>
+        <linearGradient id="pt-border" x1="0" y1="0" x2="1" y2="1">
+            <stop stop-color="#f0abfc"/>
+            <stop offset=".5" stop-color="#a78bfa"/>
+            <stop offset="1" stop-color="#facc15"/>
+        </linearGradient>
+        <radialGradient id="pt-glow">
+            <stop stop-color="#c084fc" stop-opacity=".65"/>
+            <stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/>
+        </radialGradient>
+        <clipPath id="pt-clip">
+            <rect x="5" y="5" width="54" height="54" rx="15"/>
+        </clipPath>
+    </defs>
+
+    <rect x="4" y="4" width="56" height="56" rx="16"
+          fill="url(#pt-bg)" stroke="url(#pt-border)" stroke-width="2.5"/>
+
+    <g clip-path="url(#pt-clip)">
+        <circle cx="32" cy="30" r="25" fill="url(#pt-glow)">
+            <animate attributeName="r" values="20;27;20" dur="3s" repeatCount="indefinite"/>
+        </circle>
+
+        <g transform="translate(32 30)">
+            <ellipse rx="22" ry="10" stroke="#c4b5fd"
+                     stroke-width="1" stroke-dasharray="3 4" opacity=".65">
+                <animateTransform attributeName="transform" type="rotate"
+                    from="0" to="360" dur="9s" repeatCount="indefinite"/>
+            </ellipse>
+            <ellipse rx="19" ry="8" stroke="#f0abfc"
+                     stroke-width="1" stroke-dasharray="2 5" opacity=".7">
+                <animateTransform attributeName="transform" type="rotate"
+                    from="360" to="0" dur="7s" repeatCount="indefinite"/>
+            </ellipse>
+        </g>
+
+        <g>
+            <animateTransform attributeName="transform" type="translate"
+                values="0 1;0 -1;0 1" dur="2.5s" repeatCount="indefinite"/>
+
+            <path d="M31 15
+            C26 10 18 14 19 21
+            C12 23 13 33 19 36
+            C15 43 22 50 29 46
+            L32 43 L35 46
+            C43 50 50 43 45 36
+            C52 31 50 23 44 21
+            C45 14 37 10 33 15Z"
+            fill="url(#pt-brain)" stroke="#f5d0fe" stroke-width="1.5"/>
+
+            <path d="M32 15V46
+            M31 21C25 18 22 23 25 27
+            C19 29 21 35 27 35
+            M33 22C39 18 43 23 40 27
+            C46 29 43 35 37 35
+            M27 39C30 37 32 40 32 43
+            M37 39C34 37 32 40 32 43"
+            stroke="#fff" stroke-width="1.7"
+            stroke-linecap="round" opacity=".9"/>
+        </g>
+
+        <g fill="#fde68a">
+            <path d="M12 17L13.5 21L17.5 22.5L13.5 24L12 28L10.5 24L6.5 22.5L10.5 21Z">
+                <animate attributeName="opacity" values=".3;1;.3" dur="2s" repeatCount="indefinite"/>
+            </path>
+            <path d="M51 10L52.5 14L56.5 15.5L52.5 17L51 21L49.5 17L45.5 15.5L49.5 14Z">
+                <animate attributeName="opacity" values="1;.25;1" dur="2.5s" repeatCount="indefinite"/>
+            </path>
+            <circle cx="49" cy="45" r="1.8">
+                <animate attributeName="r" values="1;2.5;1" dur="1.8s" repeatCount="indefinite"/>
+            </circle>
+        </g>
+
+        <circle cx="17" cy="48" r="1.3" fill="#67e8f9">
+            <animate attributeName="opacity" values=".2;1;.2" dur="1.5s" repeatCount="indefinite"/>
+        </circle>
+    </g>
+    </svg>`,
+
+    description: "Discover your personality with 8 fun questions. Unlock your personality type, strengths, lucky color, lucky number and best match.",
+
+    type: "AI Personality Discovery"
+},
 
    
 {
